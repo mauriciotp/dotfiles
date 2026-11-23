@@ -24,6 +24,17 @@ categories = false   # sem a fileira de categorias embaixo da busca
 show_icons = true
 compact    = false   # descrição embaixo do nome (true: uma linha só, ícones menores)
 
+# Seletor de temas no launcher ("/theme" ou SUPER+CTRL+T): cada linha é um tema,
+# com quantos papéis de parede ele tem; escolher aplica a paleta e um papel de
+# parede da pasta do tema (~/.local/bin/theme-set). O {selection} vai entre
+# aspas: tem espaço ("Rosé Pine") e o TAB da descrição
+[shell.launcher.dmenu.entry.theme]
+command = "theme-set"
+exec    = "theme-set \"{selection}\""
+label   = "Themes"
+prefix  = "theme"
+glyph   = "palette"
+
 # Painéis que abrem pela barra (calendário do relógio, central de controle,
 # papel de parede, sessão) soltos dela: "attached" (o padrão deles) usa o fundo
 # da barra, que agora é transparente, e o painel descia transparente

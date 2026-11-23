@@ -100,6 +100,8 @@ bind("SUPER + period", "Shell: emoji picker", ipc('panel-toggle launcher "/emo"'
 -- com SHIFT, busca, baixa e aplica do wallhaven.cc (plugin Wallhaven do Noctalia)
 bind("SUPER + CTRL + W", "Shell: wallpaper picker (installed)", ipc("panel-toggle wallpaper"))
 bind("SUPER + CTRL + SHIFT + W", "Shell: wallpaper browser (Wallhaven)", ipc("panel-toggle noctalia/wallhaven:browser"))
+-- tema (paleta + papel de parede da pasta dele): ~/.local/bin/theme-set
+bind("SUPER + CTRL + T", "Shell: theme picker", ipc('panel-toggle launcher "/theme"'))
 bind("SUPER + CTRL + SHIFT + D", "Shell: dark/light theme", ipc("theme-mode-toggle"))
 bind("SUPER + CTRL + N", "Shell: night light", ipc("nightlight-toggle"))
 bind("SUPER + CTRL + I", "Shell: keep awake (caffeine)", ipc("caffeine-toggle"))

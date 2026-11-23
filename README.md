@@ -120,6 +120,7 @@ O `.zprofile` abre o Hyprland sozinho ao fazer login no **tty1**.
 | `steam-bigpicture` | Steam Big Picture no workspace atual da tela pedida, em tela cheia, sem gamescope; com `--gamescope`, a Steam inteira dentro do gamescope (na TV, com HDR) | **SUPER+CTRL+SHIFT+G** no monitor, **+ALT** na TV; **SUPER+CTRL+SHIFT+B** e **+ALT** com gamescope (na TV, com HDR); `--here` na tela em foco; `--sdr`, `--itm`, `--sdr-nits N` para o HDR do gamescope; `--desktop` abre a Steam normal (**SUPER+SHIFT+G**). O mesmo atalho fecha o Big Picture (ou sai do gamescope). O HUD do gamescope é o mangoapp, oculto até o **SUPER+F12** |
 | `hdr` | roda um jogo com HDR quando ele abre na TV (Wine Wayland do GE-Proton); em outra tela, normal | opção de inicialização: `hdr gamemoderun %command%`; terminal: `hdr ./jogo`; Heroic: `hdr` no wrapper |
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
+| `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e põe um papel de parede sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/` (`catppuccin`, `nord`, `rose-pine`...); remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
 
@@ -127,7 +128,9 @@ A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no 
 
 Esta é a parte menos óbvia do repositório.
 
-O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, fzf, bat, yazi, lazygit e Starship. O tema dele hoje é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
+O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, fzf, bat, yazi, lazygit e Starship. O tema padrão é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
+
+**Trocar de tema:** **SUPER+CTRL+T** abre a lista no launcher (`theme-set`). O tema vem com um papel de parede: o script sorteia um da pasta do tema em `~/Pictures/Wallpapers/<tema>/` (pasta vazia ou ausente: só as cores mudam). O seletor de papel de parede (**SUPER+CTRL+W**) mostra a pasta inteira, com as subpastas juntas: o botão **Flatten** do seletor, que o Noctalia guarda no `~/.local/state/noctalia/state.toml` (fora do repositório; numa instalação nova, ligue uma vez). Os baixados do Wallhaven ficam na raiz, sem tema. O tema escolhido fica no `settings.toml` do Noctalia, fora do repositório.
 
 Quero que os dotfiles funcionem **com e sem** o Noctalia. Por isso cada arquivo de tema está no repositório com o Mocha, de um destes dois jeitos:
 
@@ -207,6 +210,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+V | histórico da área de transferência |
 | SUPER+CTRL+W / SHIFT+W | trocar entre os papéis de parede do PC (miniaturas) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
+| SUPER+CTRL+T | trocar o tema (cores de tudo + papel de parede da pasta do tema) |
 | SUPER+CTRL+M / SUPER+CTRL+SHIFT+M | mudo / microfone mudo |
 | SUPER+Escape | bloquear a tela (SUPER+ALT+Escape: volta o bloqueio se o Noctalia cair) |
 | SUPER+SHIFT+Escape ou CTRL+ALT+Delete | menu de sessão |

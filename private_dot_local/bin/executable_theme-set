@@ -1,0 +1,76 @@
+#!/bin/bash
+# Troca o tema do Noctalia junto com o papel de parede (como nas capturas de
+# inspiração: tema = paleta + papel de parede). Plano "visual: ilhas e blur".
+# Uso: theme-set           lista os temas (uma linha por tema, para o launcher)
+#      theme-set <tema>    aplica o tema e um papel de parede da pasta dele
+#
+# - A paleta: uma das embutidas do Noctalia (noctalia msg color-scheme-set
+#   builtin). Ela recolore a barra, os painéis e, pelos templates, o Ghostty, o
+#   Hyprland, o fzf, o bat, o yazi, o lazygit, o Starship e o Obsidian.
+# - O papel de parede: um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
+#   (catppuccin, nord, rose-pine...). Pasta vazia ou inexistente: só a paleta
+#   muda. Os da raiz de ~/Pictures/Wallpapers (onde o Wallhaven salva) não são
+#   de nenhum tema.
+# - O seletor do launcher ("/theme", SUPER+CTRL+T) chama este script com a linha
+#   inteira escolhida, "<tema><TAB><descrição>": só o que vem antes do TAB conta.
+set -euo pipefail
+
+WALLPAPERS="$HOME/Pictures/Wallpapers"
+
+# Paletas embutidas no Noctalia 5.6 (docs: Theming, builtin)
+THEMES=(Ayu Catppuccin Dracula Eldritch Gruvbox Kanagawa Noctalia Nord "Rosé Pine" Tokyo-Night)
+
+# Nome do tema → pasta: minúsculas, sem acento, espaço vira hífen ("Rosé Pine" → rose-pine)
+folder() { echo "$1" | iconv -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:] ' '[:lower:]-'; }
+
+# Imagens da pasta do tema; pasta inexistente não é erro (lista vazia)
+images() { find "$WALLPAPERS/$(folder "$1")" -maxdepth 1 -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null || true; }
+
+if (($# == 0)); then
+    current=$(noctalia msg color-scheme-get 2>/dev/null || true) # ex.: "builtin Catppuccin"
+    for t in "${THEMES[@]}"; do
+        n=$(images "$t" | wc -l)
+        desc="$n wallpaper$( ((n == 1)) || echo s)"
+        [[ $current == "builtin $t" ]] && desc="current · $desc"
+        printf '%s\t%s\n' "$t" "$desc"
+    done
+    exit 0
+fi
+
+# Aceita a linha do launcher ("Nord<TAB>3 wallpapers") ou o nome solto, sem
+# diferenciar maiúsculas nem acento ("rose pine", "rose-pine", "Rosé Pine")
+want=$(folder "${1%%$'\t'*}")
+theme=""
+for t in "${THEMES[@]}"; do
+    [[ $(folder "$t") == "$want" ]] && theme=$t && break
+done
+if [[ -z $theme ]]; then
+    echo "Unknown theme: $1. Available: ${THEMES[*]}" >&2
+    exit 1
+fi
+
+# O bat só enxerga o tema novo depois de remontar o cache (como o
+# run_onchange_after_bat-cache.sh do chezmoi). O Noctalia reescreve o tema do
+# bat logo depois do color-scheme-set: espera a troca (até 5 s) e remonta
+bat_theme="$HOME/.config/bat/themes/noctalia.tmTheme"
+bat_before=$(md5sum "$bat_theme" 2>/dev/null || true)
+
+noctalia msg color-scheme-set builtin "$theme" >/dev/null
+
+if command -v bat >/dev/null; then
+    for _ in {1..25}; do
+        [[ $(md5sum "$bat_theme" 2>/dev/null || true) != "$bat_before" ]] && break
+        sleep 0.2
+    done
+    bat cache --build >/dev/null
+fi
+
+wallpaper=$(images "$theme" | shuf -n 1)
+if [[ -n $wallpaper ]]; then
+    noctalia msg wallpaper-set "$wallpaper" >/dev/null # todas as telas
+    notify-send -a theme-set "Theme applied: $theme" "Wallpaper: ${wallpaper##*/}"
+else
+    notify-send -a theme-set "Theme applied: $theme" \
+        "No wallpapers in ~/Pictures/Wallpapers/$(folder "$theme")"
+fi
