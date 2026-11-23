@@ -2,45 +2,36 @@
 -- tema ativo no Noctalia). Um plugin por tema embutido do Noctalia; todos
 -- lazy, só o ativo carrega (o lazy.nvim carrega o plugin no :colorscheme).
 --
--- Fundo transparente: cada tema liga a opção dele (cobre o editor e o que o
--- tema conhece melhor) e o theme.lua tira o fundo do resto em qualquer tema:
--- janelas flutuantes, picker, explorer, abas, statusline. Seleção, linha do
--- cursor e o menu de completar continuam sólidos.
+-- Fundo transparente: transparent.nvim (plugins/transparent.lua), igual em
+-- todos os temas. As opções de transparência dos temas ficam desligadas: o
+-- :TransparentToggle desliga reaplicando o tema, que precisa voltar sólido.
 return {
-  {
-    "catppuccin/nvim",
-    name = "catppuccin",
-    lazy = true,
-    opts = { transparent_background = true, float = { transparent = true } },
-  },
-  {
-    "folke/tokyonight.nvim",
-    lazy = true,
-    opts = { style = "night", transparent = true, styles = { sidebars = "transparent", floats = "transparent" } },
-  },
-  { "ellisonleao/gruvbox.nvim", lazy = true, opts = { transparent_mode = true } },
-  { "rebelot/kanagawa.nvim", lazy = true, opts = { transparent = true } },
-  { "gbprod/nord.nvim", lazy = true, opts = { transparent = true } },
-  { "rose-pine/neovim", name = "rose-pine", lazy = true, opts = { styles = { transparency = true } } },
-  { "Mofiqul/dracula.nvim", lazy = true, opts = { transparent_bg = true } },
-  { "eldritch-theme/eldritch.nvim", lazy = true, opts = { transparent = true } },
-  -- sem opção de transparência: fica toda com o theme.lua
+  { "catppuccin/nvim", name = "catppuccin", lazy = true },
+  { "folke/tokyonight.nvim", lazy = true, opts = { style = "night" } },
+  { "ellisonleao/gruvbox.nvim", lazy = true },
+  { "rebelot/kanagawa.nvim", lazy = true },
+  { "gbprod/nord.nvim", lazy = true },
+  { "rose-pine/neovim", name = "rose-pine", lazy = true },
+  { "Mofiqul/dracula.nvim", lazy = true },
+  { "eldritch-theme/eldritch.nvim", lazy = true },
   { "Shatur/neovim-ayu", lazy = true },
-  -- reserva para tema sem plugin: paleta do terminal (template "nvim" do Noctalia)
+  -- reserva para tema sem plugin: colors/noctalia-base16.lua
   { "RRethy/base16-nvim", lazy = true },
 
   -- Statusline com o meio transparente e as pílulas das pontas (modo, branch,
-  -- hora) coloridas. O tema vira uma função, que a lualine chama de novo a
-  -- cada troca de tema: o "auto" do LazyVim sem o fundo das seções c e x. As
-  -- setas de transição entre as seções já nascem certas. No base16 de reserva,
-  -- o tema base16 da lualine: o "auto" não acha cor (o fundo é transparente)
-  -- e pinta a pílula do meio de preto
+  -- hora) coloridas; o prefixo "lualine" do transparent.nvim tiraria a cor
+  -- delas também. O tema vira uma função, que a lualine chama de novo a cada
+  -- troca de tema (e no :TransparentToggle): o "auto" do LazyVim sem o fundo
+  -- das seções c e x. As setas de transição entre as seções já nascem certas.
+  -- No base16 de reserva, o tema base16 da lualine: o "auto" não acha cor (o
+  -- fundo é transparente) e pinta a pílula do meio de preto
   {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
       opts.options.theme = function()
         local name = vim.g.colors_name == "noctalia-base16" and "base16" or "auto"
         local theme = require("lualine.utils.loader").load_theme(name)
+        if not vim.g.transparent_enabled then return theme end
         for _, mode in pairs(theme) do
           for _, section in ipairs({ "c", "x" }) do
             if type(mode[section]) == "table" then mode[section].bg = "NONE" end

@@ -152,8 +152,8 @@ Fica de fora o tmux, que usa o plugin `catppuccin/tmux`.
 **Neovim:** segue o tema do sistema com o **plugin do mesmo tema** (catppuccin, gruvbox, kanagawa, nord, rose-pine, tokyonight, dracula, ayu, eldritch), na variante clara ou escura. Os templates comunitários do Noctalia para o Neovim pintam o código com só 3 tons; os plugins dos temas, não.
 - O `lua/config/theme.lua` pergunta o tema ao Noctalia (`noctalia msg color-scheme-get`) e lê o modo em `~/.local/state/noctalia/nvim.lua`, gerado pelo template próprio `noctalia/templates/nvim.lua` (entrada `[theme.templates.user.nvim]` do `config.toml`).
 - Na troca de tema, o hook do template manda `SIGUSR1` aos Neovim abertos, que trocam junto.
-- Tema sem plugin (o "Noctalia", paletas da comunidade ou do papel de parede, tema só escuro no modo claro): base16 com as cores do terminal do tema. Sem o Noctalia: Catppuccin Mocha.
-- Fundo transparente em tudo e em todos os temas, para o vidro do Ghostty aparecer (célula com cor de fundo explícita fica opaca): editor, janelas flutuantes, picker, grep, explorer, abas e o meio da statusline. Cada tema liga a opção dele; o `theme.lua` tira o fundo do resto a cada troca de tema (lista de grupos e prefixos `Snacks`, `BufferLine`...), e a statusline usa o tema `auto` da lualine sem o fundo do meio. Ficam sólidos a seleção, a linha do cursor, as pílulas da statusline e o menu de completar.
+- Tema sem plugin (o "Noctalia", paletas da comunidade ou do papel de parede, tema só escuro no modo claro): `noctalia-base16` (`colors/noctalia-base16.lua`), com as cores do terminal do tema. Sem o Noctalia: Catppuccin Mocha.
+- Fundo transparente em tudo e em todos os temas, pelo **transparent.nvim** (`lua/plugins/transparent.lua`), para o vidro do Ghostty aparecer (célula com cor de fundo explícita fica opaca): editor, janelas flutuantes, picker, grep, explorer e abas. A statusline usa o tema `auto` da lualine sem o fundo do meio. Ficam sólidos a seleção, a linha do cursor, as pílulas da statusline e o menu de completar. **`:TransparentToggle`** liga e desliga na hora; ao abrir, começa sempre ligado.
 
 ### Workspaces e monitores
 
