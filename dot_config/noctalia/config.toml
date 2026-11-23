@@ -108,8 +108,7 @@ show_condition = false
 enabled = true
 unit    = "metric"  # °C
 
-# Papéis de parede: a pasta que as miniaturas (SUPER+CTRL+W) abrem e onde o
-# Wallhaven salva o que baixa (o download_dir dele, vazio, segue esta pasta).
+# Papéis de parede: a pasta que as miniaturas (SUPER+CTRL+W) abrem.
 # Vazio, seria ~/Pictures inteiro, com as pastas de capturas no meio. Este é o
 # valor da instalação nova: o theme-set troca para a subpasta do tema atual
 # (~/Pictures/Wallpapers/<tema>), gravando no settings.toml, que tem prioridade.
@@ -127,6 +126,9 @@ enabled = ["noctalia/wallhaven", "mauriciotp/themes"]
 # padrão do plugin), herdaria o fundo transparente da barra
 [plugin_settings."noctalia/wallhaven"]
 browser_placement = "floating"
+# baixa sempre na raiz, sem tema, para separar depois nas pastas dos temas.
+# Vazio, seguiria a pasta do seletor, que o theme-set troca para a do tema atual
+download_dir      = "~/Pictures/Wallpapers"
 browser_position  = "top_center"
 
 [theme]

@@ -14,7 +14,7 @@
 #   muda. Os últimos ficam em ~/.local/state/theme-set/<pasta do tema>.
 # - O seletor de papel de parede (SUPER+CTRL+W) passa a mostrar só a pasta do
 #   tema (wallpaper.directory do Noctalia, gravado no settings.toml). Tema sem
-#   papel de parede: a pasta inteira. O Wallhaven baixa na mesma pasta.
+#   papel de parede: a pasta inteira. O Wallhaven continua baixando na raiz.
 # - O seletor do launcher ("/theme", SUPER+CTRL+T) chama este script com a linha
 #   inteira escolhida, "<tema><TAB><descrição>": só o que vem antes do TAB conta.
 set -euo pipefail
