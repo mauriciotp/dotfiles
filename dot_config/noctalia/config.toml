@@ -130,7 +130,16 @@ mode = "dark"
     builtin_ids = ["gtk3", "gtk4", "ghostty", "hyprland"]
     # comunitários: ligar aqui, não pela interface (ela grava no settings.toml, fora do chezmoi)
     enable_community_templates = true
-    community_ids = ["obsidian", "heroiclauncher", "obs", "fzf", "bat", "starship", "lazyvim", "yazi", "lazygit"]
+    community_ids = ["obsidian", "heroiclauncher", "obs", "fzf", "bat", "starship", "yazi", "lazygit"]
+
+    # Neovim seguindo o tema: o arquivo gerado tem o modo e as cores do terminal
+    # (base16 de reserva); o hook avisa os Neovim abertos, que trocam para o
+    # plugin do mesmo tema (nvim/lua/config/theme.lua). Fica no lugar do
+    # comunitário "lazyvim", que pinta o código com 3 tons
+    [theme.templates.user.nvim]
+    input_path  = "templates/nvim.lua"
+    output_path = "$XDG_STATE_HOME/noctalia/nvim.lua"
+    post_hook   = "pkill -USR1 -x nvim || true"
 
 [notification]
 position = "top_right"
