@@ -7,10 +7,11 @@
 # - A paleta: uma das embutidas do Noctalia (noctalia msg color-scheme-set
 #   builtin). Ela recolore a barra, os painéis e, pelos templates, o Ghostty, o
 #   Hyprland, o fzf, o bat, o yazi, o lazygit, o Starship e o Obsidian.
-# - O papel de parede: o último usado com o tema (o que estava na tela quando
-#   você saiu dele, inclusive um escolhido pelo SUPER+CTRL+W ou baixado pelo
-#   Wallhaven na raiz). Se o arquivo foi movido para outra pasta, é achado pelo
-#   nome. Na primeira vez, ou se ele sumiu de vez, um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
+# - O papel de parede: o último da pasta do tema que esteve na tela com ele (o
+#   que estava ao sair do tema, inclusive um escolhido pelo SUPER+CTRL+W). Um
+#   de fora da pasta (baixado pelo Wallhaven, na raiz, ainda sem tema) não é
+#   lembrado: o tema decide quando o arquivo for para a pasta dele. Na primeira
+#   vez, ou se o arquivo sumiu, um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
 #   (catppuccin, nord, rose-pine...). Pasta vazia ou inexistente: só a paleta
 #   muda. Os últimos ficam em ~/.local/state/theme-set/<pasta do tema>.
 # - O seletor de papel de parede (SUPER+CTRL+W) passa a mostrar só a pasta do
@@ -62,12 +63,15 @@ fi
 bat_theme="$HOME/.config/bat/themes/noctalia.tmTheme"
 bat_before=$(md5sum "$bat_theme" 2>/dev/null || true)
 
-# Guarda o papel de parede do tema que está saindo (só dos temas da lista)
+# Guarda o papel de parede do tema que está saindo (só dos temas da lista), se
+# ele for da pasta do tema; senão, fica o que já estava guardado
 current=$(noctalia msg color-scheme-get 2>/dev/null || true)
 for t in "${THEMES[@]}"; do
     if [[ $current == "builtin $t" ]]; then
         now=$(noctalia msg wallpaper-get 2>/dev/null || true)
-        [[ -f $now ]] && mkdir -p "$LAST" && printf '%s\n' "$now" >"$LAST/$(folder "$t")"
+        if [[ -f $now && $now == "$WALLPAPERS/$(folder "$t")/"* ]]; then
+            mkdir -p "$LAST" && printf '%s\n' "$now" >"$LAST/$(folder "$t")"
+        fi
         break
     fi
 done
@@ -88,14 +92,11 @@ browse="$WALLPAPERS"
 [[ -n $(images "$theme") ]] && browse="$WALLPAPERS/$(folder "$theme")"
 noctalia msg config-set wallpaper.directory "'$browse'" >/dev/null
 
-# O último usado com o tema (pode ser um baixado do Wallhaven, ainda na raiz).
-# Se ele mudou de lugar (separado depois numa pasta de tema), acha pelo nome.
-# Senão, um sorteado da pasta do tema
+# O último da pasta do tema; senão (primeira vez, arquivo movido ou apagado),
+# um sorteado dela
 wallpaper=$(cat "$LAST/$(folder "$theme")" 2>/dev/null || true)
-if [[ -n $wallpaper && ! -f $wallpaper ]]; then
-    wallpaper=$(find "$WALLPAPERS" -type f -name "${wallpaper##*/}" -print -quit 2>/dev/null || true)
-fi
-[[ -n $wallpaper ]] || wallpaper=$(images "$theme" | shuf -n 1)
+[[ -f $wallpaper && $wallpaper == "$WALLPAPERS/$(folder "$theme")/"* ]] ||
+    wallpaper=$(images "$theme" | shuf -n 1)
 if [[ -n $wallpaper ]]; then
     noctalia msg wallpaper-set "$wallpaper" >/dev/null # todas as telas
     notify-send -a theme-set "Theme applied: $theme" "Wallpaper: ${wallpaper##*/}"
