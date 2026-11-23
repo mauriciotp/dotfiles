@@ -10,6 +10,9 @@ launch_apps_as_systemd_services = true
 # sem contorno nos cards de dentro dos painéis: caixas pretas lisas, como nas
 # capturas de inspiração (plano "visual: ilhas e blur", fase 3)
 card_borders = false
+# fonte da interface (barra, launcher, painéis): a mesma do terminal, como no
+# Omarchy, que usa a JetBrainsMono para tudo. O padrão "sans-serif" caía na Noto Sans
+font_family = "JetBrainsMono Nerd Font"
 
 # Capturas de tela (SUPER+CTRL+S e variações) numa pasta própria, em vez de
 # soltas em ~/Pictures (o padrão)
