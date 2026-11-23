@@ -14,9 +14,19 @@
 local PREFIXES = { "Snacks", "BufferLine", "WhichKey", "Trouble", "Noice" }
 
 -- dentro dos prefixos, o que marca algo continua com fundo: linha do cursor,
--- seleção, busca, o rótulo do "pick window", o escurecido atrás do picker, a
--- etiqueta de grupo das abas e a barra de progresso do Noice
-local KEEP = { "Cursor", "Sel", "Search", "Match", "PickWin", "Backdrop", "Visual", "Diff", "GroupLabel", "Progress" }
+-- seleção, busca, o rótulo do "pick window", o escurecido atrás do picker e a
+-- barra de progresso do Noice
+local KEEP = { "Cursor", "Sel", "Search", "Match", "PickWin", "Backdrop", "Visual", "Diff", "Progress" }
+
+-- nas abas, só a etiqueta de grupo: a aba ativa (BufferLine*Selected) fica
+-- sem fundo, marcada pela barrinha colorida e pelo texto em destaque
+local function keep(prefix, name)
+  if prefix == "BufferLine" then return name:find("GroupLabel", 1, true) ~= nil end
+  for _, k in ipairs(KEEP) do
+    if name:find(k, 1, true) then return true end
+  end
+  return false
+end
 
 return {
   {
@@ -48,12 +58,7 @@ return {
         local out = {}
         for _, prefix in ipairs(PREFIXES) do
           for _, name in ipairs(vim.fn.getcompletion(prefix, "highlight")) do
-            for _, k in ipairs(KEEP) do
-              if name:find(k, 1, true) then
-                table.insert(out, name)
-                break
-              end
-            end
+            if keep(prefix, name) then table.insert(out, name) end
           end
         end
         return out

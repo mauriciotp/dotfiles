@@ -18,6 +18,22 @@ return {
   -- reserva para tema sem plugin: colors/noctalia-base16.lua
   { "RRethy/base16-nvim", lazy = true },
 
+  -- Abas com as cores do tema atual. O LazyVim, quando o Neovim abre no
+  -- Catppuccin, fixa nas abas as cores dele (catppuccin.special.bufferline), e
+  -- elas não mudavam mais na troca de tema: no Gruvbox, a aba ativa saía com
+  -- as cores do Catppuccin. Sem isso, o bufferline tira as cores do tema a
+  -- cada troca. A aba ativa fica sem fundo (transparent.nvim): marcada pelo
+  -- nome em negrito e pela barrinha à esquerda, na cor de destaque do tema
+  -- (a do Function; a padrão some em vários temas)
+  {
+    "akinsho/bufferline.nvim",
+    opts = function(_, opts)
+      opts.highlights = {
+        indicator_selected = { fg = { attribute = "fg", highlight = "Function" } },
+      }
+    end,
+  },
+
   -- Statusline com o meio transparente e as pílulas das pontas (modo, branch,
   -- hora) coloridas; o prefixo "lualine" do transparent.nvim tiraria a cor
   -- delas também. O tema vira uma função, que a lualine chama de novo a cada
