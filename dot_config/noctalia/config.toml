@@ -8,20 +8,77 @@ clipboard_enabled = true    # histórico da área de transferência (SUPER+V)
 # reinício do Noctalia). Só funciona porque o Noctalia sobe pelo uwsm (hypr/hyprland/execs.lua)
 launch_apps_as_systemd_services = true
 
+# Painéis que abrem pela barra (calendário do relógio, central de controle,
+# papel de parede, sessão) soltos dela: "attached" (o padrão deles) usa o fundo
+# da barra, que agora é transparente, e o painel descia transparente
+[shell.panel]
+control_center_placement = "floating"
+wallpaper_placement      = "floating"
+session_placement        = "floating"
+
+# Barra em ilhas: sem faixa de fundo, cada widget numa cápsula solta sobre o
+# papel de parede (plano "visual: ilhas e blur" no vault, 2026-11-22).
+# Espaços iguais em volta (como nas capturas): topo da tela até a ilha = cantos
+# até a ilha = ilha até a janela = janela até a borda (gaps_out do Hyprland, 10).
+# A barra aparece em todas as telas, inclusive na TV.
 [bar.default]
-position  = "top"
-thickness = 34
-start     = ["workspaces"]
-center    = ["clock"]
-end       = ["media", "tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
-background_opacity = 0.7
+position = "top"
+start    = ["launcher", "media", "weather"]
+center   = ["clock", "workspaces"]
+end      = ["tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
 
-# A barra aparece em todas as telas, inclusive na TV
+# fundo: nenhum (só as ilhas aparecem)
+background_opacity = 0.0
+compositor_blur    = false  # nada para borrar atrás de uma barra transparente
+shadow             = false
 
-# Indicador de workspaces: mostra o nome, que o workspaces.lua do Hyprland põe
-# igual ao número da tecla (o 13 do segundo monitor aparece como 3)
+# espaços (em pixels)
+thickness      = 28   # altura da barra = altura das ilhas
+margin_edge    = 10   # do topo da tela até as ilhas
+margin_ends    = 10   # dos cantos da tela até a primeira e a última ilha
+padding        = 0    # sem espaço extra além do margin_ends
+widget_spacing = 10   # entre uma ilha e outra
+
+# as ilhas (cápsulas). Cantos: sem capsule_radius, pílula redonda automática;
+# um número (ex. 12) fixa o raio
+capsule            = true
+capsule_thickness  = 1.0        # a ilha ocupa a altura toda da barra
+capsule_fill       = "surface"  # fundo: o tom mais escuro do tema ("#000000" = preto puro)
+capsule_opacity    = 0.92
+capsule_foreground = "primary"  # texto e ícones na cor de destaque do tema
+
+# Indicador de workspaces: pílulas com o número (só nas com janela e na ativa),
+# a ativa mais larga e colorida.
+# label_source = "name": mostra o nome que o workspaces.lua do Hyprland põe,
+# igual à tecla (o 13 do segundo monitor aparece como 3)
 [widget.workspaces]
-label_source = "name"
+label_source     = "name"
+show_labels      = true
+labels_only_when_occupied = true        # número só nas com janela (e na ativa)
+active_pill_size   = 2.6                # largura da ativa, em vezes a altura
+inactive_pill_size = 1.5                # largura das outras (padrão 1.0)
+focused_color    = "primary"            # a ativa
+occupied_color   = "secondary"          # com janela
+empty_color      = "surface_container"  # vazia
+
+# Botão do launcher com o logo do Arch, como nas capturas. A fonte de ícones do
+# Noctalia (Tabler) não tem o logo; a imagem vem do pacote filesystem do Arch.
+# colorize: pinta o logo na cor do texto das ilhas (primary)
+[widget.launcher]
+custom_image          = "/usr/share/pixmaps/archlinux-logo.svg"
+custom_image_colorize = true
+
+# Clima na barra: ícone e temperatura, sem o texto da condição ("Nublado"),
+# como nas capturas
+[widget.weather]
+show_condition = false
+
+# Serviço de clima (Open-Meteo), que o widget acima precisa. A localização
+# fica fora do repositório (que é público): Configurações → Location, que grava em
+# ~/.local/state/noctalia/settings.toml
+[weather]
+enabled = true
+unit    = "metric"  # °C
 
 [theme]
 builtin = "Catppuccin"
