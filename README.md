@@ -90,7 +90,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20)
 │   ├── uwsm/env, env-hyprland   variáveis de ambiente da sessão (NVIDIA, Qt, PATH...)
 │   ├── noctalia/config.toml     config do Noctalia (tema, templates, notificações)
-│   ├── ghostty/                 config do terminal + tema
+│   ├── ghostty/                 config do terminal + tema + glass.css (pede o blur ao Hyprland)
 │   ├── tmux/tmux.conf           tmux (atalhos, barra, plugins)
 │   ├── zsh/                     .zshrc, .zprofile e conf.d/ (um arquivo por assunto)
 │   ├── nvim/                    LazyVim (com lazy-lock.json)

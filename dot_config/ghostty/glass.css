@@ -1,0 +1,8 @@
+/* Vidro no Ghostty (Omarchy, default/gtk/glass.css): o GTK só pede ao Hyprland
+   o blur atrás de uma janela translúcida onde houver um backdrop-filter. Sem
+   isto, o background-opacity deixa a janela só transparente, sem blur. A força
+   e o tom do blur vêm do Hyprland (hypr/hyprland/decoration.lua), não deste
+   número. */
+window {
+  backdrop-filter: blur(20px);
+}

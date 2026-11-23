@@ -4,10 +4,22 @@ font-family = JetBrainsMono Nerd Font
 
 # Janela: sem barra de título (o Hyprland desenha a borda)
 window-decoration = none
-window-padding-x = 8
-window-padding-y = 6
+# Vidro: fundo translúcido com blur atrás. O blur é do Hyprland (decoration.lua),
+# mas o GTK só o pede com o backdrop-filter do glass.css (Omarchy). O
+# background-blur do Ghostty não funciona no Hyprland (doc: só macOS e KDE).
+# Só o fundo fica translúcido: o texto continua nítido
+background-opacity = 0.85
+gtk-custom-css = glass.css
+# espaço entre o texto e a borda, o do Omarchy (era 8 × 6)
+window-padding-x = 14
+window-padding-y = 14
 
 # Comportamento
+# epoll fixo, em vez do automático (que pode escolher o io_uring): corrige a lentidão do
+# Ghostty no Hyprland (Omarchy; ghostty-org/ghostty, discussão 3224). A doc diz
+# que os dois não diferem em benchmark; é questão de compatibilidade. Só vale
+# reabrindo o Ghostty por completo
+async-backend = epoll
 cursor-style-blink = false
 # no-cursor: o zsh troca o formato do cursor no modo vi; o do Ghostty brigaria com ele
 # ssh-env: no ssh, usa TERM=xterm-256color e repassa COLORTERM etc. (evita "unknown terminal")
