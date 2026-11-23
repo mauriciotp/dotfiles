@@ -2,20 +2,25 @@
 # Troca o tema do Noctalia junto com o papel de parede (como nas capturas de
 # inspiração: tema = paleta + papel de parede). Plano "visual: ilhas e blur".
 # Uso: theme-set           lista os temas (uma linha por tema, para o launcher)
-#      theme-set <tema>    aplica o tema e um papel de parede da pasta dele
+#      theme-set <tema>    aplica o tema e o papel de parede dele
 #
 # - A paleta: uma das embutidas do Noctalia (noctalia msg color-scheme-set
 #   builtin). Ela recolore a barra, os painéis e, pelos templates, o Ghostty, o
 #   Hyprland, o fzf, o bat, o yazi, o lazygit, o Starship e o Obsidian.
-# - O papel de parede: um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
+# - O papel de parede: o último usado com o tema (o que estava na tela quando
+#   você saiu dele, inclusive um escolhido pelo SUPER+CTRL+W). Na primeira vez,
+#   ou se o arquivo sumiu, um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
 #   (catppuccin, nord, rose-pine...). Pasta vazia ou inexistente: só a paleta
-#   muda. Os da raiz de ~/Pictures/Wallpapers (onde o Wallhaven salva) não são
-#   de nenhum tema.
+#   muda. Os últimos ficam em ~/.local/state/theme-set/<pasta do tema>.
+# - O seletor de papel de parede (SUPER+CTRL+W) passa a mostrar só a pasta do
+#   tema (wallpaper.directory do Noctalia, gravado no settings.toml). Tema sem
+#   papel de parede: a pasta inteira. O Wallhaven baixa na mesma pasta.
 # - O seletor do launcher ("/theme", SUPER+CTRL+T) chama este script com a linha
 #   inteira escolhida, "<tema><TAB><descrição>": só o que vem antes do TAB conta.
 set -euo pipefail
 
 WALLPAPERS="$HOME/Pictures/Wallpapers"
+LAST="${XDG_STATE_HOME:-$HOME/.local/state}/theme-set"
 
 # Paletas embutidas no Noctalia 5.6 (docs: Theming, builtin)
 THEMES=(Ayu Catppuccin Dracula Eldritch Gruvbox Kanagawa Noctalia Nord "Rosé Pine" Tokyo-Night)
@@ -56,6 +61,16 @@ fi
 bat_theme="$HOME/.config/bat/themes/noctalia.tmTheme"
 bat_before=$(md5sum "$bat_theme" 2>/dev/null || true)
 
+# Guarda o papel de parede do tema que está saindo (só dos temas da lista)
+current=$(noctalia msg color-scheme-get 2>/dev/null || true)
+for t in "${THEMES[@]}"; do
+    if [[ $current == "builtin $t" ]]; then
+        now=$(noctalia msg wallpaper-get 2>/dev/null || true)
+        [[ -f $now ]] && mkdir -p "$LAST" && printf '%s\n' "$now" >"$LAST/$(folder "$t")"
+        break
+    fi
+done
+
 noctalia msg color-scheme-set builtin "$theme" >/dev/null
 
 if command -v bat >/dev/null; then
@@ -66,7 +81,15 @@ if command -v bat >/dev/null; then
     bat cache --build >/dev/null
 fi
 
-wallpaper=$(images "$theme" | shuf -n 1)
+# O seletor (SUPER+CTRL+W) mostra a pasta do tema; sem imagens, a pasta inteira.
+# O valor é TOML: string entre aspas simples
+browse="$WALLPAPERS"
+[[ -n $(images "$theme") ]] && browse="$WALLPAPERS/$(folder "$theme")"
+noctalia msg config-set wallpaper.directory "'$browse'" >/dev/null
+
+# O último usado com o tema; senão, um sorteado da pasta dele
+wallpaper=$(cat "$LAST/$(folder "$theme")" 2>/dev/null || true)
+[[ -f $wallpaper ]] || wallpaper=$(images "$theme" | shuf -n 1)
 if [[ -n $wallpaper ]]; then
     noctalia msg wallpaper-set "$wallpaper" >/dev/null # todas as telas
     notify-send -a theme-set "Theme applied: $theme" "Wallpaper: ${wallpaper##*/}"

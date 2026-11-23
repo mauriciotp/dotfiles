@@ -108,9 +108,11 @@ show_condition = false
 enabled = true
 unit    = "metric"  # °C
 
-# Papéis de parede: uma pasta só, que as miniaturas (SUPER+CTRL+W) abrem direto
-# e onde o Wallhaven salva o que baixa (o download_dir dele, vazio, segue esta
-# pasta). Vazio, seria ~/Pictures inteiro, com as pastas de capturas no meio.
+# Papéis de parede: a pasta que as miniaturas (SUPER+CTRL+W) abrem e onde o
+# Wallhaven salva o que baixa (o download_dir dele, vazio, segue esta pasta).
+# Vazio, seria ~/Pictures inteiro, com as pastas de capturas no meio. Este é o
+# valor da instalação nova: o theme-set troca para a subpasta do tema atual
+# (~/Pictures/Wallpapers/<tema>), gravando no settings.toml, que tem prioridade.
 # As imagens ficam fora do repositório
 [wallpaper]
 directory = "~/Pictures/Wallpapers"
