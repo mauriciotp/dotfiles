@@ -34,13 +34,14 @@ return {
     end,
   },
 
-  -- Statusline com o meio transparente e as pílulas das pontas (modo, branch,
-  -- hora) coloridas; o prefixo "lualine" do transparent.nvim tiraria a cor
-  -- delas também. O tema vira uma função, que a lualine chama de novo a cada
-  -- troca de tema (e no :TransparentToggle): o "auto" do LazyVim sem o fundo
-  -- das seções c e x. As setas de transição entre as seções já nascem certas.
-  -- No base16 de reserva, o tema base16 da lualine: o "auto" não acha cor (o
-  -- fundo é transparente) e pinta a pílula do meio de preto
+  -- Statusline transparente, só com as pílulas das pontas: o modo e a hora
+  -- (como o lualine-transparent.lua do omarchy-nvim); o prefixo "lualine" do
+  -- transparent.nvim tiraria a cor delas também. O tema vira uma função, que a
+  -- lualine chama de novo a cada troca de tema (e no :TransparentToggle): o
+  -- "auto" do LazyVim sem o fundo das seções b, c, x e y (branch, arquivo,
+  -- posição). As setas de transição entre as seções já nascem certas.
+  -- No base16 de reserva, o tema base16 da lualine (as cores da paleta): o
+  -- "auto" não acha as cores dele
   {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
@@ -49,7 +50,7 @@ return {
         local theme = require("lualine.utils.loader").load_theme(name)
         if not vim.g.transparent_enabled then return theme end
         for _, mode in pairs(theme) do
-          for _, section in ipairs({ "c", "x" }) do
+          for _, section in ipairs({ "b", "c", "x", "y" }) do
             if type(mode[section]) == "table" then mode[section].bg = "NONE" end
           end
         end
