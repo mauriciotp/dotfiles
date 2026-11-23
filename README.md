@@ -197,8 +197,9 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+Tab ou Page_Down | próximo workspace do monitor |
 | SUPER+O, SUPER+ALT+O | focar o outro monitor; ligar/desligar a TV |
 | SUPER+N | central de controle do Noctalia (SUPER+CTRL+A: áudio; SUPER+CTRL+B: bluetooth) |
-| SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor) |
+| SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+V | histórico da área de transferência |
+| SUPER+CTRL+W / SHIFT+W | trocar entre os papéis de parede do PC (miniaturas) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
 | SUPER+CTRL+M / SUPER+CTRL+SHIFT+M | mudo / microfone mudo |
 | SUPER+Escape | bloquear a tela (SUPER+ALT+Escape: volta o bloqueio se o Noctalia cair) |
 | SUPER+SHIFT+Escape ou CTRL+ALT+Delete | menu de sessão |

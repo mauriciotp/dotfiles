@@ -7,6 +7,22 @@ clipboard_enabled = true    # histórico da área de transferência (SUPER+V)
 # apps abertos pelo launcher/dock viram unidades do systemd (sobrevivem a um
 # reinício do Noctalia). Só funciona porque o Noctalia sobe pelo uwsm (hypr/hyprland/execs.lua)
 launch_apps_as_systemd_services = true
+# sem contorno nos cards de dentro dos painéis: caixas pretas lisas, como nas
+# capturas de inspiração (plano "visual: ilhas e blur", fase 3)
+card_borders = false
+
+# Capturas de tela (SUPER+CTRL+S e variações) numa pasta própria, em vez de
+# soltas em ~/Pictures (o padrão)
+[shell.screenshot]
+directory = "~/Pictures/Screenshots"
+
+# Launcher como nas capturas: busca em cima e lista (ícone, nome e descrição),
+# sem as abas de categoria. O "simple" tem tamanho fixo, 560 × 500
+[shell.launcher]
+layout     = "simple"
+categories = false   # sem a fileira de categorias embaixo da busca
+show_icons = true
+compact    = false   # descrição embaixo do nome (true: uma linha só, ícones menores)
 
 # Painéis que abrem pela barra (calendário do relógio, central de controle,
 # papel de parede, sessão) soltos dela: "attached" (o padrão deles) usa o fundo
@@ -15,6 +31,14 @@ launch_apps_as_systemd_services = true
 control_center_placement = "floating"
 wallpaper_placement      = "floating"
 session_placement        = "floating"
+# launcher no meio da tela (o padrão); papel de parede no topo, no centro,
+# como nas capturas
+launcher_position  = "center"
+wallpaper_position = "top_center"
+# caixas pretas lisas: sem contorno e fundo sólido ("soft" e "glass" deixam o
+# painel translúcido)
+borders           = false
+transparency_mode = "solid"
 
 # Barra em ilhas: sem faixa de fundo, cada widget numa cápsula solta sobre o
 # papel de parede (plano "visual: ilhas e blur" no vault, 2026-11-22).
@@ -79,6 +103,25 @@ show_condition = false
 [weather]
 enabled = true
 unit    = "metric"  # °C
+
+# Papéis de parede: uma pasta só, que as miniaturas (SUPER+CTRL+W) abrem direto
+# e onde o Wallhaven salva o que baixa (o download_dir dele, vazio, segue esta
+# pasta). Vazio, seria ~/Pictures inteiro, com as pastas de capturas no meio.
+# As imagens ficam fora do repositório
+[wallpaper]
+directory = "~/Pictures/Wallpapers"
+
+# Plugin Wallhaven (oficial): busca, baixa e aplica papéis de parede do
+# wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
+# "enabled" aqui é para ele voltar sozinho numa instalação nova
+[plugins]
+enabled = ["noctalia/wallhaven"]
+
+# Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
+# padrão do plugin), herdaria o fundo transparente da barra
+[plugin_settings."noctalia/wallhaven"]
+browser_placement = "floating"
+browser_position  = "top_center"
 
 [theme]
 builtin = "Catppuccin"
