@@ -1,0 +1,16 @@
+# Seletor de temas com a paleta de cada um ("/theme" no launcher, SUPER+CTRL+T).
+# A entrada dmenu do launcher só mostra texto; um plugin de launcher pode ter
+# um ícone por linha. Quem aplica o tema continua sendo o ~/.local/bin/theme-set
+id          = "mauriciotp/themes"
+name        = "Themes"
+version     = "1.0.0"
+plugin_api  = 43
+author      = "mauriciotp"
+icon        = "palette"
+description = "Theme picker with each theme's palette (applies it with theme-set)."
+
+[[launcher_provider]]
+id     = "themes"
+entry  = "provider.luau"
+prefix = "theme"
+glyph  = "palette"

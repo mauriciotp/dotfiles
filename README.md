@@ -102,7 +102,9 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   └── MangoHud/                HUD de FPS nos jogos
 └── private_dot_local/
     ├── bin/                     ~/.local/bin: scripts próprios (abaixo)
-    └── private_share/applications/   atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty
+    └── private_share/
+        ├── applications/        atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty
+        └── noctalia/plugins/themes/   plugin do seletor de temas (paleta de cada tema no launcher)
 ```
 
 **zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `aliases`, `tools` (starship, zoxide, fzf, mise, bat como `man`) e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
@@ -130,7 +132,7 @@ Esta é a parte menos óbvia do repositório.
 
 O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, fzf, bat, yazi, lazygit e Starship. O tema padrão é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
 
-**Trocar de tema:** **SUPER+CTRL+T** abre a lista no launcher (`theme-set`). O tema vem com um papel de parede: o script sorteia um da pasta do tema em `~/Pictures/Wallpapers/<tema>/` (pasta vazia ou ausente: só as cores mudam). O seletor de papel de parede (**SUPER+CTRL+W**) mostra a pasta inteira, com as subpastas juntas: o botão **Flatten** do seletor, que o Noctalia guarda no `~/.local/state/noctalia/state.toml` (fora do repositório; numa instalação nova, ligue uma vez). Os baixados do Wallhaven ficam na raiz, sem tema. O tema escolhido fica no `settings.toml` do Noctalia, fora do repositório.
+**Trocar de tema:** **SUPER+CTRL+T** abre a lista no launcher, com um ícone da paleta em cada tema (fundo e as cores do terminal). A lista é o plugin local `mauriciotp/themes` (`~/.local/share/noctalia/plugins/themes`): uma entrada dmenu do launcher só mostra texto. As paletas ficam escritas no `provider.luau`, porque o Noctalia só informa as cores do tema ativo; quem aplica é o `theme-set`. O tema vem com um papel de parede: o script sorteia um da pasta do tema em `~/Pictures/Wallpapers/<tema>/` (pasta vazia ou ausente: só as cores mudam). O seletor de papel de parede (**SUPER+CTRL+W**) mostra a pasta inteira, com as subpastas juntas: o botão **Flatten** do seletor, que o Noctalia guarda no `~/.local/state/noctalia/state.toml` (fora do repositório; numa instalação nova, ligue uma vez). Os baixados do Wallhaven ficam na raiz, sem tema. O tema escolhido fica no `settings.toml` do Noctalia, fora do repositório.
 
 Quero que os dotfiles funcionem **com e sem** o Noctalia. Por isso cada arquivo de tema está no repositório com o Mocha, de um destes dois jeitos:
 
