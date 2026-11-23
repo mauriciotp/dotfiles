@@ -41,10 +41,24 @@ return {
   -- "auto" do LazyVim sem o fundo das seções b, c, x e y (branch, arquivo,
   -- posição). As setas de transição entre as seções já nascem certas.
   -- No base16 de reserva, o tema base16 da lualine (as cores da paleta): o
-  -- "auto" não acha as cores dele
+  -- "auto" não acha as cores dele.
+  -- Setas: a lualine põe uma em cada ponta de seção, até entre duas sem fundo
+  -- (depois do branch e antes da porcentagem), e essas saíam como um
+  -- triângulo branco, na cor do texto. Ficam só as das pílulas: a direita do
+  -- modo e a esquerda da hora
   {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
+      opts.options.section_separators = { left = "", right = "" }
+      local function pill(section, side, glyph)
+        local first = opts.sections[section][1]
+        if type(first) ~= "table" then first = { first } end
+        first.separator = { [side] = glyph }
+        opts.sections[section][1] = first
+      end
+      pill("lualine_a", "right", "\u{e0b0}")
+      pill("lualine_z", "left", "\u{e0b2}")
+
       opts.options.theme = function()
         local name = vim.g.colors_name == "noctalia-base16" and "base16" or "auto"
         local theme = require("lualine.utils.loader").load_theme(name)
