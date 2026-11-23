@@ -5,7 +5,20 @@ hl.config({
 	decoration = {
 		rounding = vars.windowRounding,
 		inactive_opacity = vars.inactiveOpacity,
-		blur = { xray = vars.blurXray, size = vars.blurSize, passes = vars.blurPasses },
+		blur = {
+			xray = vars.blurXray,
+			size = vars.blurSize,
+			passes = vars.blurPasses,
+			-- tom de vidro fosco (base: glass.lua do Omarchy), acertado pela captura
+			-- terminal_1: borrão escuro e de cor apagada, quase só o fundo do tema
+			brightness = 0.75, -- mais escuro (padrão 1.0)
+			contrast = 1.0, -- o borrão não desbota (padrão 0.8916)
+			vibrancy = 0.17, -- cor apagada, sem realçar (padrão 0.1696; Omarchy 0.35)
+			vibrancy_darkness = 0.0, -- (padrão 0.0; Omarchy 0.35)
+			noise = 0.01, -- granulado quase nenhum (padrão 0.0117)
+			popups = true, -- menus de clique direito também com blur (padrão false)
+			special = true, -- blur atrás de um workspace especial aberto (padrão false; custa GPU, diz a wiki)
+		},
 		dim_special = vars.dimSpecial,
 	},
 

@@ -41,13 +41,22 @@ return {
 	-- conjunto de animações: um arquivo em hyprland/animations/ (smooth,
 	-- caelestia, omarchy, spring, macos ou snappy; veja hyprland/animations.lua)
 	animations = "smooth",
-	windowGapsOut = 10, -- doc do Noctalia
+	-- margem das janelas (doc do Noctalia). A barra em ilhas usa o mesmo espaço
+	-- (margin_edge e margin_ends no noctalia/config.toml): mudando aqui, mude lá
+	windowGapsOut = 10,
 	workspaceGaps = 20, -- espaço entre workspaces na animação de troca. O1
 	windowRounding = 12,
 	inactiveOpacity = 0.95,
-	blurXray = true, -- doc do Noctalia (as três do blur)
-	blurSize = 3,
-	blurPasses = 2,
+	-- Blur de vidro fosco, com base no glass.lua do Omarchy (o resto em
+	-- hyprland/decoration.lua). Plano "visual: ilhas e blur", 2026-11-22.
+	-- xray desligado: a janela flutuante borra também as janelas atrás dela,
+	-- não só o papel de parede (era true, da doc do Noctalia: mais leve)
+	blurXray = false,
+	-- força: mais que o Omarchy (4 × 2), para o papel de parede virar só manchas
+	-- largas atrás do terminal, como na captura terminal_1. Mais passadas
+	-- espalham bem mais que subir o size, mas custam GPU (wiki)
+	blurSize = 8,
+	blurPasses = 3,
 	dimSpecial = 0.6, -- escurece o que está embaixo de um workspace especial aberto (Omarchy)
 
 	-- ===== Diversos =====
