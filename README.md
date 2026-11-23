@@ -90,9 +90,11 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20)
 │   ├── uwsm/env, env-hyprland   variáveis de ambiente da sessão (NVIDIA, Qt, PATH...)
 │   ├── noctalia/config.toml     config do Noctalia (tema, templates, notificações)
-│   ├── noctalia/templates/      templates próprios do Noctalia (nvim.lua: modo e cores para o Neovim)
+│   ├── noctalia/templates/      templates próprios do Noctalia (nvim.lua: modo e cores para o Neovim;
+│   │                            tmux.conf: cores da barra do tmux)
 │   ├── ghostty/                 config do terminal + tema + glass.css (pede o blur ao Hyprland)
 │   ├── tmux/tmux.conf           tmux (atalhos, barra, plugins)
+│   ├── tmux/theme.conf          cores e estilos do tmux (Mocha, ou o tema do Noctalia)
 │   ├── zsh/                     .zshrc, .zprofile e conf.d/ (um arquivo por assunto)
 │   ├── nvim/                    LazyVim (com lazy-lock.json); lua/config/theme.lua segue o tema do sistema
 │   ├── modify_starship.toml     prompt (template de modificação, veja Temas)
@@ -147,7 +149,10 @@ Na prática:
 - **Os arquivos se chamam `noctalia`** mesmo com o Mocha dentro, porque são os nomes que o Noctalia sobrescreve e que as configs (`theme = noctalia`) procuram.
 - **Atenção:** os dois arquivos `modify_` (`starship.toml` e `lazygit/config.yml`) só se editam pelo repositório, com `chezmoi edit`. O `chezmoi re-add` **não funciona** neles. Veja [Editar um arquivo modify_](#editar-um-arquivo-modify_).
 
-Fica de fora o tmux, que usa o plugin `catppuccin/tmux`.
+**tmux:** segue o tema por um template próprio, e não pelo comunitário "tmux" (que reescreve o `tmux.conf` em `~` e troca o visual da barra).
+- O `noctalia/templates/tmux.conf` (entrada `[theme.templates.user.tmux]`) gera `~/.local/state/noctalia/tmux.conf`, só com as cores (`@thm_bg`, `@thm_accent`...): as do terminal e o `secondary` como destaque (o peach, no Catppuccin).
+- O `tmux/theme.conf` define o Mocha, lê esse arquivo se existir (`source-file -q`) e monta os estilos (bordas, popups, mensagens). A barra, no `tmux.conf`, só usa as `@thm_*`.
+- Na troca de tema, o hook do template recarrega só o `theme.conf` nos tmux abertos, sem rodar o TPM. Sem o Noctalia: Catppuccin Mocha.
 
 **Neovim:** segue o tema do sistema com o **plugin do mesmo tema** (catppuccin, gruvbox, kanagawa, nord, rose-pine, tokyonight, dracula, ayu, eldritch), na variante clara ou escura. Os templates comunitários do Noctalia para o Neovim pintam o código com só 3 tons; os plugins dos temas, não.
 - O `lua/config/theme.lua` pergunta o tema ao Noctalia (`noctalia msg color-scheme-get`) e lê o modo em `~/.local/state/noctalia/nvim.lua`, gerado pelo template próprio `noctalia/templates/nvim.lua` (entrada `[theme.templates.user.nvim]` do `config.toml`).
@@ -320,7 +325,7 @@ Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland 
 
 | Programa | O que fazer |
 |---|---|
-| tmux | abra o tmux e aperte **Ctrl+Space I** para instalar os plugins (catppuccin, resurrect, continuum, vim-tmux-navigator) |
+| tmux | abra o tmux e aperte **Ctrl+Space I** para instalar os plugins (resurrect, continuum, vim-tmux-navigator) |
 | Neovim | abra `nvim`: o LazyVim instala os plugins nas versões do `lazy-lock.json` |
 | mise | `mise install` instala o Go e o Node |
 | GitHub | `gh auth login`; o `.gitconfig` usa o `gh` como credencial |

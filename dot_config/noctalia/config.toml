@@ -145,6 +145,15 @@ mode = "dark"
     output_path = "$XDG_STATE_HOME/noctalia/nvim.lua"
     post_hook   = "pkill -USR1 -x nvim || true"
 
+    # tmux seguindo o tema: o arquivo gerado só define as cores (@thm_*); o
+    # tmux/theme.conf lê esse arquivo e monta os estilos. O hook recarrega o
+    # tema nos tmux abertos (só o theme.conf, sem rodar o TPM de novo). Fica no
+    # lugar do comunitário "tmux", que reescreve o tmux.conf e troca o visual
+    [theme.templates.user.tmux]
+    input_path  = "templates/tmux.conf"
+    output_path = "$XDG_STATE_HOME/noctalia/tmux.conf"
+    post_hook   = "tmux source-file -q ~/.config/tmux/theme.conf >/dev/null 2>&1 || true"
+
 [notification]
 position = "top_right"
 
