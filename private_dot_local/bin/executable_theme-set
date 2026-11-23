@@ -8,8 +8,9 @@
 #   builtin). Ela recolore a barra, os painéis e, pelos templates, o Ghostty, o
 #   Hyprland, o fzf, o bat, o yazi, o lazygit, o Starship e o Obsidian.
 # - O papel de parede: o último usado com o tema (o que estava na tela quando
-#   você saiu dele, inclusive um escolhido pelo SUPER+CTRL+W). Na primeira vez,
-#   ou se o arquivo sumiu, um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
+#   você saiu dele, inclusive um escolhido pelo SUPER+CTRL+W ou baixado pelo
+#   Wallhaven na raiz). Se o arquivo foi movido para outra pasta, é achado pelo
+#   nome. Na primeira vez, ou se ele sumiu de vez, um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
 #   (catppuccin, nord, rose-pine...). Pasta vazia ou inexistente: só a paleta
 #   muda. Os últimos ficam em ~/.local/state/theme-set/<pasta do tema>.
 # - O seletor de papel de parede (SUPER+CTRL+W) passa a mostrar só a pasta do
@@ -87,9 +88,14 @@ browse="$WALLPAPERS"
 [[ -n $(images "$theme") ]] && browse="$WALLPAPERS/$(folder "$theme")"
 noctalia msg config-set wallpaper.directory "'$browse'" >/dev/null
 
-# O último usado com o tema; senão, um sorteado da pasta dele
+# O último usado com o tema (pode ser um baixado do Wallhaven, ainda na raiz).
+# Se ele mudou de lugar (separado depois numa pasta de tema), acha pelo nome.
+# Senão, um sorteado da pasta do tema
 wallpaper=$(cat "$LAST/$(folder "$theme")" 2>/dev/null || true)
-[[ -f $wallpaper ]] || wallpaper=$(images "$theme" | shuf -n 1)
+if [[ -n $wallpaper && ! -f $wallpaper ]]; then
+    wallpaper=$(find "$WALLPAPERS" -type f -name "${wallpaper##*/}" -print -quit 2>/dev/null || true)
+fi
+[[ -n $wallpaper ]] || wallpaper=$(images "$theme" | shuf -n 1)
 if [[ -n $wallpaper ]]; then
     noctalia msg wallpaper-set "$wallpaper" >/dev/null # todas as telas
     notify-send -a theme-set "Theme applied: $theme" "Wallpaper: ${wallpaper##*/}"
