@@ -3,7 +3,8 @@
 # Uso: tmux-sessionizer [pasta]   (no tmux: Ctrl+Space f)
 set -euo pipefail
 
-# cores do Noctalia: o popup do tmux não herda o FZF_DEFAULT_OPTS do zsh
+# cores do Noctalia: o popup do tmux não herda o FZF_DEFAULT_OPTS do zsh.
+# Fundo transparente (bg:-1), como o popup
 theme="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh"
 # shellcheck source=/dev/null
 [[ -r $theme ]] && source "$theme"
@@ -11,7 +12,7 @@ theme="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh"
 if (($# > 0)); then
     dir=$1
 else
-    dir=$(zoxide query -l | fzf --reverse --prompt="project › " \
+    dir=$(zoxide query -l | fzf --reverse --prompt="project › " --color=bg:-1 \
         --preview 'eza -1 --icons=always --color=always --group-directories-first {}') || exit 0
 fi
 
