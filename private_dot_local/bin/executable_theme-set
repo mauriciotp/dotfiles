@@ -7,13 +7,17 @@
 # - A paleta: uma das embutidas do Noctalia (noctalia msg color-scheme-set
 #   builtin). Ela recolore a barra, os painéis e, pelos templates, o Ghostty, o
 #   Hyprland, o fzf, o bat, o yazi, o lazygit, o Starship e o Obsidian.
-# - O papel de parede: o último da pasta do tema que esteve na tela com ele (o
-#   que estava ao sair do tema, inclusive um escolhido pelo SUPER+CTRL+W). Um
-#   de fora da pasta (baixado pelo Wallhaven, na raiz, ainda sem tema) não é
-#   lembrado: o tema decide quando o arquivo for para a pasta dele. Na primeira
-#   vez, ou se o arquivo sumiu, um sorteado de ~/Pictures/Wallpapers/<pasta do tema>
-#   (catppuccin, nord, rose-pine...). Pasta vazia ou inexistente: só a paleta
-#   muda. Os últimos ficam em ~/.local/state/theme-set/<pasta do tema>.
+# - O papel de parede: o último que esteve na tela com o tema (o que estava ao
+#   sair dele, inclusive um escolhido pelo SUPER+CTRL+W), de qualquer pasta de
+#   tema: um do Nord usado no Catppuccin fica para o Catppuccin. Um da raiz
+#   (baixado pelo Wallhaven, ainda sem tema) não é lembrado: o tema decide
+#   quando o arquivo for para uma pasta. Na primeira vez, ou se o arquivo sumiu,
+#   um sorteado de ~/Pictures/Wallpapers/<pasta do tema> (catppuccin, nord,
+#   rose-pine...). Pasta vazia ou inexistente: só a paleta muda. Os últimos
+#   ficam em ~/.local/state/theme-set/<pasta do tema>.
+# - Emprestar um papel de parede de outro tema (Omarchy, find -L): um link
+#   simbólico na pasta do tema conta como imagem dela, no seletor e no sorteio,
+#   sem duplicar o arquivo. Ex.: ln -s ../nord/ey7prw.jpg ~/Pictures/Wallpapers/catppuccin/
 # - O seletor de papel de parede (SUPER+CTRL+W) passa a mostrar só a pasta do
 #   tema (wallpaper.directory do Noctalia, gravado no settings.toml). Tema sem
 #   papel de parede: a pasta inteira. O Wallhaven continua baixando na raiz.
@@ -30,8 +34,9 @@ THEMES=(Ayu Catppuccin Dracula Eldritch Gruvbox Kanagawa Noctalia Nord "Rosé Pi
 # Nome do tema → pasta: minúsculas, sem acento, espaço vira hífen ("Rosé Pine" → rose-pine)
 folder() { echo "$1" | iconv -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:] ' '[:lower:]-'; }
 
-# Imagens da pasta do tema; pasta inexistente não é erro (lista vazia)
-images() { find "$WALLPAPERS/$(folder "$1")" -maxdepth 1 -type f \
+# Imagens da pasta do tema, links simbólicos inclusive (-L); pasta inexistente
+# não é erro (lista vazia)
+images() { find -L "$WALLPAPERS/$(folder "$1")" -maxdepth 1 -type f \
     \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null || true; }
 
 if (($# == 0)); then
@@ -64,12 +69,13 @@ bat_theme="$HOME/.config/bat/themes/noctalia.tmTheme"
 bat_before=$(md5sum "$bat_theme" 2>/dev/null || true)
 
 # Guarda o papel de parede do tema que está saindo (só dos temas da lista), se
-# ele for da pasta do tema; senão, fica o que já estava guardado
+# ele for de uma pasta de tema (a raiz não conta); senão, fica o que já estava
+# guardado. No [[ ]], o * casa a barra também: "<raiz>/*/*" exige uma subpasta
 current=$(noctalia msg color-scheme-get 2>/dev/null || true)
 for t in "${THEMES[@]}"; do
     if [[ $current == "builtin $t" ]]; then
         now=$(noctalia msg wallpaper-get 2>/dev/null || true)
-        if [[ -f $now && $now == "$WALLPAPERS/$(folder "$t")/"* ]]; then
+        if [[ -f $now && $now == "$WALLPAPERS"/*/* ]]; then
             mkdir -p "$LAST" && printf '%s\n' "$now" >"$LAST/$(folder "$t")"
         fi
         break
@@ -92,10 +98,10 @@ browse="$WALLPAPERS"
 [[ -n $(images "$theme") ]] && browse="$WALLPAPERS/$(folder "$theme")"
 noctalia msg config-set wallpaper.directory "'$browse'" >/dev/null
 
-# O último da pasta do tema; senão (primeira vez, arquivo movido ou apagado),
-# um sorteado dela
+# O último usado com o tema; senão (primeira vez, arquivo movido ou apagado),
+# um sorteado da pasta dele
 wallpaper=$(cat "$LAST/$(folder "$theme")" 2>/dev/null || true)
-[[ -f $wallpaper && $wallpaper == "$WALLPAPERS/$(folder "$theme")/"* ]] ||
+[[ -f $wallpaper && $wallpaper == "$WALLPAPERS"/*/* ]] ||
     wallpaper=$(images "$theme" | shuf -n 1)
 if [[ -n $wallpaper ]]; then
     noctalia msg wallpaper-set "$wallpaper" >/dev/null # todas as telas
