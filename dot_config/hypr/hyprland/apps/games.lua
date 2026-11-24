@@ -15,8 +15,17 @@ F.tagged_rule("game", {
 	"^gamescope$",
 	"^.*\\.exe$", -- Proton do Heroic/Lutris
 	"^dev\\.magicbean\\.Longshot$", -- recomp: Zelda: Ocarina of Time (Longshot)
-	"^mkw-recomp$", -- recomp: Mario Kart World (mkw-recomp)
 }, "class")
+
+-- Mario Kart World (mkw-recomp): o launcher e o jogo são a mesma janela, que
+-- some e volta quando o jogo começa (o workspace é decidido de novo). Só o
+-- título diferencia (visto em 2026-11-23):
+--   launcher  "Mario Kart World", em janela
+--   jogo      "MKW Recomp", em tela cheia
+-- Assim o launcher abre onde você está e só o jogo vai para o 10.
+F.tagged_rule("game", {
+	{ class = "^mkw-recomp$", title = "^MKW Recomp$" },
+})
 
 -- Emulador (Lichii): só a janela principal com um jogo rodando, pelo título,
 -- que ganha o nome do jogo (visto em 2026-11-13):
