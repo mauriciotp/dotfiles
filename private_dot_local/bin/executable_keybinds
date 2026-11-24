@@ -10,7 +10,9 @@ if [[ ${1:-} == --window ]]; then
     exec ghostty --class=com.mauricio.float --title="Keybinds" -e "$0"
 fi
 
-# cores do Noctalia: aberto pelo Hyprland, o script não herda o FZF_DEFAULT_OPTS do zsh
+# cores do Noctalia: aberto pelo Hyprland, o script não herda o FZF_DEFAULT_OPTS do zsh.
+# O fzf recebe --color=bg:-1 (fundo transparente): o vidro e o blur do Ghostty
+# aparecem, como no ? do tmux e no tmux-sessionizer
 theme="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh"
 # shellcheck source=/dev/null
 [[ -r $theme ]] && source "$theme"
@@ -48,4 +50,4 @@ hyprctl binds -j | jq -r '
     # inteira (a busca aproximada casava letras soltas espalhadas pela linha);
     # 'super+s' (entre aspas simples) acha só essa tecla, sem SUPER+SHIFT...
     fzf --reverse --exact --ignore-case --tiebreak=begin,length \
-        --prompt="keybind › " >/dev/null || true
+        --prompt="keybind › " --color=bg:-1 >/dev/null || true
