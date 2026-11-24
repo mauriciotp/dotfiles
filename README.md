@@ -101,6 +101,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   ├── lazygit/                 config + tema
 │   ├── yazi/, bat/, fzf/, eza/  temas e config das ferramentas
 │   ├── mise/config.toml         versões de Go e Node
+│   ├── paru/paru.conf           helper do AUR (substitui o /etc/paru.conf: repete as opções dele)
 │   └── MangoHud/                HUD de FPS nos jogos
 └── private_dot_local/
     ├── bin/                     ~/.local/bin: scripts próprios (abaixo)
