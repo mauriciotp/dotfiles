@@ -16,12 +16,19 @@ set -euo pipefail
 
 # Nome da TV: do variables.lua do Hyprland, que o hypr/hyprland/monitors.lua
 # grava em $XDG_RUNTIME_DIR/hypr-screens.env a cada carga da config.
-screens="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens.env"
-[[ -r $screens ]] || { echo "Screen names not found ($screens). Is Hyprland running?" >&2; exit 1; }
-# shellcheck source=/dev/null
-source "$screens"
+readonly SCREENS_ENV="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens.env"
+readonly MIN_REFRESH=120 # abaixo disso, o driver perdeu os modos do HDMI 2.1
+readonly WAIT_TRIES=10   # × 0,5 s: quanto esperar a TV aparecer
+TV=""
 
-tv_active() { hyprctl monitors -j | jq -e --arg tv "$TV" 'any(.[]; .name == $tv)' >/dev/null; }
+usage() {
+    echo "Usage: tv-toggle [on|off]" >&2
+    exit 1
+}
+
+tv_active() {
+    hyprctl monitors -j | jq -e --arg tv "${TV}" 'any(.[]; .name == $tv)' >/dev/null
+}
 
 # Modo: o 4K de maior taxa que o driver oferecer (144 Hz na C4). A taxa exata
 # muda entre detecções (143.98, 143.99), então não dá para fixar o texto.
@@ -30,11 +37,12 @@ tv_active() { hyprctl monitors -j | jq -e --arg tv "$TV" 'any(.[]; .name == $tv)
 # modo fora da lista deixa a TV sem sinal. Para os 144 Hz voltarem: tirar e
 # recolocar o cabo HDMI com a TV ligada (testado em 2026-11-06).
 tv_mode() {
+    local best rate
     best=$(hyprctl monitors all -j |
-        jq -r --arg tv "$TV" '.[] | select(.name == $tv) | .availableModes[]' |
+        jq -r --arg tv "${TV}" '.[] | select(.name == $tv) | .availableModes[]' |
         sed 's/Hz$//' | grep '^3840x2160@' | sort -t@ -k2 -rn | head -n 1) || true
     rate=${best#*@}
-    if [[ -z $best ]] || ((${rate%.*} < 120)); then
+    if [[ -z ${best} ]] || ((${rate%.*} < MIN_REFRESH)); then
         notify-send -a tv-toggle "TV at ${best:-preferred}" \
             "The driver offers no 4K@144 this session. Unplug and replug the HDMI cable with the TV on."
     fi
@@ -42,24 +50,36 @@ tv_mode() {
 }
 
 tv_on() {
+    local mode try
     mode=$(tv_mode)
     # posição e escala: hypr/hyprland/monitors.lua (tv_on)
-    hyprctl eval "require('hyprland.monitors').tv_on('$mode')" >/dev/null
-    # espera a TV aparecer antes de pôr o foco nela (até 5 s)
-    for _ in 1 2 3 4 5 6 7 8 9 10; do tv_active && break; sleep 0.5; done
-    hyprctl dispatch "hl.dsp.focus({ monitor = \"$TV\" })" >/dev/null
+    hyprctl eval "require('hyprland.monitors').tv_on('${mode}')" >/dev/null
+    # espera a TV aparecer antes de pôr o foco nela
+    for ((try = 0; try < WAIT_TRIES; try++)); do
+        tv_active && break
+        sleep 0.5
+    done
+    hyprctl dispatch "hl.dsp.focus({ monitor = \"${TV}\" })" >/dev/null
 }
 
 tv_off() {
     hyprctl eval "require('hyprland.monitors').tv_off()" >/dev/null
 }
 
-case ${1:-} in
-    on) tv_on ;;
-    off) tv_off ;;
-    "") if tv_active; then tv_off; else tv_on; fi ;;
-    *)
-        echo "Usage: tv-toggle [on|off]" >&2
+main() {
+    [[ -r ${SCREENS_ENV} ]] || {
+        echo "Screen names not found (${SCREENS_ENV}). Is Hyprland running?" >&2
         exit 1
-        ;;
-esac
+    }
+    # shellcheck source=/dev/null
+    source "${SCREENS_ENV}"
+
+    case ${1:-} in
+        on) tv_on ;;
+        off) tv_off ;;
+        "") if tv_active; then tv_off; else tv_on; fi ;;
+        *) usage ;;
+    esac
+}
+
+main "$@"
