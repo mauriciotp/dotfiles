@@ -28,7 +28,11 @@ window(
 
 -- senha do GPG/SSH (pinentry-gtk): flutua, não perde o foco e sai preta em
 -- gravações e compartilhamentos de tela (no_screen_share, Omarchy). Q1
-window("pinentry", "^pinentry-.*$", { float = true, center = true, size = { 520, 220 }, stay_focused = true, no_screen_share = true })
+window(
+	"pinentry",
+	"^pinentry-.*$",
+	{ float = true, center = true, size = { 520, 220 }, stay_focused = true, no_screen_share = true }
+)
 -- escolher a tela ao compartilhar (xdg-desktop-portal-hyprland)
 window("share-picker", "^hyprland-share-picker$", { float = true, center = true, size = { 640, 480 } })
 

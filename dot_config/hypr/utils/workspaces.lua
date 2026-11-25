@@ -192,7 +192,9 @@ local function renumber(from, to)
 	-- o destino já existe: move janela por janela
 	for _, w in ipairs(hl.get_windows() or {}) do
 		if w.workspace and w.workspace.id == from then
-			hl.dispatch(hl.dsp.window.move({ window = "address:" .. w.address, workspace = tostring(to), follow = false }))
+			hl.dispatch(
+				hl.dsp.window.move({ window = "address:" .. w.address, workspace = tostring(to), follow = false })
+			)
 		end
 	end
 end

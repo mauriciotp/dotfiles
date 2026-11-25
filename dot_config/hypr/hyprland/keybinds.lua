@@ -56,9 +56,17 @@ bind("CTRL + SHIFT + escape", "Special: system monitor (btop)", toggle("sysmon")
 -- Scratchpad: especial vazio por cima de tudo; você manda as janelas.
 -- Com outro especial aberto, a tecla fecha esse especial (specialWsCloseAny).
 bind({ "SUPER + S", "SUPER + mouse:275" }, "Special: scratchpad (or close the open one)", F.toggle_scratch)
-bind("SUPER + ALT + S", "Special: move window to scratchpad", hl.dsp.window.move({ workspace = "special:scratch", follow = false }))
+bind(
+	"SUPER + ALT + S",
+	"Special: move window to scratchpad",
+	hl.dsp.window.move({ workspace = "special:scratch", follow = false })
+)
 -- tira a janela do especial e a põe no workspace normal em foco (Caelestia)
-bind("SUPER + CTRL + SHIFT + down", "Special: move window out to the workspace", hl.dsp.window.move({ workspace = "e+0" }))
+bind(
+	"SUPER + CTRL + SHIFT + down",
+	"Special: move window out to the workspace",
+	hl.dsp.window.move({ workspace = "e+0" })
+)
 
 -- ===== Jogos =====
 -- Steam normal; no gamescope, sai dele para a janela da Steam
@@ -73,8 +81,16 @@ end
 -- então não tiram a tela cheia do Big Picture
 bind("SUPER + CTRL + SHIFT + G", "Games: Big Picture on the monitor", run(F.bin .. "steam-bigpicture --monitor"))
 bind("SUPER + CTRL + SHIFT + ALT + G", "Games: Big Picture on the TV", run(F.bin .. "steam-bigpicture --tv"))
-bind("SUPER + CTRL + SHIFT + B", "Games: Big Picture in gamescope on the monitor", run(F.bin .. "steam-bigpicture --monitor --gamescope"))
-bind("SUPER + CTRL + SHIFT + ALT + B", "Games: Big Picture in gamescope on the TV (HDR)", run(F.bin .. "steam-bigpicture --tv --gamescope"))
+bind(
+	"SUPER + CTRL + SHIFT + B",
+	"Games: Big Picture in gamescope on the monitor",
+	run(F.bin .. "steam-bigpicture --monitor --gamescope")
+)
+bind(
+	"SUPER + CTRL + SHIFT + ALT + B",
+	"Games: Big Picture in gamescope on the TV (HDR)",
+	run(F.bin .. "steam-bigpicture --tv --gamescope")
+)
 -- HUD do modo console (mangoapp): começa oculto, e o Shift_R+F12 só funciona
 -- com ele visível; no desktop, o HUD do jogo usa o Shift_R+F12. Só com o
 -- gamescope aberto: o recado fica na fila do mangoapp até alguém ler, e um
@@ -333,7 +349,11 @@ bind("SUPER + ALT + Tab", "Group: next tab", hl.dsp.group.next())
 -- entrar no grupo vizinho (Omarchy): SUPER+CTRL+SHIFT+hjkl. Só hjkl: a seta
 -- para baixo nessa combinação tira a janela do especial
 for _, d in ipairs({ { "h", "left" }, { "j", "down" }, { "k", "up" }, { "l", "right" } }) do
-	bind("SUPER + CTRL + SHIFT + " .. d[1], "Group: move window into the group " .. d[2], hl.dsp.window.move({ into_group = d[2]:sub(1, 1) }))
+	bind(
+		"SUPER + CTRL + SHIFT + " .. d[1],
+		"Group: move window into the group " .. d[2],
+		hl.dsp.window.move({ into_group = d[2]:sub(1, 1) })
+	)
 end
 
 -- ===== Workspaces e monitores (veja utils/workspaces.lua) =====
@@ -356,8 +376,16 @@ for slot = 1, 10 do
 end
 
 -- m+1: só os workspaces do monitor em foco (Omarchy)
-bind({ "SUPER + Tab", "SUPER + mouse_down", "SUPER + Page_Down" }, "Workspace: next", hl.dsp.focus({ workspace = "m+1" }))
-bind({ "SUPER + SHIFT + Tab", "SUPER + mouse_up", "SUPER + Page_Up" }, "Workspace: previous", hl.dsp.focus({ workspace = "m-1" }))
+bind(
+	{ "SUPER + Tab", "SUPER + mouse_down", "SUPER + Page_Down" },
+	"Workspace: next",
+	hl.dsp.focus({ workspace = "m+1" })
+)
+bind(
+	{ "SUPER + SHIFT + Tab", "SUPER + mouse_up", "SUPER + Page_Up" },
+	"Workspace: previous",
+	hl.dsp.focus({ workspace = "m-1" })
+)
 bind("SUPER + CTRL + Tab", "Workspace: last used", hl.dsp.focus({ workspace = "previous" }))
 -- mover: o vizinho dentro dos 10 da tela, em ciclo (utils/workspaces.lua)
 bind({ "SUPER + SHIFT + Page_Down", "SUPER + ALT + mouse_down" }, "Workspace: move window to the next", function()
@@ -434,5 +462,10 @@ local function passthrough()
 	end
 end
 hl.define_submap("passthrough", function()
-	bind("SUPER + ALT + F1", "System: all keybinds off/on (VM, remote desktop)", passthrough, { submap_universal = true })
+	bind(
+		"SUPER + ALT + F1",
+		"System: all keybinds off/on (VM, remote desktop)",
+		passthrough,
+		{ submap_universal = true }
+	)
 end)

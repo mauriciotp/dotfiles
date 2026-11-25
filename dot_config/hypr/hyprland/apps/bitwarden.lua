@@ -23,7 +23,11 @@ F.window("bitwarden-chromium", ".*nngceckbapebfimnlniiiahkandclblb.*", {
 -- O começo do título, escrito uma vez: vira regex para a regra e é comparado
 -- como texto no evento.
 local TITLE = "Extension: (Bitwarden Password Manager) - Bitwarden"
-F.window("bitwarden-firefox", { class = "^firefox$", title = "^" .. F.escape_regex(TITLE) }, { no_anim = true, no_screen_share = true })
+F.window(
+	"bitwarden-firefox",
+	{ class = "^firefox$", title = "^" .. F.escape_regex(TITLE) },
+	{ no_anim = true, no_screen_share = true }
+)
 
 hl.on("window.title", function(w)
 	if not w or w.floating or w.class ~= "firefox" then

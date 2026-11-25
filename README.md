@@ -76,6 +76,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │   ├── hyprland.lua         ponto de entrada: carrega os outros arquivos
 │   │   ├── variables.lua        apps, telas e valores usados pelos outros arquivos
 │   │   ├── dot_luarc.json       o Neovim completa e valida a API hl
+│   │   ├── stylua.toml          formato do código (tabs, 120 colunas), para o StyLua
 │   │   ├── create_noctalia.lua  cores das bordas (gerado pelo Noctalia)
 │   │   ├── hyprland/            um arquivo por seção: monitors, general, decoration,
 │   │   │                        animations, input, misc, execs, rules, tags, keybinds

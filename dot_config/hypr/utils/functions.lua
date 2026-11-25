@@ -212,7 +212,9 @@ function F.toggle(name)
 					running = true
 					local here = w.workspace and w.workspace.name == target
 					if app.move and not here then
-						hl.dispatch(hl.dsp.window.move({ window = "address:" .. w.address, workspace = target, follow = false }))
+						hl.dispatch(
+							hl.dsp.window.move({ window = "address:" .. w.address, workspace = target, follow = false })
+						)
 						brought = w.address
 					end
 				end

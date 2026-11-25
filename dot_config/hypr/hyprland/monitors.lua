@@ -75,7 +75,13 @@ hl.config({
 -- disabled = false é obrigatório: sem ele, a regra disabled = true de cima
 -- continua valendo.
 function M.tv_on(mode)
-	hl.monitor({ output = screens.tv, disabled = false, mode = mode or "preferred", position = TV_POSITION, scale = TV_SCALE })
+	hl.monitor({
+		output = screens.tv,
+		disabled = false,
+		mode = mode or "preferred",
+		position = TV_POSITION,
+		scale = TV_SCALE,
+	})
 end
 
 function M.tv_off()
