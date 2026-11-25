@@ -19,41 +19,56 @@
 # O HDR em si é ligado no menu do jogo. Precisa do GE-Proton ou do
 # Proton-CachyOS: os Protons da Valve não têm o driver Wayland do Wine, e por
 # eles o HDR só sai pelo Big Picture no gamescope (steam-bigpicture --gamescope).
+#
+# Regra deste script: nada aqui pode impedir o jogo de abrir. Sem o arquivo das
+# telas, sem o hyprctl ou sem o notify-send, o jogo roda como está, sem HDR.
 set -euo pipefail
 
 # Nome da TV: do variables.lua do Hyprland, que o hypr/hyprland/monitors.lua
-# grava em $XDG_RUNTIME_DIR/hypr-screens.env a cada carga da config. Sem o
-# arquivo, o jogo roda como está, sem HDR (o hdr não pode impedir o jogo de abrir).
-TV=""
-screens="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens.env"
-# shellcheck source=/dev/null
-[[ -r $screens ]] && source "$screens"
+# grava em $XDG_RUNTIME_DIR/hypr-screens.env a cada carga da config.
+readonly SCREENS_ENV="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens.env"
+readonly HDR_VARS=(PROTON_ENABLE_WAYLAND=1 PROTON_FORCE_HDR=1 SDL_VIDEODRIVER=wayland)
 
-dry=false
-if [[ ${1:-} == --dry-run ]]; then
-    dry=true
-    shift
-fi
-if (($# == 0)); then
+usage() {
     echo "Usage: hdr [--dry-run] <command>" >&2
     exit 1
-fi
+}
 
-focused=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused) | .name' || true)
+# A tela em foco; vazio se o Hyprland não responder
+focused_monitor() {
+    hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused) | .name' || true
+}
 
-vars=()
-if [[ $focused == "$TV" ]]; then
-    if [[ " $* " == *"/steamapps/common/Proton"* ]]; then
-        notify-send -a hdr "No HDR with this Proton" \
-            "Valve's Protons have no Wayland driver. Pick GE-Proton in the game's properties, or play from Big Picture in gamescope."
-    else
-        vars=(PROTON_ENABLE_WAYLAND=1 PROTON_FORCE_HDR=1 SDL_VIDEODRIVER=wayland)
+main() {
+    local dry_run=false
+    if [[ ${1:-} == --dry-run ]]; then
+        dry_run=true
+        shift
     fi
-fi
+    (($# > 0)) || usage
 
-if $dry; then
-    echo "screen: ${focused:-?}"
-    echo "env ${vars[*]} $*"
-    exit 0
-fi
-exec env "${vars[@]}" "$@"
+    TV=""
+    # shellcheck source=/dev/null
+    [[ -r ${SCREENS_ENV} ]] && source "${SCREENS_ENV}"
+
+    local focused vars=()
+    focused=$(focused_monitor)
+    if [[ ${focused} == "${TV}" ]]; then
+        if [[ " $* " == *"/steamapps/common/Proton"* ]]; then
+            notify-send -a hdr "No HDR with this Proton" \
+                "Valve's Protons have no Wayland driver. Pick GE-Proton in the game's properties, or play from Big Picture in gamescope." ||
+                true
+        else
+            vars=("${HDR_VARS[@]}")
+        fi
+    fi
+
+    if ${dry_run}; then
+        echo "screen: ${focused:-?}"
+        echo "env ${vars[*]} $*"
+        exit 0
+    fi
+    exec env "${vars[@]}" "$@"
+}
+
+main "$@"
