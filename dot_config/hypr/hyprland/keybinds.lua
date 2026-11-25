@@ -22,23 +22,37 @@
 local F = require("utils.functions")
 local W = require("utils.workspaces")
 local vars = require("variables")
-local bind, run, open_app, ipc, cmd_present, toggle = F.bind, F.run, F.open_app, F.ipc, F.cmd_present, F.toggle
-local locked = { locked = true }
-local repeating = { repeating = true }
+
+local bind, run, open_app, ipc, toggle = F.bind, F.run, F.open_app, F.ipc, F.toggle
+local on_active_window = F.on_active_window
+
+local LOCKED = { locked = true }
+local REPEATING = { repeating = true }
+local LOCKED_REPEATING = { locked = true, repeating = true }
+local MOUSE = { mouse = true }
+
+-- As quatro direções: o nome no Hyprland, a tecla do Vim e a seta. Foco,
+-- mover, trocar, redimensionar e grupos usam a mesma tabela.
+local DIRECTIONS = {
+	{ name = "left", vim = "h", arrow = "left", grow = { -1, 0 } },
+	{ name = "down", vim = "j", arrow = "down", grow = { 0, 1 } },
+	{ name = "up", vim = "k", arrow = "up", grow = { 0, -1 } },
+	{ name = "right", vim = "l", arrow = "right", grow = { 1, 0 } },
+}
 
 -- ===== Apps =====
 -- Terminal, navegador, arquivos e editor abrem sempre uma janela nova; os apps
 -- de janela única focam a que já existe (launch-or-focus). G6
 bind("SUPER + Return", "Apps: terminal", run(vars.terminal))
-bind("SUPER + ALT + Return", "Apps: terminal with tmux (session main)", run(vars.tmuxTerminal))
+bind("SUPER + ALT + Return", "Apps: terminal with tmux (session main)", run(vars.tmux_terminal))
 bind("SUPER + SHIFT + B", "Apps: browser", run(vars.browser))
-bind("SUPER + SHIFT + ALT + B", "Apps: browser, private window", run(vars.privateBrowser))
-bind("SUPER + SHIFT + F", "Apps: files (yazi)", run(vars.fileExplorer))
+bind("SUPER + SHIFT + ALT + B", "Apps: browser, private window", run(vars.private_browser))
+bind("SUPER + SHIFT + F", "Apps: files (yazi)", run(vars.file_explorer))
 bind("SUPER + SHIFT + N", "Apps: Neovim", run(vars.editor))
-if cmd_present("obs") then
+if F.cmd_present("obs") then
 	bind("SUPER + SHIFT + R", "Apps: OBS (record)", open_app("obs"))
 end
-if cmd_present("k9s") then
+if F.cmd_present("k9s") then
 	bind("SUPER + SHIFT + P", "Apps: k9s (pods)", open_app("k9s"))
 end
 -- Discord e Obsidian: eram especiais (communication e notes) e viraram janelas
@@ -54,7 +68,7 @@ bind("SUPER + M", "Special: music (Spotify)", toggle("music"))
 bind("CTRL + SHIFT + escape", "Special: system monitor (btop)", toggle("sysmon"))
 
 -- Scratchpad: especial vazio por cima de tudo; você manda as janelas.
--- Com outro especial aberto, a tecla fecha esse especial (specialWsCloseAny).
+-- Com outro especial aberto, a tecla fecha esse especial (special_ws_close_any).
 bind({ "SUPER + S", "SUPER + mouse:275" }, "Special: scratchpad (or close the open one)", F.toggle_scratch)
 bind(
 	"SUPER + ALT + S",
@@ -69,9 +83,14 @@ bind(
 )
 
 -- ===== Jogos =====
+---@param args string
+local function bigpicture(args)
+	return run(F.bin .. "steam-bigpicture " .. args)
+end
+
 -- Steam normal; no gamescope, sai dele para a janela da Steam
-bind("SUPER + SHIFT + G", "Games: Steam", run(F.bin .. "steam-bigpicture --desktop"))
-if cmd_present("heroic") then
+bind("SUPER + SHIFT + G", "Games: Steam", bigpicture("--desktop"))
+if F.cmd_present("heroic") then
 	bind("SUPER + SHIFT + ALT + G", "Games: Heroic", open_app("heroic"))
 end
 -- Big Picture na tela pedida (~/.local/bin/steam-bigpicture); de novo, fecha.
@@ -79,17 +98,13 @@ end
 -- do gamescope, que na TV oferece HDR aos jogos. Com ALT, na TV (liga se
 -- estiver desligada). Os jogos abrem no 10 da tela (apps/games.lua),
 -- então não tiram a tela cheia do Big Picture
-bind("SUPER + CTRL + SHIFT + G", "Games: Big Picture on the monitor", run(F.bin .. "steam-bigpicture --monitor"))
-bind("SUPER + CTRL + SHIFT + ALT + G", "Games: Big Picture on the TV", run(F.bin .. "steam-bigpicture --tv"))
-bind(
-	"SUPER + CTRL + SHIFT + B",
-	"Games: Big Picture in gamescope on the monitor",
-	run(F.bin .. "steam-bigpicture --monitor --gamescope")
-)
+bind("SUPER + CTRL + SHIFT + G", "Games: Big Picture on the monitor", bigpicture("--monitor"))
+bind("SUPER + CTRL + SHIFT + ALT + G", "Games: Big Picture on the TV", bigpicture("--tv"))
+bind("SUPER + CTRL + SHIFT + B", "Games: Big Picture in gamescope on the monitor", bigpicture("--monitor --gamescope"))
 bind(
 	"SUPER + CTRL + SHIFT + ALT + B",
 	"Games: Big Picture in gamescope on the TV (HDR)",
-	run(F.bin .. "steam-bigpicture --tv --gamescope")
+	bigpicture("--tv --gamescope")
 )
 -- HUD do modo console (mangoapp): começa oculto, e o Shift_R+F12 só funciona
 -- com ele visível; no desktop, o HUD do jogo usa o Shift_R+F12. Só com o
@@ -148,7 +163,7 @@ bind(
 	"SUPER + ALT + escape",
 	"Session: restore the lock screen",
 	"sh -c 'pgrep -x noctalia >/dev/null || { uwsm app -- noctalia & sleep 2; }; noctalia msg session lock'",
-	locked
+	LOCKED
 )
 
 -- ===== Captura: telas (Noctalia) e seletor de cor =====
@@ -173,7 +188,7 @@ bind("SUPER + CTRL + Q", "Window: close all on this workspace", function()
 	end
 	for _, w in ipairs(hl.get_windows() or {}) do
 		if w.workspace and w.workspace.id == ws.id then
-			hl.dispatch(hl.dsp.window.close({ window = "address:" .. w.address }))
+			hl.dispatch(hl.dsp.window.close({ window = F.selector(w) }))
 		end
 	end
 end)
@@ -181,82 +196,83 @@ bind("SUPER + F", "Window: fullscreen", hl.dsp.window.fullscreen({ mode = "fulls
 bind("SUPER + ALT + F", "Window: maximize", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 -- o app acha que está em tela cheia e a janela continua no tiling: vídeo do
 -- navegador sem barras, dentro da janela (Omarchy)
-bind("SUPER + CTRL + F", "Window: fullscreen inside the tile", function()
-	local w = hl.get_active_window()
-	if not w then
-		return
-	end
-	local client = (w.fullscreen_client or 0) == 2 and 0 or 2
-	hl.dispatch(hl.dsp.window.fullscreen_state({ internal = w.fullscreen or 0, client = client, action = "set" }))
-end)
+bind(
+	"SUPER + CTRL + F",
+	"Window: fullscreen inside the tile",
+	on_active_window(function(w)
+		local client = (w.fullscreen_client or 0) == 2 and 0 or 2
+		hl.dispatch(hl.dsp.window.fullscreen_state({ internal = w.fullscreen or 0, client = client, action = "set" }))
+	end)
+)
 -- Voltar ao tiling solta o pin sozinho, mas sem reavaliar as regras: a borda de
 -- janela fixada e a tag do pop-out (SUPER+P) ficavam. Por isso o pin e a tag
 -- saem antes, pelos dispatchers, que reavaliam as regras.
-bind("SUPER + T", "Window: float/tile", function()
-	local w = hl.get_active_window()
-	if not w then
-		return
-	end
-	local sel = "address:" .. w.address
-	if w.floating then
-		if w.pinned then
-			hl.dispatch(hl.dsp.window.pin({ window = sel, action = "disable" }))
+bind(
+	"SUPER + T",
+	"Window: float/tile",
+	on_active_window(function(w, sel)
+		if w.floating then
+			if w.pinned then
+				hl.dispatch(hl.dsp.window.pin({ window = sel, action = "disable" }))
+			end
+			if F.has_tag(w, "pop") then
+				hl.dispatch(hl.dsp.window.tag({ window = sel, tag = "-pop" }))
+			end
 		end
-		if F.has_tag(w, "pop") then
-			hl.dispatch(hl.dsp.window.tag({ window = sel, tag = "-pop" }))
-		end
-	end
-	hl.dispatch(hl.dsp.window.float({ window = sel, action = "toggle" }))
-end)
+		hl.dispatch(hl.dsp.window.float({ window = sel, action = "toggle" }))
+	end)
+)
 bind("SUPER + Y", "Window: split direction", hl.dsp.layout("togglesplit"))
 -- proporção da divisão em passos de 10% (dots-hyprland)
-bind("SUPER + semicolon", "Window: split ratio smaller", hl.dsp.layout("splitratio -0.1"), repeating)
-bind("SUPER + apostrophe", "Window: split ratio larger", hl.dsp.layout("splitratio +0.1"), repeating)
+bind("SUPER + semicolon", "Window: split ratio smaller", hl.dsp.layout("splitratio -0.1"), REPEATING)
+bind("SUPER + apostrophe", "Window: split ratio larger", hl.dsp.layout("splitratio +0.1"), REPEATING)
 
 -- Pop-out que vai e volta (Omarchy): flutua, centraliza, fixa em todos os
 -- workspaces e ganha a tag "pop"; de novo, volta ao tiling. Também desfaz o
 -- pop-out pequeno (SUPER+ALT+P), que fixa sem a tag. A recentralização ao
 -- trocar de monitor fica em hyprland/rules.lua.
-bind("SUPER + P", "Window: pop out / back in", function()
-	local w = hl.get_active_window()
-	if not w then
-		return
-	end
-	local sel = "address:" .. w.address
-	if F.has_tag(w, "pop") or (w.floating and w.pinned) then
-		hl.dispatch(hl.dsp.window.pin({ window = sel, action = "disable" }))
-		hl.dispatch(hl.dsp.window.float({ window = sel, action = "disable" }))
-		hl.dispatch(hl.dsp.window.tag({ window = sel, tag = "-pop" }))
-	else
-		hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
-		hl.dispatch(hl.dsp.window.center({ window = sel }))
-		hl.dispatch(hl.dsp.window.pin({ window = sel, action = "enable" }))
-		hl.dispatch(hl.dsp.window.tag({ window = sel, tag = "+pop" }))
-	end
-end)
+bind(
+	"SUPER + P",
+	"Window: pop out / back in",
+	on_active_window(function(w, sel)
+		if F.has_tag(w, "pop") or (w.floating and w.pinned) then
+			hl.dispatch(hl.dsp.window.pin({ window = sel, action = "disable" }))
+			hl.dispatch(hl.dsp.window.float({ window = sel, action = "disable" }))
+			hl.dispatch(hl.dsp.window.tag({ window = sel, tag = "-pop" }))
+		else
+			hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
+			hl.dispatch(hl.dsp.window.center({ window = sel }))
+			hl.dispatch(hl.dsp.window.pin({ window = sel, action = "enable" }))
+			hl.dispatch(hl.dsp.window.tag({ window = sel, tag = "+pop" }))
+		end
+	end)
+)
 -- Pop-out pequeno no canto inferior direito, com ¼ da altura da tela (Caelestia)
-bind("SUPER + ALT + P", "Window: small pop-out in the corner", function()
-	local w = hl.get_active_window()
-	local m = hl.get_active_monitor()
-	if not (w and w.size and m) then
-		return
-	end
-	local sel = "address:" .. w.address
-	local mw, mh = m.width / m.scale, m.height / m.scale
-	local scale = (mh / 4) / w.size.y
-	local width = math.floor(math.max(200, w.size.x * scale))
-	local height = math.floor(math.max(150, w.size.y * scale))
-	local offset = math.min(mw, mh) * 0.03
-	hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
-	hl.dispatch(hl.dsp.window.resize({ window = sel, x = width, y = height }))
-	hl.dispatch(hl.dsp.window.move({
-		window = sel,
-		x = math.floor(m.x + mw - width - offset),
-		y = math.floor(m.y + mh - height - offset),
-		relative = false,
-	}))
-	hl.dispatch(hl.dsp.window.pin({ window = sel, action = "enable" }))
-end)
+local SMALL_POP = { height_share = 1 / 4, min_width = 200, min_height = 150, margin_share = 0.03 }
+bind(
+	"SUPER + ALT + P",
+	"Window: small pop-out in the corner",
+	on_active_window(function(w, sel)
+		local m = hl.get_active_monitor()
+		if not (w.size and m) then
+			return
+		end
+		local mw, mh = m.width / m.scale, m.height / m.scale
+		local scale = mh * SMALL_POP.height_share / w.size.y
+		local width = math.floor(math.max(SMALL_POP.min_width, w.size.x * scale))
+		local height = math.floor(math.max(SMALL_POP.min_height, w.size.y * scale))
+		local margin = math.min(mw, mh) * SMALL_POP.margin_share
+		hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
+		hl.dispatch(hl.dsp.window.resize({ window = sel, x = width, y = height }))
+		hl.dispatch(hl.dsp.window.move({
+			window = sel,
+			x = math.floor(m.x + mw - width - margin),
+			y = math.floor(m.y + mh - height - margin),
+			relative = false,
+		}))
+		hl.dispatch(hl.dsp.window.pin({ window = sel, action = "enable" }))
+	end)
+)
 bind("SUPER + CTRL + backslash", "Window: center", hl.dsp.window.center())
 -- "normalizar": flutua em 55% × 70% da tela, centralizada (Caelestia)
 bind("SUPER + CTRL + ALT + backslash", "Window: float at a normal size", function()
@@ -274,70 +290,61 @@ end)
 -- primeiro toque nele o deixa transparente, em vez de não fazer nada.
 -- O endereço é reaproveitado depois que a janela fecha: sem limpar, uma janela
 -- nova herdaria o estado da antiga.
-local opaque = {}
+local opaque = {} ---@type table<string, boolean>
 hl.on("window.close", function(w)
 	if w then
 		opaque[w.address] = nil
 	end
 end)
-bind("SUPER + BackSpace", "Window: transparency on/off", function()
-	local w = hl.get_active_window()
-	if not w then
-		return
-	end
-	local now = opaque[w.address]
-	if now == nil then
-		now = F.has_tag(w, "game")
-	end
-	opaque[w.address] = not now
-	hl.dispatch(hl.dsp.window.set_prop({
-		window = "address:" .. w.address,
-		prop = "opaque",
-		value = opaque[w.address] and "1" or "0",
-	}))
-end)
+bind(
+	"SUPER + BackSpace",
+	"Window: transparency on/off",
+	on_active_window(function(w, sel)
+		local was_opaque = opaque[w.address]
+		if was_opaque == nil then
+			was_opaque = F.has_tag(w, "game")
+		end
+		opaque[w.address] = not was_opaque
+		hl.dispatch(hl.dsp.window.set_prop({ window = sel, prop = "opaque", value = was_opaque and "0" or "1" }))
+	end)
+)
 
 -- Alterna o foco entre janelas em tiling e flutuantes; apertando de novo nas
 -- flutuantes, passa para a próxima (snippet da doc do Hyprland, i3 "focus mode_toggle").
 -- SUPER+Space é o launcher, por isso o ALT.
-bind("SUPER + ALT + space", "Window: focus tiled/floating", function()
-	local window = hl.get_active_window()
-	if not window then
-		return
-	end
-	hl.dispatch(hl.dsp.window.cycle_next({
-		floating = not window.floating,
-		tiled = window.floating,
-	}))
-end)
+bind(
+	"SUPER + ALT + space",
+	"Window: focus tiled/floating",
+	on_active_window(function(w)
+		hl.dispatch(hl.dsp.window.cycle_next({ floating = not w.floating, tiled = w.floating }))
+	end)
+)
 
 -- Foco, mover, trocar e redimensionar: hjkl e setas fazem o mesmo, com os
 -- mesmos modificadores. Redimensionar vai em % do tamanho da janela
 -- (Caelestia): segure SUPER+ALT+direção.
-local step = vars.resizePercent
-local resize = F.resize_active_window
-local grow = { left = { -step, 0 }, down = { 0, step }, up = { 0, -step }, right = { step, 0 } }
-local keys_of = { left = { "h", "left" }, down = { "j", "down" }, up = { "k", "up" }, right = { "l", "right" } }
-for _, dir in ipairs({ "left", "down", "up", "right" }) do
-	local keys = keys_of[dir]
-	local function on(mods)
-		return { mods .. keys[1], mods .. keys[2] }
+local step = vars.resize_percent
+for _, dir in ipairs(DIRECTIONS) do
+	---@param mods string
+	local function keys(mods)
+		return { mods .. dir.vim, mods .. dir.arrow }
 	end
-	bind(on("SUPER + "), "Window: focus " .. dir, hl.dsp.focus({ direction = dir }))
-	bind(on("SUPER + SHIFT + "), "Window: move " .. dir, hl.dsp.window.move({ direction = dir }))
-	bind(on("SUPER + CTRL + "), "Window: swap " .. dir, hl.dsp.window.swap({ direction = dir }))
-	bind(on("SUPER + ALT + "), "Window: resize " .. dir, resize(grow[dir][1], grow[dir][2]), repeating)
+	local resize = F.resize_active_window(dir.grow[1] * step, dir.grow[2] * step)
+	bind(keys("SUPER + "), "Window: focus " .. dir.name, hl.dsp.focus({ direction = dir.name }))
+	bind(keys("SUPER + SHIFT + "), "Window: move " .. dir.name, hl.dsp.window.move({ direction = dir.name }))
+	bind(keys("SUPER + CTRL + "), "Window: swap " .. dir.name, hl.dsp.window.swap({ direction = dir.name }))
+	bind(keys("SUPER + ALT + "), "Window: resize " .. dir.name, resize, REPEATING)
 end
 -- SUPER+menos/igual na largura, SUPER+SHIFT+menos/igual na altura (Omarchy)
-bind("SUPER + minus", "Window: narrower", resize(-step, 0), repeating)
-bind("SUPER + equal", "Window: wider", resize(step, 0), repeating)
-bind("SUPER + SHIFT + minus", "Window: shorter", resize(0, -step), repeating)
-bind("SUPER + SHIFT + equal", "Window: taller", resize(0, step), repeating)
+bind("SUPER + minus", "Window: narrower", F.resize_active_window(-step, 0), REPEATING)
+bind("SUPER + equal", "Window: wider", F.resize_active_window(step, 0), REPEATING)
+bind("SUPER + SHIFT + minus", "Window: shorter", F.resize_active_window(0, -step), REPEATING)
+bind("SUPER + SHIFT + equal", "Window: taller", F.resize_active_window(0, step), REPEATING)
 
 -- Mouse: SUPER + arrastar move (esquerdo) ou redimensiona (direito). Segurando
 -- SUPER+Z ou SUPER+X, o mouse move ou redimensiona sem botão (Caelestia).
-bind({ "SUPER + mouse:272", "SUPER + Z" }, "Window: drag with the mouse", hl.dsp.window.drag(), { mouse = true })
-bind({ "SUPER + mouse:273", "SUPER + X" }, "Window: resize with the mouse", hl.dsp.window.resize(), { mouse = true })
+bind({ "SUPER + mouse:272", "SUPER + Z" }, "Window: drag with the mouse", hl.dsp.window.drag(), MOUSE)
+bind({ "SUPER + mouse:273", "SUPER + X" }, "Window: resize with the mouse", hl.dsp.window.resize(), MOUSE)
 
 -- ===== Grupos (abas dentro de uma mesma área) =====
 bind("SUPER + G", "Group: on/off", hl.dsp.group.toggle())
@@ -348,11 +355,11 @@ bind("SUPER + ALT + SHIFT + Tab", "Group: previous tab", hl.dsp.group.prev())
 bind("SUPER + ALT + Tab", "Group: next tab", hl.dsp.group.next())
 -- entrar no grupo vizinho (Omarchy): SUPER+CTRL+SHIFT+hjkl. Só hjkl: a seta
 -- para baixo nessa combinação tira a janela do especial
-for _, d in ipairs({ { "h", "left" }, { "j", "down" }, { "k", "up" }, { "l", "right" } }) do
+for _, dir in ipairs(DIRECTIONS) do
 	bind(
-		"SUPER + CTRL + SHIFT + " .. d[1],
-		"Group: move window into the group " .. d[2],
-		hl.dsp.window.move({ into_group = d[2]:sub(1, 1) })
+		"SUPER + CTRL + SHIFT + " .. dir.vim,
+		"Group: move window into the group " .. dir.name,
+		hl.dsp.window.move({ into_group = dir.name:sub(1, 1) })
 	)
 end
 
@@ -403,21 +410,24 @@ bind("SUPER + ALT + O", "Monitor: TV on/off", F.bin .. "tv-toggle")
 
 -- ===== Tela: zoom e modo sem distração =====
 -- Zoom em passos de 0,3, entre 1 e 3 (dots-hyprland; teclas do Omarchy)
+local ZOOM = { step = 0.3, min = 1, max = 3 }
+
+---@param delta number
 local function zoom(delta)
 	return function()
-		local z = (hl.get_config("cursor.zoom_factor") or 1) + delta
-		hl.config({ cursor = { zoom_factor = math.max(1, math.min(3, z)) } })
+		local factor = (hl.get_config("cursor.zoom_factor") or ZOOM.min) + delta
+		hl.config({ cursor = { zoom_factor = math.max(ZOOM.min, math.min(ZOOM.max, factor)) } })
 	end
 end
-bind("SUPER + CTRL + Z", "Screen: zoom in", zoom(0.3), repeating)
-bind("SUPER + CTRL + SHIFT + Z", "Screen: zoom out", zoom(-0.3), repeating)
+bind("SUPER + CTRL + Z", "Screen: zoom in", zoom(ZOOM.step), REPEATING)
+bind("SUPER + CTRL + SHIFT + Z", "Screen: zoom out", zoom(-ZOOM.step), REPEATING)
 bind("SUPER + CTRL + ALT + Z", "Screen: reset zoom", function()
-	hl.config({ cursor = { zoom_factor = 1 } })
+	hl.config({ cursor = { zoom_factor = ZOOM.min } })
 end)
 
 -- Sem margens e sem bordas (Omarchy, sem arquivo de estado: vale até o
 -- próximo reload). Guarda os valores de agora para voltar a eles.
-local saved_gaps
+local saved_gaps ---@type table?
 bind("SUPER + SHIFT + BackSpace", "Screen: no gaps or borders on/off", function()
 	if saved_gaps then
 		hl.config({ general = saved_gaps })
@@ -433,39 +443,41 @@ bind("SUPER + SHIFT + BackSpace", "Screen: no gaps or borders on/off", function(
 end)
 
 -- ===== Mídia e volume pelo Noctalia (funcionam com a tela bloqueada) =====
-bind("XF86AudioRaiseVolume", "Media: volume up", ipc("volume-up"), { locked = true, repeating = true })
-bind("XF86AudioLowerVolume", "Media: volume down", ipc("volume-down"), { locked = true, repeating = true })
+bind("XF86AudioRaiseVolume", "Media: volume up", ipc("volume-up"), LOCKED_REPEATING)
+bind("XF86AudioLowerVolume", "Media: volume down", ipc("volume-down"), LOCKED_REPEATING)
 -- de 1 em 1 (Omarchy)
-bind("ALT + XF86AudioRaiseVolume", "Media: volume up by 1", ipc("volume-up 1"), { locked = true, repeating = true })
-bind("ALT + XF86AudioLowerVolume", "Media: volume down by 1", ipc("volume-down 1"), { locked = true, repeating = true })
+bind("ALT + XF86AudioRaiseVolume", "Media: volume up by 1", ipc("volume-up 1"), LOCKED_REPEATING)
+bind("ALT + XF86AudioLowerVolume", "Media: volume down by 1", ipc("volume-down 1"), LOCKED_REPEATING)
 -- sem teclas multimídia: SUPER+CTRL + M (mudo; com SHIFT, o microfone),
 -- espaço, igual, menos, BackSpace (Caelestia)
-bind({ "XF86AudioMute", "SUPER + CTRL + M" }, "Media: mute", ipc("volume-mute"), locked)
-bind({ "XF86AudioMicMute", "SUPER + CTRL + SHIFT + M" }, "Media: microphone mute", ipc("mic-mute"), locked)
-bind({ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" }, "Media: play/pause", ipc("media toggle"), locked)
-bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), locked)
-bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), locked)
-bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), locked)
+bind({ "XF86AudioMute", "SUPER + CTRL + M" }, "Media: mute", ipc("volume-mute"), LOCKED)
+bind({ "XF86AudioMicMute", "SUPER + CTRL + SHIFT + M" }, "Media: microphone mute", ipc("mic-mute"), LOCKED)
+bind({ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" }, "Media: play/pause", ipc("media toggle"), LOCKED)
+bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
+bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
+bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
 
 -- ===== Sistema =====
 bind("SUPER + CTRL + R", "System: reload Hyprland config", hl.dsp.reload_config())
 
 -- Desliga todos os atalhos até apertar SUPER+ALT+F1 de novo: para VM, área de
 -- trabalho remota e jogo que usa a tecla SUPER (dots-hyprland)
-local function passthrough()
-	if hl.get_current_submap() == "passthrough" then
+local PASSTHROUGH = "passthrough"
+
+local function toggle_passthrough()
+	if hl.get_current_submap() == PASSTHROUGH then
 		hl.dispatch(ipc("notification-show 'Keybinds on' 'Hyprland shortcuts are back'"))
 		hl.dispatch(hl.dsp.submap("reset"))
 	else
 		hl.dispatch(ipc("notification-show 'Keybinds off' 'Press SUPER+ALT+F1 to turn them back on'"))
-		hl.dispatch(hl.dsp.submap("passthrough"))
+		hl.dispatch(hl.dsp.submap(PASSTHROUGH))
 	end
 end
-hl.define_submap("passthrough", function()
+hl.define_submap(PASSTHROUGH, function()
 	bind(
 		"SUPER + ALT + F1",
 		"System: all keybinds off/on (VM, remote desktop)",
-		passthrough,
+		toggle_passthrough,
 		{ submap_universal = true }
 	)
 end)

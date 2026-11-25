@@ -8,6 +8,21 @@
 --   hyprland/tags.lua    o que cada tag faz; depois dos dois, porque a regra
 --                        de uma tag só enxerga as tags dadas antes dela
 --   utils/               funções (bind, run, window, tags) e os workspaces por monitor
+
+-- App novo com regra própria: crie o arquivo em hyprland/apps/ e ponha o nome aqui
+local APPS = { "games", "steam", "bitwarden", "discord", "obsidian", "pip", "noctalia" }
+
+--- Carrega um arquivo que pode faltar. Erro dentro dele o Hyprland já isola
+--- (cada require é um escopo); arquivo que não existe derrubaria o resto deste
+--- (wiki: Configuring → Require). Aqui vira um aviso na tela.
+---@param module string
+local function require_optional(module)
+	local ok, err = pcall(require, module)
+	if not ok then
+		hl.notification.create({ text = "hyprland.lua: " .. tostring(err), timeout = 10000, icon = "error" })
+	end
+end
+
 require("hyprland.monitors")
 require("hyprland.general")
 require("hyprland.input")
@@ -17,13 +32,10 @@ require("hyprland.decoration")
 require("utils.workspaces")
 require("hyprland.execs")
 require("hyprland.rules")
-
--- App novo com regra própria: crie o arquivo em hyprland/apps/ e ponha o nome aqui
-for _, app in ipairs({ "games", "steam", "bitwarden", "discord", "obsidian", "pip", "noctalia" }) do
-	require("hyprland.apps." .. app)
+for _, app in ipairs(APPS) do
+	require_optional("hyprland.apps." .. app)
 end
 require("hyprland.tags")
-
 require("hyprland.keybinds")
 
 -- Cores do Noctalia: o arquivo é gerado pelo template "hyprland".

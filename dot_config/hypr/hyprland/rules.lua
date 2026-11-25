@@ -28,11 +28,13 @@ window(
 
 -- senha do GPG/SSH (pinentry-gtk): flutua, não perde o foco e sai preta em
 -- gravações e compartilhamentos de tela (no_screen_share, Omarchy). Q1
-window(
-	"pinentry",
-	"^pinentry-.*$",
-	{ float = true, center = true, size = { 520, 220 }, stay_focused = true, no_screen_share = true }
-)
+window("pinentry", "^pinentry-.*$", {
+	float = true,
+	center = true,
+	size = { 520, 220 },
+	stay_focused = true,
+	no_screen_share = true,
+})
 -- escolher a tela ao compartilhar (xdg-desktop-portal-hyprland)
 window("share-picker", "^hyprland-share-picker$", { float = true, center = true, size = { 640, 480 } })
 
@@ -57,7 +59,11 @@ hl.workspace_rule({ workspace = "s[true]", gaps_out = 30 })
 
 -- Layers sem animação: o seletor de cor e a seleção de região (Caelestia,
 -- dots-hyprland). R17
-hl.layer_rule({ name = "no-anim-pickers", match = { namespace = "^(hyprpicker|selection)$" }, no_anim = true })
+hl.layer_rule({
+	name = "no-anim-pickers",
+	match = { namespace = "^(hyprpicker|selection)$" },
+	no_anim = true,
+})
 
 -- ===== Listas por tag =====
 -- Para um app ganhar o comportamento de uma tag, acrescente a classe dele na
@@ -134,12 +140,24 @@ end
 -- origem, e ela cairia fora do centro ou fora da tela menor. A janela com a tag
 -- "pop" é recentralizada depois de chegar (Omarchy, pop.lua): o evento vem antes
 -- da mudança, por isso o timer.
+---@param w? HL.Window
+---@param ws? HL.Workspace
+---@return boolean
+local function popped_to_other_monitor(w, ws)
+	return w ~= nil
+		and ws ~= nil
+		and w.monitor ~= nil
+		and ws.monitor ~= nil
+		and w.monitor.id ~= ws.monitor.id
+		and F.has_tag(w, "pop")
+end
+
 hl.on("window.move_to_workspace", function(w, ws)
-	if not (w and ws and w.monitor and ws.monitor) or w.monitor.id == ws.monitor.id or not F.has_tag(w, "pop") then
+	if not popped_to_other_monitor(w, ws) then
 		return
 	end
-	local sel = "address:" .. w.address
-	hl.timer(function()
+	local sel = F.selector(w)
+	F.later(function()
 		hl.dispatch(hl.dsp.window.center({ window = sel }))
-	end, { timeout = 1, type = "oneshot" })
+	end)
 end)

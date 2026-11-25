@@ -1,7 +1,14 @@
 -- Apps, telas e valores usados pelos outros arquivos (formato do Caelestia).
 -- Só entra aqui o que difere do padrão do Hyprland (hyprctl descriptions).
 -- As teclas NÃO ficam aqui: cada uma está escrita na própria bind (hyprland/keybinds.lua).
-return {
+
+---@class AppSpec
+---@field classes string[] as classes exatas da janela (hyprctl clients)
+---@field command string como abrir
+---@field move? boolean traz para o especial a janela que estiver em outro workspace
+
+---@class Variables
+local vars = {
 	-- ===== Telas =====
 	-- Nomes e modos: hyprctl monitors all
 	screens = {
@@ -18,17 +25,16 @@ return {
 	-- ===== Apps =====
 	-- Abrem sempre uma janela nova (run, hyprland/keybinds.lua)
 	terminal = "ghostty",
-	tmuxTerminal = "ghostty -e tmux new-session -A -s main",
+	tmux_terminal = "ghostty -e tmux new-session -A -s main",
 	browser = "firefox",
-	privateBrowser = "firefox --private-window",
-	fileExplorer = "ghostty -e yazi",
+	private_browser = "firefox --private-window",
+	file_explorer = "ghostty -e yazi",
 	editor = "ghostty -e nvim",
 
 	-- Apps de janela única: o atalho foca a janela que existe ou abre o app
-	-- (launch-or-focus). Formato dos especiais (toggles, abaixo):
-	--   classes  as classes exatas da janela (hyprctl clients); viram a regex do
-	--            atalho e das regras (F.app_class, utils/functions.lua)
-	--   command  como abrir
+	-- (launch-or-focus). As classes viram a regex do atalho e das regras
+	-- (F.app_class, utils/functions.lua)
+	---@type table<string, AppSpec>
 	apps = {
 		obsidian = { classes = { "md.obsidian.Obsidian" }, command = "obsidian" },
 		discord = { classes = { "discord", "vesktop" }, command = "discord" },
@@ -43,42 +49,41 @@ return {
 	animations = "smooth",
 	-- margem das janelas (doc do Noctalia). A barra em ilhas usa o mesmo espaço
 	-- (margin_edge e margin_ends no noctalia/config.toml): mudando aqui, mude lá
-	windowGapsOut = 10,
-	workspaceGaps = 20, -- espaço entre workspaces na animação de troca. O1
-	windowRounding = 12,
-	inactiveOpacity = 0.95,
+	window_gaps_out = 10,
+	workspace_gaps = 20, -- espaço entre workspaces na animação de troca. O1
+	window_rounding = 12,
+	inactive_opacity = 0.95,
 	-- Blur de vidro fosco, com base no glass.lua do Omarchy (o resto em
 	-- hyprland/decoration.lua). Plano "visual: ilhas e blur", 2026-11-22.
 	-- xray desligado: a janela flutuante borra também as janelas atrás dela,
 	-- não só o papel de parede (era true, da doc do Noctalia: mais leve)
-	blurXray = false,
+	blur_xray = false,
 	-- força: mais que o Omarchy (4 × 2), para o papel de parede virar só manchas
 	-- largas atrás do terminal, como na captura terminal_1. Mais passadas
 	-- espalham bem mais que subir o size, mas custam GPU (wiki)
-	blurSize = 8,
-	blurPasses = 3,
-	dimSpecial = 0.6, -- escurece o que está embaixo de um workspace especial aberto (Omarchy)
+	blur_size = 8,
+	blur_passes = 3,
+	dim_special = 0.6, -- escurece o que está embaixo de um workspace especial aberto (Omarchy)
 
 	-- ===== Diversos =====
 	-- workspaces de cada tela que aparecem sempre na barra, mesmo vazios (1–5);
 	-- os outros só com janela. 0 = só os com janela
-	persistentWorkspaces = 5,
-	resizePercent = 10, -- % do tamanho da janela por toque ao redimensionar pelo teclado
+	persistent_workspaces = 5,
+	resize_percent = 10, -- % do tamanho da janela por toque ao redimensionar pelo teclado
 	-- a tecla do scratchpad fecha o especial aberto, seja qual for, em vez de
 	-- abrir o scratchpad por cima dele (Caelestia)
-	specialWsCloseAny = true,
+	special_ws_close_any = true,
 
 	-- ===== Workspaces especiais (formato do Caelestia, sem o cli.json) =====
-	-- categoria → apps. Cada app:
-	--   classes  as classes exatas da janela (hyprctl clients); viram a regra
-	--            que manda a janela para o especial (hyprland/rules.lua)
-	--   command  abre o app quando a tecla do especial é apertada e ele não está rodando
-	--   move     traz para o especial a janela que estiver em outro workspace
+	-- categoria → apps (AppSpec). As classes viram a regra que manda a janela
+	-- para o especial (hyprland/rules.lua); o command abre o app quando a tecla
+	-- do especial é apertada e ele não está rodando.
 	-- O scratchpad ("scratch") não está aqui: começa vazio e você manda as janelas.
 	-- Especial novo: uma entrada aqui e uma tecla em hyprland/keybinds.lua.
 	-- Só o que é de olhar e fechar (Omarchy): app de trabalhar junto com outras
 	-- janelas (Discord, Obsidian) fica num workspace normal, com uma tecla de
 	-- launch-or-focus (hyprland/keybinds.lua, Apps).
+	---@type table<string, table<string, AppSpec>>
 	toggles = {
 		music = {
 			spotify = { classes = { "Spotify", "spotify" }, command = "spotify-launcher", move = true },
@@ -88,3 +93,5 @@ return {
 		},
 	},
 }
+
+return vars

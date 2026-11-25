@@ -4,9 +4,9 @@ local vars = require("variables")
 
 hl.config({
 	general = {
-		gaps_out = vars.windowGapsOut,
+		gaps_out = vars.window_gaps_out,
 		-- espaço entre um workspace e outro na animação de troca (Caelestia). O1
-		gaps_workspaces = vars.workspaceGaps,
+		gaps_workspaces = vars.workspace_gaps,
 		-- cores das bordas: vêm do tema do Noctalia (noctalia.lua, gerado pelo template)
 		allow_tearing = true, -- chave geral; vale só com a regra immediate (hyprland/apps/games.lua)
 		resize_on_border = true, -- redimensionar arrastando a borda (dots-hyprland, Omarchy). O7

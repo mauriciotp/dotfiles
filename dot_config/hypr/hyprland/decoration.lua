@@ -3,12 +3,12 @@ local vars = require("variables")
 
 hl.config({
 	decoration = {
-		rounding = vars.windowRounding,
-		inactive_opacity = vars.inactiveOpacity,
+		rounding = vars.window_rounding,
+		inactive_opacity = vars.inactive_opacity,
 		blur = {
-			xray = vars.blurXray,
-			size = vars.blurSize,
-			passes = vars.blurPasses,
+			xray = vars.blur_xray,
+			size = vars.blur_size,
+			passes = vars.blur_passes,
 			-- tom de vidro fosco (base: glass.lua do Omarchy), acertado pela captura
 			-- terminal_1: borrão escuro e de cor apagada, quase só o fundo do tema
 			brightness = 0.75, -- mais escuro (padrão 1.0)
@@ -19,7 +19,7 @@ hl.config({
 			popups = true, -- menus de clique direito também com blur (padrão false)
 			special = true, -- blur atrás de um workspace especial aberto (padrão false; custa GPU, diz a wiki)
 		},
-		dim_special = vars.dimSpecial,
+		dim_special = vars.dim_special,
 	},
 
 	-- Barra das abas de um grupo (Omarchy): mais discreta que a do Caelestia.

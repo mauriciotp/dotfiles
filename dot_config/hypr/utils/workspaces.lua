@@ -6,7 +6,7 @@
 --   sem o QHD no variables.lua   monitor 1–10, TV 11–20
 --   com o QHD no variables.lua   QHD 1–10, monitor 11–20, TV 21–30
 -- A barra mostra 1–10 em todas (o nome do workspace é o número da tecla); os
--- primeiros (persistentWorkspaces no variables.lua, 1–5) aparecem sempre,
+-- primeiros (persistent_workspaces no variables.lua, 1–5) aparecem sempre,
 -- mesmo vazios.
 -- O SUPER+número vai ao número da tela em foco. As janelas abrem no workspace
 -- atual; só os jogos têm número, o 10 da tela em foco (hyprland/apps/games.lua).
@@ -18,6 +18,7 @@
 -- dela mudam de número junto, com as janelas.
 -- Fixo pela configuração, e não pelas telas ligadas: o DP-2 pisca ao sair do
 -- repouso, e um bloco que dependesse disso trocaria a TV de lugar no meio.
+local F = require("utils.functions")
 local vars = require("variables")
 local screens = vars.screens
 
@@ -25,36 +26,50 @@ local W = {}
 
 local SLOTS = 10
 
--- Posição de um id no bloco dele (o 13 é o slot 3)
+---@class WorkspaceBlock
+---@field key string a chave da tela em variables.lua (screens), ou o nome da conexão
+---@field base integer o id antes do primeiro (0, 10, 20...)
+---@field monitor HL.Monitor|nil nil se a tela está desligada
+
+--- Posição de um id no bloco dele (o 13 é o slot 3)
+---@param id integer
+---@return integer
 local function slot_of(id)
 	return (id - 1) % SLOTS + 1
+end
+
+--- Workspace normal: nem especial, nem com id negativo (os nomeados)
+---@param ws? HL.Workspace
+---@return boolean
+local function is_regular(ws)
+	return ws ~= nil and ws.id ~= nil and ws.id > 0 and not ws.special
 end
 
 -- Telas configuradas em variables.lua, na ordem de screens.order: { key, name }.
 -- screens também guarda tabelas (order, labels): só o nome da conexão conta.
 -- A lista é da configuração e só muda num reload.
-local configured = {}
+local configured = {} ---@type { key: string, name: string }[]
 for _, key in ipairs(screens.order) do
 	local name = screens[key]
 	if type(name) == "string" then
-		configured[#configured + 1] = { key = key, name = name }
+		table.insert(configured, { key = key, name = name })
 	end
 end
 
 -- O nome é o número da tecla em qualquer bloco (o 13 se chama "3"). Cada id
 -- fica ligado à tela do bloco, e o primeiro é o que ela mostra ao ligar (sem
 -- isto, a TV ligava num número livre qualquer, como o 3)
-for i, s in ipairs(configured) do
+for i, screen in ipairs(configured) do
 	local base = (i - 1) * SLOTS
 	for slot = 1, SLOTS do
 		hl.workspace_rule({
 			workspace = tostring(base + slot),
 			default_name = tostring(slot),
-			monitor = s.name,
+			monitor = screen.name,
 			default = slot == 1 or nil,
 			-- os primeiros existem sempre, mesmo vazios, e por isso aparecem
 			-- na barra (Omarchy, ml4w, KoolDots: 1–5; jinra, por regra)
-			persistent = slot <= vars.persistentWorkspaces or nil,
+			persistent = slot <= vars.persistent_workspaces or nil,
 		})
 	end
 end
@@ -64,123 +79,147 @@ for id = #configured * SLOTS + 1, (#configured + 2) * SLOTS do
 end
 
 -- ===== Blocos =====
-local function active_monitors()
-	local by_name = {}
-	for _, m in ipairs(hl.get_monitors() or {}) do
-		by_name[m.name] = m
-	end
-	return by_name
-end
 
--- Um bloco por tela configurada, ligada ou não: { key, base, monitor (nil se
--- desligada) }. Uma tela fora da lista (a VM, um projetor) ganha o bloco
--- seguinte; se nenhuma configurada estiver ligada (a VM), começa do 1.
+--- Um bloco por tela configurada, ligada ou não. Uma tela fora da lista (a VM,
+--- um projetor) ganha o bloco seguinte, na ordem em que o Hyprland lista as
+--- telas; se nenhuma configurada estiver ligada (a VM), começa do 1.
+---@return WorkspaceBlock[]
 function W.blocks()
-	local on = active_monitors()
-	local list, known, any = {}, {}, false
-	for _, s in ipairs(configured) do
-		known[s.name] = true
-		list[#list + 1] = { key = s.key, base = #list * SLOTS, monitor = on[s.name] }
-		any = any or on[s.name] ~= nil
+	local monitors = hl.get_monitors() or {}
+	local on = {} ---@type table<string, HL.Monitor>
+	for _, m in ipairs(monitors) do
+		on[m.name] = m
 	end
-	local next_base = any and #list * SLOTS or 0
-	for name, m in pairs(on) do
-		if not known[name] then
-			list[#list + 1] = { key = name, base = next_base, monitor = m }
+
+	local list, known, any_on = {}, {}, false
+	for _, screen in ipairs(configured) do
+		known[screen.name] = true
+		table.insert(list, { key = screen.key, base = #list * SLOTS, monitor = on[screen.name] })
+		any_on = any_on or on[screen.name] ~= nil
+	end
+	local next_base = any_on and #list * SLOTS or 0
+	for _, m in ipairs(monitors) do
+		if not known[m.name] then
+			table.insert(list, { key = m.name, base = next_base, monitor = m })
 			next_base = next_base + SLOTS
 		end
 	end
 	return list
 end
 
--- Telas ligadas, na ordem dos blocos
+--- Telas ligadas, na ordem dos blocos
+---@param list WorkspaceBlock[]
+---@return WorkspaceBlock[]
 local function active_blocks(list)
 	local out = {}
-	for _, b in ipairs(list) do
-		if b.monitor then
-			out[#out + 1] = b
+	for _, block in ipairs(list) do
+		if block.monitor then
+			table.insert(out, block)
 		end
 	end
 	return out
 end
 
--- Id do slot (1–10) na tela m. list: os blocos já calculados (W.blocks), para
--- quem já os tem não calcular de novo
+--- Id do slot (1–10) na tela m. list: os blocos já calculados (W.blocks), para
+--- quem já os tem não calcular de novo
+---@param slot integer
+---@param m? HL.Monitor
+---@param list? WorkspaceBlock[]
+---@return integer
 function W.id(slot, m, list)
-	for _, b in ipairs(list or W.blocks()) do
-		if m and b.monitor and b.monitor.name == m.name then
-			return b.base + slot
+	if not m then
+		return slot
+	end
+	for _, block in ipairs(list or W.blocks()) do
+		if block.monitor and block.monitor.name == m.name then
+			return block.base + slot
 		end
 	end
 	return slot
 end
 
--- Bloco de um id (o 13 é do bloco que começa no 10), ou nil se é de sobra
+--- Bloco de um id (o 13 é do bloco que começa no 10), ou nil se é de sobra
+---@param id integer
+---@param list WorkspaceBlock[]
+---@return WorkspaceBlock?
 local function block_of(id, list)
 	local base = id - slot_of(id)
-	for _, b in ipairs(list) do
-		if b.base == base then
-			return b
+	for _, block in ipairs(list) do
+		if block.base == base then
+			return block
 		end
 	end
 end
 
--- Tela dona de um id, ou nil se o bloco é de uma tela desligada
+--- Tela dona de um id, ou nil se o bloco é de uma tela desligada
+---@param id integer
+---@param list WorkspaceBlock[]
+---@return HL.Monitor?
 local function owner(id, list)
-	local b = block_of(id, list)
-	return b and b.monitor
+	local block = block_of(id, list)
+	return block and block.monitor
 end
 
 -- ===== Estado: bloco de cada tela na última passada =====
 -- Num arquivo, porque o reload da config zera o Lua. Uma linha por tela:
 -- "<chave> <primeiro id>". Serve para saber quando o bloco de uma tela mudou.
-local STATE = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-workspace-blocks"
+local STATE_FILE = F.runtime_file("hypr-workspace-blocks")
 
+---@return table<string, integer>
 local function load_state()
-	local st = {}
-	local f = io.open(STATE, "r")
-	if f then
-		for line in f:lines() do
+	local state = {}
+	local file = io.open(STATE_FILE, "r")
+	if file then
+		for line in file:lines() do
 			local key, base = line:match("^(%S+) (%d+)$")
 			if key then
-				st[key] = tonumber(base)
+				state[key] = tonumber(base)
 			end
 		end
-		f:close()
+		file:close()
 	end
-	return st
+	return state
 end
 
-local function save_state(st)
-	local f = io.open(STATE, "w")
-	if not f then
+---@param state table<string, integer>
+local function save_state(state)
+	local file = io.open(STATE_FILE, "w")
+	if not file then
 		return
 	end
-	for key, base in pairs(st) do
-		f:write(key .. " " .. base .. "\n")
+	for key, base in pairs(state) do
+		file:write(key .. " " .. base .. "\n")
 	end
-	f:close()
+	file:close()
 end
 
--- Rótulo da tela dona de um id ("TV"), para o nome na barra
+--- Rótulo da tela dona de um id ("TV"), para o nome na barra
+---@param id integer
+---@param list WorkspaceBlock[]
+---@return string?
 local function origin_label(id, list)
-	local b = block_of(id, list)
-	return b and ((screens.labels and screens.labels[b.key]) or b.key)
+	local block = block_of(id, list)
+	return block and ((screens.labels and screens.labels[block.key]) or block.key)
 end
 
 -- ===== Ações =====
--- Quantos workspaces normais estão na tela
+
+--- Quantos workspaces normais estão na tela
+---@param monitor_name string
+---@return integer
 local function count_on(monitor_name)
 	local n = 0
 	for _, ws in ipairs(hl.get_workspaces() or {}) do
-		if ws.id and ws.id > 0 and not ws.special and ws.monitor and ws.monitor.name == monitor_name then
+		if is_regular(ws) and ws.monitor and ws.monitor.name == monitor_name then
 			n = n + 1
 		end
 	end
 	return n
 end
 
--- Muda o número de um workspace, com as janelas (do 3 para o 13)
+--- Muda o número de um workspace, com as janelas (do 3 para o 13)
+---@param from integer
+---@param to integer
 local function renumber(from, to)
 	if from == to or not hl.get_workspace(from) then
 		return
@@ -192,14 +231,14 @@ local function renumber(from, to)
 	-- o destino já existe: move janela por janela
 	for _, w in ipairs(hl.get_windows() or {}) do
 		if w.workspace and w.workspace.id == from then
-			hl.dispatch(
-				hl.dsp.window.move({ window = "address:" .. w.address, workspace = tostring(to), follow = false })
-			)
+			hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(to), follow = false }))
 		end
 	end
 end
 
--- Leva o workspace à tela dona e acerta o nome na barra
+--- Leva o workspace à tela dona e acerta o nome na barra
+---@param id integer
+---@param list WorkspaceBlock[]
 local function place(id, list)
 	local ws = hl.get_workspace(id)
 	if not ws then
@@ -235,8 +274,8 @@ function W.reconcile()
 	end
 	local old = load_state()
 	local new = {}
-	for _, b in ipairs(list) do
-		new[b.key] = b.base
+	for _, block in ipairs(list) do
+		new[block.key] = block.base
 	end
 
 	-- telas cujo bloco mudou (o QHD entrou no variables.lua): os workspaces delas
@@ -246,7 +285,7 @@ function W.reconcile()
 	local shifts = {}
 	for key, base in pairs(new) do
 		if old[key] and old[key] ~= base then
-			shifts[#shifts + 1] = { from = old[key], to = base, up = base > old[key] }
+			table.insert(shifts, { from = old[key], to = base, up = base > old[key] })
 		end
 	end
 	table.sort(shifts, function(a, b)
@@ -258,34 +297,40 @@ function W.reconcile()
 		end
 		return a.from < b.from
 	end)
-	for _, sh in ipairs(shifts) do
+	for _, shift in ipairs(shifts) do
 		for i = 1, SLOTS do
-			local slot = sh.up and (SLOTS + 1 - i) or i
-			renumber(sh.from + slot, sh.to + slot)
+			local slot = shift.up and (SLOTS + 1 - i) or i
+			renumber(shift.from + slot, shift.to + slot)
 		end
 	end
 	save_state(new)
 
 	for _, ws in ipairs(hl.get_workspaces() or {}) do
-		if ws.id and ws.id > 0 and not ws.special then
+		if is_regular(ws) then
 			place(ws.id, list)
 		end
 	end
 end
 
 -- ===== Ações dos atalhos (hyprland/keybinds.lua) =====
--- Próxima tela ligada, em ciclo (SUPER+ALT+número)
+
+--- Próxima tela ligada, em ciclo (SUPER+ALT+número)
+---@param m? HL.Monitor
+---@param list WorkspaceBlock[]
+---@return HL.Monitor?
 local function next_screen(m, list)
 	local on = active_blocks(list)
-	for i, b in ipairs(on) do
-		if m and b.monitor.name == m.name then
+	for i, block in ipairs(on) do
+		if m and block.monitor.name == m.name then
 			return on[i % #on + 1].monitor
 		end
 	end
 	return on[1] and on[1].monitor
 end
 
--- Vai ao slot na tela em foco, ou na próxima tela (on_other = true)
+--- Vai ao slot na tela em foco, ou na próxima tela (on_other = true)
+---@param slot integer
+---@param on_other? boolean
 function W.focus(slot, on_other)
 	local list = W.blocks()
 	local m = hl.get_active_monitor()
@@ -300,7 +345,9 @@ function W.focus(slot, on_other)
 	place(id, list)
 end
 
--- Move a janela ativa para o slot na tela em foco
+--- Move a janela ativa para o slot na tela em foco
+---@param slot integer
+---@param follow boolean
 function W.move(slot, follow)
 	local list = W.blocks()
 	local id = W.id(slot, hl.get_active_monitor(), list)
@@ -308,28 +355,34 @@ function W.move(slot, follow)
 	place(id, list)
 end
 
--- Move a janela ativa para o slot vizinho (delta = 1 ou -1) da tela em foco,
--- em ciclo (do 10 vai ao 1). O "+1" do Hyprland é o número absoluto: do 10 do
--- monitor iria ao 11, que é da TV.
+--- Move a janela ativa para o slot vizinho (delta = 1 ou -1) da tela em foco,
+--- em ciclo (do 10 vai ao 1). O "+1" do Hyprland é o número absoluto: do 10 do
+--- monitor iria ao 11, que é da TV.
+---@param delta integer
+---@param follow boolean
 function W.move_by(delta, follow)
 	local ws = hl.get_active_workspace()
-	local slot = (ws and ws.id and ws.id > 0) and slot_of(ws.id) or 1
+	local slot = ws and is_regular(ws) and slot_of(ws.id) or 1
 	W.move((slot - 1 + delta) % SLOTS + 1, follow)
 end
 
--- Tela de um papel, para os scripts (steam-bigpicture):
---   "tv"       a TV (precisa estar ligada)
---   "monitor"  a tela em foco, se não for a TV; senão a primeira ligada que não é a TV
---   "here"     a tela em foco
+---@alias ScreenRole "tv"|"monitor"|"here"
+
+--- Tela de um papel, para os scripts (steam-bigpicture):
+---   "tv"       a TV (precisa estar ligada)
+---   "monitor"  a tela em foco, se não for a TV; senão a primeira ligada que não é a TV
+---   "here"     a tela em foco
+---@param role ScreenRole
+---@return HL.Monitor?
 function W.target(role)
 	local active = hl.get_active_monitor()
 	if role == "here" then
 		return active
 	end
 	if role == "tv" then
-		for _, b in ipairs(W.blocks()) do
-			if b.key == "tv" then
-				return b.monitor
+		for _, block in ipairs(W.blocks()) do
+			if block.key == "tv" then
+				return block.monitor
 			end
 		end
 		return nil
@@ -337,16 +390,18 @@ function W.target(role)
 	if active and active.name ~= screens.tv then
 		return active
 	end
-	for _, b in ipairs(active_blocks(W.blocks())) do
-		if b.key ~= "tv" then
-			return b.monitor
+	for _, block in ipairs(active_blocks(W.blocks())) do
+		if block.key ~= "tv" then
+			return block.monitor
 		end
 	end
 	return active
 end
 
--- Foco na tela de um papel, no workspace que ela mostra; com slot, nesse
--- número dela: hyprctl eval 'require("utils.workspaces").go("tv")'
+--- Foco na tela de um papel, no workspace que ela mostra; com slot, nesse
+--- número dela: hyprctl eval 'require("utils.workspaces").go("tv")'
+---@param role ScreenRole
+---@param slot? integer
 function W.go(role, slot)
 	local m = W.target(role)
 	if not m then
@@ -364,37 +419,31 @@ function W.go(role, slot)
 end
 
 -- ===== Eventos =====
--- Um tempo depois do evento: mexer em monitores dentro dele pode travar o Hyprland
-local function later(fn)
-	hl.timer(fn, { type = "oneshot", timeout = 1 })
-end
+-- Mexer em monitores dentro do evento pode travar o Hyprland: as passadas
+-- rodam logo depois dele (F.later)
 
 hl.on("hyprland.start", function()
 	-- sessão nova: o estado de uma sessão anterior não vale
-	os.remove(STATE)
-	later(W.reconcile)
+	os.remove(STATE_FILE)
+	F.later(W.reconcile)
 end)
 -- direto, como no Omarchy: o timer aqui derruba o "Hyprland --verify-config"
 hl.on("config.reloaded", function()
 	W.reconcile()
 end)
-hl.on("monitor.layout_changed", function()
-	later(W.reconcile)
-end)
 -- O DP-2 se desconecta por um instante ao sair do repouso. Sem tela principal,
 -- os workspaces vão para a TV, e a passada do layout_changed pode rodar antes
 -- de ele voltar. O monitor.added só vem com o monitor pronto (doc de eventos Lua).
-hl.on("monitor.added", function()
-	later(W.reconcile)
-end)
-hl.on("monitor.removed", function()
-	later(W.reconcile)
-end)
+for _, event in ipairs({ "monitor.layout_changed", "monitor.added", "monitor.removed" }) do
+	hl.on(event, function()
+		F.later(W.reconcile)
+	end)
+end
 -- workspace novo (aberto por regra de app ou atalho) vai para a tela dona
 hl.on("workspace.created", function(ws)
-	if ws and ws.id and ws.id > 0 and not ws.special then
+	if is_regular(ws) then
 		local id = ws.id
-		later(function()
+		F.later(function()
 			place(id, W.blocks())
 		end)
 	end

@@ -1,23 +1,30 @@
 -- Monitores. Os nomes das conexões ficam em variables.lua (screens);
 -- o utils/workspaces.lua usa a mesma tabela para saber quem é o principal.
 -- Também é daqui que os scripts tiram o nome e o layout da TV (veja o fim).
+local F = require("utils.functions")
 local screens = require("variables").screens
 
 local M = {}
 
 -- Layout da TV ligada: em cima do monitor, com escala 2 no 4K. O modo (4K de
 -- maior taxa) quem escolhe é o tv-toggle, pela lista do driver.
-local TV_POSITION, TV_SCALE = "0x0", 2
+local TV_POSITION = "0x0"
+local TV_SCALE = 2
+
+--- A TV, se estiver ligada agora
+---@return HL.Monitor?
+local function active_tv()
+	for _, m in ipairs(hl.get_monitors() or {}) do
+		if m.name == screens.tv then
+			return m
+		end
+	end
+end
 
 -- TV em cima. Em espera ela continua "conectada" pelo HDMI, então começa
 -- desativada e o tv-toggle a liga. Num reload da config, se ela já estiver
 -- ligada, continua ligada no modo de agora (sem isto, o reload a desligava).
-local tv
-for _, m in ipairs(hl.get_monitors() or {}) do
-	if m.name == screens.tv then
-		tv = m
-	end
-end
+local tv = active_tv()
 if tv then
 	hl.monitor({
 		output = screens.tv,
@@ -74,6 +81,8 @@ hl.config({
 --   hyprctl eval "require('hyprland.monitors').tv_on('3840x2160@143.99')"
 -- disabled = false é obrigatório: sem ele, a regra disabled = true de cima
 -- continua valendo.
+
+---@param mode? string ex.: "3840x2160@143.99"; sem ele, o preferido
 function M.tv_on(mode)
 	hl.monitor({
 		output = screens.tv,
@@ -92,7 +101,7 @@ end
 -- o hyprctl eval não devolve valores, então o Lua grava um arquivo que eles
 -- leem com source. Regravado a cada carga da config; a fonte continua sendo o
 -- variables.lua.
-local env = io.open((os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-screens.env", "w")
+local env = io.open(F.runtime_file("hypr-screens.env"), "w")
 if env then
 	env:write(string.format("TV='%s'\nMONITOR='%s'\n", screens.tv or "", screens.current or ""))
 	env:close()

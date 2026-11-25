@@ -3,11 +3,13 @@
 -- Omarchy). R12, R13, Q1
 local F = require("utils.functions")
 
+local WIDTH_PERCENT, HEIGHT_PERCENT = 20, 54
+
 -- Chrome e derivados: a classe leva o id da extensão e já vale ao abrir
 F.window("bitwarden-chromium", ".*nngceckbapebfimnlniiiahkandclblb.*", {
 	float = true,
 	center = true,
-	size = { "monitor_w*0.2", "monitor_h*0.54" },
+	size = { "monitor_w*" .. WIDTH_PERCENT / 100, "monitor_h*" .. HEIGHT_PERCENT / 100 },
 	no_screen_share = true,
 })
 
@@ -36,8 +38,8 @@ hl.on("window.title", function(w)
 	if (w.title or ""):sub(1, #TITLE) ~= TITLE then
 		return
 	end
-	local sel = "address:" .. w.address
-	local size = F.resize_by_screen(20, 54)
+	local sel = F.selector(w)
+	local size = F.resize_by_screen(WIDTH_PERCENT, HEIGHT_PERCENT)
 	hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
 	if size then
 		size.window = sel

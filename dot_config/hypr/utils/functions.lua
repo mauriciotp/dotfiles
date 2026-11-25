@@ -1,17 +1,69 @@
--- Funções comuns aos atalhos (hyprland/keybinds.lua) e às regras
--- (hyprland/rules.lua e hyprland/apps/).
+-- Funções comuns aos atalhos (hyprland/keybinds.lua), às regras
+-- (hyprland/rules.lua e hyprland/apps/) e aos workspaces (utils/workspaces.lua).
+local vars = require("variables")
+
 local F = {}
 
 -- Caminho absoluto: o PATH do Hyprland não inclui ~/.local/bin
 F.bin = os.getenv("HOME") .. "/.local/bin/"
 
+--- Arquivo em $XDG_RUNTIME_DIR (estado da sessão, recados para os scripts)
+---@param name string
+---@return string
+function F.runtime_file(name)
+	return (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/" .. name
+end
+
+---@generic T
+---@param list T[]
+---@param value T
+---@return boolean
+local function contains(list, value)
+	for _, item in ipairs(list) do
+		if item == value then
+			return true
+		end
+	end
+	return false
+end
+
+-- ===== Janelas e eventos =====
+
+--- Seletor de uma janela para os dispatchers: "address:0x..."
+---@param w HL.Window
+---@return string
+function F.selector(w)
+	return "address:" .. w.address
+end
+
+--- Ação de atalho que só roda com uma janela em foco
+---@param fn fun(w: HL.Window, sel: string)
+---@return function
+function F.on_active_window(fn)
+	return function()
+		local w = hl.get_active_window()
+		if w then
+			fn(w, F.selector(w))
+		end
+	end
+end
+
+--- Roda logo depois do evento atual: dentro dele, o Hyprland ainda não aplicou
+--- a mudança, e mexer em monitores ali pode travá-lo
+---@param fn function
+function F.later(fn)
+	hl.timer(fn, { type = "oneshot", timeout = 1 })
+end
+
 -- ===== Atalhos =====
 
--- bind(teclas, descrição, ação, flags opcionais)
---   teclas     um texto ("SUPER + Q") ou uma lista, para a mesma ação em várias teclas
---   descrição  obrigatória: o SUPER+F1 lista todas (script ~/.local/bin/keybinds).
---              Use false para uma bind interna, que não deve aparecer na cola.
---   ação       um dispatcher (hl.dsp...), uma função, ou um texto, que vira comando
+---@alias BindAction HL.Dispatcher|function|string
+
+--- bind(teclas, descrição, ação, flags opcionais)
+---@param keys string|string[] um texto ("SUPER + Q") ou uma lista, para a mesma ação em várias teclas
+---@param desc string|false obrigatória: o SUPER+F1 lista todas (script ~/.local/bin/keybinds). false para uma bind interna, fora da cola
+---@param action BindAction um dispatcher (hl.dsp...), uma função, ou um texto, que vira comando
+---@param flags? table as flags do hl.bind (os stubs da 0.57 não listam o `mouse`, que a wiki documenta)
 function F.bind(keys, desc, action, flags)
 	if desc == nil then
 		error("bind without description: " .. tostring(keys), 2)
@@ -19,61 +71,77 @@ function F.bind(keys, desc, action, flags)
 	if type(action) == "string" then
 		action = hl.dsp.exec_cmd(action)
 	end
-	if type(keys) ~= "table" then
-		keys = { keys }
-	end
-	for _, key in ipairs(keys) do
+	local key_list = type(keys) == "table" and keys or { keys } ---@type string[]
+	for _, key in ipairs(key_list) do
 		-- uma cópia das flags por tecla, para a descrição não vazar entre binds
-		local f = {}
+		local opts = {}
 		for k, v in pairs(flags or {}) do
-			f[k] = v
+			opts[k] = v
 		end
-		if desc then
-			f.description = desc
-		end
-		hl.bind(key, action, f)
+		opts.description = desc or nil
+		hl.bind(key, action, opts)
 	end
 end
 
--- Abre sempre uma janela nova (dentro do uwsm vira unidade do systemd)
+--- Abre sempre uma janela nova (dentro do uwsm vira unidade do systemd)
+---@param cmd string
+---@return HL.Dispatcher
 function F.run(cmd)
 	return hl.dsp.exec_cmd("uwsm app -- " .. cmd)
 end
 
--- Abre ou foca um app de janela única (~/.local/bin/launch-or-focus)
+--- Abre ou foca um app de janela única (~/.local/bin/launch-or-focus)
+---@param class string regex da classe
+---@param cmd string
+---@return HL.Dispatcher
 function F.app(class, cmd)
 	return hl.dsp.exec_cmd(string.format("%slaunch-or-focus '%s' %s", F.bin, class, cmd))
 end
 
--- Regex exata das classes de um app de janela única (variables.lua, apps), para
--- atalhos e regras: app_class("obsidian") → "^(md\.obsidian\.Obsidian)$"
-function F.app_class(name)
-	local a = require("variables").apps[name]
-	if not a then
-		error("unknown app in variables.lua (apps): " .. tostring(name), 2)
+---@param name string
+---@return AppSpec
+local function app_spec(name)
+	local app = vars.apps[name]
+	if not app then
+		error("unknown app in variables.lua (apps): " .. tostring(name), 3)
 	end
-	return F.exact_regex(a.classes)
+	return app
 end
 
--- Atalho de um app de janela única de variables.lua (apps): foca ou abre
+--- Regex exata das classes de um app de janela única (variables.lua, apps), para
+--- atalhos e regras: app_class("obsidian") → "^(md\.obsidian\.Obsidian)$"
+---@param name string
+---@return string
+function F.app_class(name)
+	return F.exact_regex(app_spec(name).classes)
+end
+
+--- Atalho de um app de janela única de variables.lua (apps): foca ou abre
+---@param name string
+---@return HL.Dispatcher
 function F.open_app(name)
-	return F.app(F.app_class(name), require("variables").apps[name].command)
+	local app = app_spec(name)
+	return F.app(F.exact_regex(app.classes), app.command)
 end
 
--- Comando do IPC do Noctalia (docs.noctalia.dev → IPC)
+--- Comando do IPC do Noctalia (docs.noctalia.dev → IPC)
+---@param cmd string
+---@return HL.Dispatcher
 function F.ipc(cmd)
 	return hl.dsp.exec_cmd("noctalia msg " .. cmd)
 end
 
--- O programa existe? Para criar o atalho de um app opcional só se ele estiver
--- instalado (Omarchy): a cola do SUPER+F1 nunca lista atalho morto.
--- Procura no PATH e em ~/.local/bin, sem abrir um shell.
+--- O programa existe? Para criar o atalho de um app opcional só se ele estiver
+--- instalado (Omarchy): a cola do SUPER+F1 nunca lista atalho morto.
+--- Procura no PATH e em ~/.local/bin, sem abrir um shell.
+---@param name string
+---@return boolean
 function F.cmd_present(name)
 	local path = (os.getenv("PATH") or "") .. ":" .. F.bin
 	for dir in path:gmatch("[^:]+") do
-		local f = io.open(dir .. "/" .. name, "r")
-		if f then
-			f:close()
+		local file = io.open(dir .. "/" .. name, "r")
+		if file then
+			file:close()
 			return true
 		end
 	end
@@ -82,14 +150,15 @@ end
 
 -- ===== Regras de janela =====
 
--- window(nome, match, propriedades): regra de um app só.
--- O match pode ser só a classe, como texto. Toda regra tem nome: aparece no
--- hyprctl e dá para ligar e desligar por código.
+--- window(nome, match, propriedades): regra de um app só.
+--- O match pode ser só a classe, como texto. Toda regra tem nome: aparece no
+--- hyprctl e dá para ligar e desligar por código.
+---@param name string
+---@param match string|table
+---@param props table
+---@return HL.WindowRule
 function F.window(name, match, props)
-	if type(match) == "string" then
-		match = { class = match }
-	end
-	local rule = { name = name, match = match }
+	local rule = { name = name, match = type(match) == "string" and { class = match } or match }
 	for k, v in pairs(props) do
 		rule[k] = v
 	end
@@ -100,27 +169,46 @@ end
 --   tagged_rule("float_60_75", { "^xdg-desktop-portal-gtk$" }, "class")
 --   create_tag("float_60_75", { float = true, center = true, size = ... })
 -- A definição vem depois de todas as listas da mesma tag.
-local tag_count = {}
+local tag_count = {} ---@type table<string, integer>
 
--- Com "field", matches é uma lista de textos (o valor daquele campo);
--- sem, uma lista de tabelas de match.
+--- Com "field", matches é uma lista de textos (o valor daquele campo);
+--- sem, uma lista de tabelas de match.
+---@param tag string
+---@param matches (string|table)[]
+---@param field? string
 function F.tagged_rule(tag, matches, field)
-	for _, match in ipairs(matches) do
-		if field then
-			match = { [field] = match }
-		end
+	for _, value in ipairs(matches) do
+		local match = field and { [field] = value } or value --[[@as table]]
 		tag_count[tag] = (tag_count[tag] or 0) + 1
 		hl.window_rule({ name = "tag-" .. tag .. "-" .. tag_count[tag], match = match, tag = "+" .. tag })
 	end
 end
 
+---@param tag string
+---@param props table
+---@return HL.WindowRule
 function F.create_tag(tag, props)
 	return F.window(tag, { tag = tag }, props)
 end
 
+--- A janela tem a tag? (as tags dinâmicas vêm com * no fim)
+---@param w? HL.Window
+---@param tag string
+---@return boolean
+function F.has_tag(w, tag)
+	local tags = w and w.tags or {}
+	if type(tags) == "string" then
+		tags = { tags }
+	end
+	return contains(tags, tag) or contains(tags, tag .. "*")
+end
+
 -- ===== Tamanhos =====
 
--- Tamanho em % da tela em foco, para window.resize (Caelestia)
+--- Tamanho em % da tela em foco, para window.resize (Caelestia)
+---@param x_percent number
+---@param y_percent number
+---@return { x: integer, y: integer, relative: boolean, window?: string }?
 function F.resize_by_screen(x_percent, y_percent)
 	local m = hl.get_active_monitor()
 	if not m then
@@ -133,12 +221,14 @@ function F.resize_by_screen(x_percent, y_percent)
 	}
 end
 
--- Redimensiona a janela ativa em % do tamanho dela (Caelestia): o passo
--- acompanha o tamanho da janela, em vez de um número fixo de pixels.
+--- Redimensiona a janela ativa em % do tamanho dela (Caelestia): o passo
+--- acompanha o tamanho da janela, em vez de um número fixo de pixels.
+---@param x_percent number
+---@param y_percent number
+---@return function
 function F.resize_active_window(x_percent, y_percent)
-	return function()
-		local w = hl.get_active_window()
-		if not (w and w.size) then
+	return F.on_active_window(function(w)
+		if not w.size then
 			return
 		end
 		hl.dispatch(hl.dsp.window.resize({
@@ -146,31 +236,21 @@ function F.resize_active_window(x_percent, y_percent)
 			y = math.floor(w.size.y * y_percent / 100),
 			relative = true,
 		}))
-	end
+	end)
 end
 
--- A janela tem a tag? (as tags dinâmicas vêm com * no fim)
-function F.has_tag(w, tag)
-	local tags = w and w.tags or {}
-	if type(tags) == "string" then
-		tags = { tags }
-	end
-	for _, t in ipairs(tags) do
-		if t == tag or t == tag .. "*" then
-			return true
-		end
-	end
-	return false
-end
+-- ===== Regex =====
 
--- ===== Workspaces especiais =====
-
--- Texto literal dentro de uma regex: "(Bitwarden)" → "\(Bitwarden\)"
+--- Texto literal dentro de uma regex: "(Bitwarden)" → "\(Bitwarden\)"
+---@param text string
+---@return string
 function F.escape_regex(text)
 	return (text:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?%{%}|\\]", "\\%0"))
 end
 
--- Texto vira regex exata: "md.obsidian.Obsidian" → "^(md\.obsidian\.Obsidian)$"
+--- Texto vira regex exata: "md.obsidian.Obsidian" → "^(md\.obsidian\.Obsidian)$"
+---@param names string[]
+---@return string
 function F.exact_regex(names)
 	local escaped = {}
 	for i, name in ipairs(names) do
@@ -179,25 +259,23 @@ function F.exact_regex(names)
 	return "^(" .. table.concat(escaped, "|") .. ")$"
 end
 
-local function has_class(app, class)
-	for _, c in ipairs(app.classes or {}) do
-		if c == class then
-			return true
-		end
-	end
-	return false
-end
+-- ===== Workspaces especiais =====
 
--- toggle(nome): ação da tecla de um especial (Caelestia, utils/functions.lua).
---   fechado, ou outro especial aberto  mostra este; abre os apps que não estão
---                                      rodando e traz os que estão em outro lugar
---   este já aberto                     esconde
--- Os apps de cada especial ficam em variables.lua (toggles).
+--- toggle(nome): ação da tecla de um especial (Caelestia, utils/functions.lua).
+---   fechado, ou outro especial aberto  mostra este; abre os apps que não estão
+---                                      rodando e traz os que estão em outro lugar
+---   este já aberto                     esconde
+--- Os apps de cada especial ficam em variables.lua (toggles).
+---@param name string
+---@return function
 function F.toggle(name)
-	local vars = require("variables")
+	local apps = vars.toggles[name]
+	if not apps then
+		error("unknown special in variables.lua (toggles): " .. tostring(name), 2)
+	end
+	local target = "special:" .. name
 	return function()
 		local open = hl.get_active_special_workspace()
-		local target = "special:" .. name
 		if open and open.name == target then
 			hl.dispatch(hl.dsp.workspace.toggle_special(name))
 			return
@@ -205,17 +283,15 @@ function F.toggle(name)
 		hl.dispatch(hl.dsp.focus({ workspace = target }))
 		local windows = hl.get_windows() or {}
 		local brought -- a última janela trazida de outro workspace
-		for _, app in pairs(vars.toggles[name] or {}) do
+		for _, app in pairs(apps) do
 			local running = false
 			for _, w in ipairs(windows) do
-				if has_class(app, w.class) then
+				if contains(app.classes or {}, w.class) then
 					running = true
 					local here = w.workspace and w.workspace.name == target
 					if app.move and not here then
-						hl.dispatch(
-							hl.dsp.window.move({ window = "address:" .. w.address, workspace = target, follow = false })
-						)
-						brought = w.address
+						hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = target, follow = false }))
+						brought = F.selector(w)
 					end
 				end
 			end
@@ -226,17 +302,16 @@ function F.toggle(name)
 		-- o especial abriu antes de a janela chegar (vazio, sem nada para focar):
 		-- foca a janela trazida, senão o teclado não vai para ela
 		if brought then
-			hl.dispatch(hl.dsp.focus({ window = "address:" .. brought }))
+			hl.dispatch(hl.dsp.focus({ window = brought }))
 		end
 	end
 end
 
--- Tecla do scratchpad: com specialWsCloseAny, fecha o especial aberto (qualquer
--- um); sem especial aberto, mostra o scratchpad.
+--- Tecla do scratchpad: com special_ws_close_any, fecha o especial aberto
+--- (qualquer um); sem especial aberto, mostra o scratchpad.
 function F.toggle_scratch()
-	local vars = require("variables")
 	local open = hl.get_active_special_workspace()
-	if vars.specialWsCloseAny and open then
+	if vars.special_ws_close_any and open then
 		hl.dispatch(hl.dsp.workspace.toggle_special((open.name:gsub("^special:", ""))))
 	else
 		hl.dispatch(hl.dsp.workspace.toggle_special("scratch"))
