@@ -8,27 +8,38 @@
 # Baseado no omarchy-launch-or-focus (github.com/omacom/omarchy).
 set -euo pipefail
 
-if (($# < 2)); then
+usage() {
     echo "Usage: launch-or-focus <class-regex> <command...>" >&2
     exit 1
-fi
+}
 
-pattern=$1
-shift
-
-# Entre várias janelas do app, foca a usada por último (menor focusHistoryID)
-address=$(hyprctl clients -j | jq -r --arg p "$pattern" '
-    [.[] | select((.class // "") | test($p))] | sort_by(.focusHistoryID) | first | .address // empty')
-
-if [[ -n $address ]]; then
-    hyprctl dispatch "hl.dsp.focus({ window = \"address:$address\" })" >/dev/null
-    exit 0
-fi
+# Entre várias janelas do app, a usada por último (menor focusHistoryID)
+window_of() {
+    hyprctl clients -j | jq -r --arg pattern "$1" '
+        [.[] | select((.class // "") | test($pattern))]
+        | sort_by(.focusHistoryID) | first | .address // empty'
+}
 
 # Dentro de uma sessão uwsm, cada app vira uma unidade do systemd; fora dela, abre direto.
 # A saída do app vai para o journal/nada, para não prender o terminal ao rodar à mão.
-if command -v uwsm >/dev/null && uwsm check is-active >/dev/null 2>&1; then
-    exec setsid uwsm app -- "$@" >/dev/null 2>&1 </dev/null
-else
+launch() {
+    if command -v uwsm >/dev/null && uwsm check is-active >/dev/null 2>&1; then
+        exec setsid uwsm app -- "$@" >/dev/null 2>&1 </dev/null
+    fi
     exec setsid "$@" >/dev/null 2>&1 </dev/null
-fi
+}
+
+main() {
+    (($# >= 2)) || usage
+    local pattern=$1 address
+    shift
+
+    address=$(window_of "${pattern}")
+    if [[ -n ${address} ]]; then
+        hyprctl dispatch "hl.dsp.focus({ window = \"address:${address}\" })" >/dev/null
+        exit 0
+    fi
+    launch "$@"
+}
+
+main "$@"
