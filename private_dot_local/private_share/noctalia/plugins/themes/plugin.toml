@@ -25,3 +25,15 @@ placement        = "floating"
 position         = "center"
 keyboard_focus   = "exclusive"
 capture_keys     = ["left", "right", "return", "kp_enter"]
+
+# Seletor de temas em lista, com a prévia do papel de parede (SUPER+CTRL+T): themes.luau
+[[panel]]
+id               = "picker"   # "themes" já é o id do provedor do launcher
+entry            = "themes.luau"
+width            = 480
+# cabe o cartão (112) e mais 5 linhas (44), com os vãos, a busca e o padding
+height           = 460
+placement        = "floating"
+position         = "center"
+keyboard_focus   = "exclusive"
+capture_keys     = ["up", "down", "return", "kp_enter"]

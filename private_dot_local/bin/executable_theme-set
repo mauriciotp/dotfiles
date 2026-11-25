@@ -6,7 +6,13 @@
 #      theme-set --wallpapers  para o seletor de papel de parede (plugin
 #                          mauriciotp/themes): o tema atual, o papel de parede
 #                          na tela e, por linha, "<imagem><TAB><miniatura>"
-#      theme-set --thumbs  gera as miniaturas que faltam dessas imagens
+#      theme-set --thumbs [imagem...]  gera as miniaturas que faltam (sem
+#                          argumento, as das imagens do --wallpapers)
+#      theme-set --themes  para o seletor de temas (mesmo plugin), um tema por
+#                          linha: "<tema><TAB><1 se atual><TAB><nº de imagens>
+#                          <TAB><prévia><TAB><miniatura da prévia, com degradê>";
+#                          a prévia é o papel de parede que o tema usaria
+#      theme-set --fades <imagem...>  gera as miniaturas com degradê que faltam
 #
 # - A paleta: uma das embutidas do Noctalia (noctalia msg color-scheme-set
 #   builtin). Ela recolore a barra, os painéis e, pelos templates, o Ghostty, o
@@ -48,6 +54,15 @@ images() { find -L "$WALLPAPERS/$(folder "$1")" -maxdepth 1 -type f \
 # com o nome tirado do caminho da imagem (um link tem a sua)
 THUMBS="${XDG_CACHE_HOME:-$HOME/.cache}/theme-set/thumbs"
 thumb() { printf '%s/%s.webp\n' "$THUMBS" "$(printf '%s' "$1" | md5sum | cut -c1-16)"; }
+# A mesma miniatura com a borda esquerda transparente (prévia do seletor de
+# temas). Degradê: transparente na borda esquerda e opaca a partir de 50% da
+# largura, em curva suave nas duas pontas (smoothstep, t²·(3−2t)). Uma subida
+# brusca no começo, sobre um papel de parede escuro, aparecia como uma borda.
+# O nome leva um pedaço do
+# hash da fórmula: mudou a fórmula, muda o arquivo, e o Noctalia (que guarda a
+# imagem pelo caminho) não mostra a versão antiga
+FADE_FX='pow(min(1,i/(w*0.5)),2)*(3-2*min(1,i/(w*0.5)))'
+fade() { local t; t=$(thumb "$1"); printf '%s.fade-%s.webp\n' "${t%.webp}" "$(printf '%s' "$FADE_FX" | md5sum | cut -c1-6)"; }
 
 # Imagens do seletor: as da pasta do tema atual; tema sem imagens, todas as
 # pastas (como o wallpaper.directory). Primeira linha: o nome do tema
@@ -75,12 +90,45 @@ if [[ ${1:-} == --wallpapers ]]; then
     exit 0
 fi
 
+# Prévias com degradê (FADE_FX). Gera antes a miniatura comum, se faltar
+if [[ ${1:-} == --fades ]]; then
+    shift
+    "$0" --thumbs "$@"
+    for f in "$@"; do
+        t=$(thumb "$f") d=$(fade "$f")
+        [[ -s $d || ! -s $t ]] || magick "$t" \( +clone -alpha off -fx "$FADE_FX" \) \
+            -alpha off -compose CopyOpacity -composite -quality 85 "$d" 2>/dev/null || true
+    done
+    exit 0
+fi
+
 if [[ ${1:-} == --thumbs ]]; then
+    shift
     mkdir -p "$THUMBS"
-    wallpaper_list | tail -n +2 | while IFS= read -r f; do
+    if (($# > 0)); then printf '%s\n' "$@"; else wallpaper_list | tail -n +2; fi | while IFS= read -r f; do
         t=$(thumb "$f")
         # [0]: só o primeiro quadro; ^ + extent: preenche 640x360 e corta o resto
         [[ -s $t ]] || magick "$f[0]" -thumbnail 640x360^ -gravity center -extent 640x360 -quality 85 "$t" 2>/dev/null || true
+    done
+    exit 0
+fi
+
+# O papel de parede que o tema usaria: o último guardado, se ainda vale; senão
+# o primeiro da pasta (o theme-set sortearia um; a prévia fica estável)
+remembered() {
+    local w
+    w=$(cat "$LAST/$(folder "$1")" 2>/dev/null || true)
+    [[ -f $w && $w == "$WALLPAPERS"/*/* ]] || w=$(images "$1" | sort | head -n 1)
+    printf '%s\n' "$w"
+}
+
+if [[ ${1:-} == --themes ]]; then
+    current=$(noctalia msg color-scheme-get 2>/dev/null || true)
+    for t in "${THEMES[@]}"; do
+        # o atual: o que está na tela (o guardado é o de quando saiu dele)
+        if [[ $current == "builtin $t" ]]; then w=$(noctalia msg wallpaper-get 2>/dev/null || true); else w=$(remembered "$t"); fi
+        printf '%s\t%s\t%s\t%s\t%s\n' "$t" "$([[ $current == "builtin $t" ]] && echo 1 || echo 0)" \
+            "$(images "$t" | wc -l)" "$w" "$([[ -n $w ]] && fade "$w")"
     done
     exit 0
 fi
