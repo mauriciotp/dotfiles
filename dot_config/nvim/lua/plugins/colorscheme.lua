@@ -1,10 +1,32 @@
 -- Temas: o do Neovim segue o do sistema (lua/config/theme.lua escolhe pelo
--- tema ativo no Noctalia). Um plugin por tema embutido do Noctalia; todos
--- lazy, só o ativo carrega (o lazy.nvim carrega o plugin no :colorscheme).
+-- tema ativo no Noctalia). Um plugin por tema embutido do Noctalia, todos
+-- lazy: o lazy.nvim carrega só o ativo, no :colorscheme.
 --
--- Fundo transparente: transparent.nvim (plugins/transparent.lua), igual em
--- todos os temas. As opções de transparência dos temas ficam desligadas: o
+-- O fundo transparente é do transparent.nvim (plugins/transparent.lua), igual
+-- em todos os temas. As opções de transparência dos temas ficam desligadas: o
 -- :TransparentToggle desliga reaplicando o tema, que precisa voltar sólido.
+
+--- Tema da lualine: o "auto" (ou o base16, no tema de reserva, cujas cores o
+--- "auto" não acha) sem o fundo das seções do meio, como o
+--- lualine-transparent.lua do omarchy-nvim. Ficam só as pílulas do modo e da
+--- hora. A lualine chama a função de novo a cada troca de tema e no
+--- :TransparentToggle. O prefixo "lualine" do transparent.nvim tiraria a cor
+--- das pílulas também
+local function lualine_theme()
+  local name = vim.g.colors_name == "noctalia-base16" and "base16" or "auto"
+  local theme = require("lualine.utils.loader").load_theme(name)
+  if vim.g.transparent_enabled then
+    for _, mode in pairs(theme) do
+      for _, section in ipairs({ "b", "c", "x", "y" }) do
+        if type(mode[section]) == "table" then
+          mode[section].bg = "NONE"
+        end
+      end
+    end
+  end
+  return theme
+end
+
 return {
   { "catppuccin/nvim", name = "catppuccin", lazy = true },
   { "folke/tokyonight.nvim", lazy = true, opts = { style = "night" } },
@@ -15,16 +37,14 @@ return {
   { "Mofiqul/dracula.nvim", lazy = true },
   { "eldritch-theme/eldritch.nvim", lazy = true },
   { "Shatur/neovim-ayu", lazy = true },
-  -- reserva para tema sem plugin: colors/noctalia-base16.lua
-  { "RRethy/base16-nvim", lazy = true },
+  { "RRethy/base16-nvim", lazy = true }, -- o tema de reserva (colors/noctalia-base16.lua)
 
-  -- Abas com as cores do tema atual. O LazyVim, quando o Neovim abre no
-  -- Catppuccin, fixa nas abas as cores dele (catppuccin.special.bufferline), e
-  -- elas não mudavam mais na troca de tema: no Gruvbox, a aba ativa saía com
-  -- as cores do Catppuccin. Sem isso, o bufferline tira as cores do tema a
-  -- cada troca. A aba ativa fica sem fundo (transparent.nvim): marcada pelo
-  -- nome em negrito e pela barrinha à esquerda, na cor de destaque do tema
-  -- (a do Function; a padrão some em vários temas)
+  -- Abas com as cores do tema atual. Quando o Neovim abre no Catppuccin, o
+  -- LazyVim fixa nas abas as cores dele (catppuccin.special.bufferline), que
+  -- não mudavam mais na troca de tema. Função, e não tabela, para substituir
+  -- essas cores em vez de mesclar. A aba ativa fica sem fundo
+  -- (transparent.nvim), marcada pelo nome em negrito e pela barrinha na cor de
+  -- destaque do tema (a do Function: a padrão some em vários temas)
   {
     "akinsho/bufferline.nvim",
     opts = function(_, opts)
@@ -34,28 +54,10 @@ return {
     end,
   },
 
-  -- Statusline transparente, só com as pílulas das pontas: o modo e a hora
-  -- (como o lualine-transparent.lua do omarchy-nvim); o prefixo "lualine" do
-  -- transparent.nvim tiraria a cor delas também. O tema vira uma função, que a
-  -- lualine chama de novo a cada troca de tema (e no :TransparentToggle): o
-  -- "auto" do LazyVim sem o fundo das seções b, c, x e y (branch, arquivo,
-  -- posição). As setas de transição entre as seções já nascem certas.
-  -- No base16 de reserva, o tema base16 da lualine (as cores da paleta): o
-  -- "auto" não acha as cores dele
   {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
-      opts.options.theme = function()
-        local name = vim.g.colors_name == "noctalia-base16" and "base16" or "auto"
-        local theme = require("lualine.utils.loader").load_theme(name)
-        if not vim.g.transparent_enabled then return theme end
-        for _, mode in pairs(theme) do
-          for _, section in ipairs({ "b", "c", "x", "y" }) do
-            if type(mode[section]) == "table" then mode[section].bg = "NONE" end
-          end
-        end
-        return theme
-      end
+      opts.options.theme = lualine_theme
     end,
   },
 
@@ -63,9 +65,7 @@ return {
     "LazyVim/LazyVim",
     opts = {
       colorscheme = function()
-        local theme = require("config.theme")
-        theme.setup()
-        theme.apply()
+        require("config.theme").setup()
       end,
     },
   },
