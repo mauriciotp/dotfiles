@@ -36,171 +36,262 @@
 #   inteira escolhida, "<tema><TAB><descrição>": só o que vem antes do TAB conta.
 set -euo pipefail
 
-WALLPAPERS="$HOME/Pictures/Wallpapers"
-LAST="${XDG_STATE_HOME:-$HOME/.local/state}/theme-set"
+readonly WALLPAPERS="${HOME}/Pictures/Wallpapers"
+readonly LAST="${XDG_STATE_HOME:-${HOME}/.local/state}/theme-set"
+readonly BAT_THEME="${HOME}/.config/bat/themes/noctalia.tmTheme"
+readonly BAT_WAIT_TRIES=25 # × 0,2 s: quanto esperar o Noctalia reescrever o tema do bat
 
 # Paletas embutidas no Noctalia 5.6 (docs: Theming, builtin)
-THEMES=(Ayu Catppuccin Dracula Eldritch Gruvbox Kanagawa Noctalia Nord "Rosé Pine" Tokyo-Night)
+readonly THEMES=(Ayu Catppuccin Dracula Eldritch Gruvbox Kanagawa Noctalia Nord "Rosé Pine" Tokyo-Night)
 
-# Nome do tema → pasta: minúsculas, sem acento, espaço vira hífen ("Rosé Pine" → rose-pine)
-folder() { echo "$1" | iconv -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:] ' '[:lower:]-'; }
-
-# Imagens da pasta do tema, links simbólicos inclusive (-L); pasta inexistente
-# não é erro (lista vazia)
-images() { find -L "$WALLPAPERS/$(folder "$1")" -maxdepth 1 -type f \
-    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null || true; }
+# Extensões de imagem, para o find
+readonly IMAGE_TYPES=(\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \))
 
 # Miniaturas do seletor (o original chega a 10 MB): ~/.cache/theme-set/thumbs,
 # com o nome tirado do caminho da imagem (um link tem a sua)
-THUMBS="${XDG_CACHE_HOME:-$HOME/.cache}/theme-set/thumbs"
-thumb() { printf '%s/%s.webp\n' "$THUMBS" "$(printf '%s' "$1" | md5sum | cut -c1-16)"; }
+readonly THUMBS="${XDG_CACHE_HOME:-${HOME}/.cache}/theme-set/thumbs"
+readonly THUMB_SIZE=640x360
+
 # A mesma miniatura com a borda esquerda transparente (prévia do seletor de
 # temas). Degradê: transparente na borda esquerda e opaca a partir de 50% da
 # largura, em curva suave nas duas pontas (smoothstep, t²·(3−2t)). Uma subida
 # brusca no começo, sobre um papel de parede escuro, aparecia como uma borda.
-# O nome leva um pedaço do
-# hash da fórmula: mudou a fórmula, muda o arquivo, e o Noctalia (que guarda a
-# imagem pelo caminho) não mostra a versão antiga
-FADE_FX='pow(min(1,i/(w*0.5)),2)*(3-2*min(1,i/(w*0.5)))'
-fade() { local t; t=$(thumb "$1"); printf '%s.fade-%s.webp\n' "${t%.webp}" "$(printf '%s' "$FADE_FX" | md5sum | cut -c1-6)"; }
+# O nome leva um pedaço do hash da fórmula: mudou a fórmula, muda o arquivo, e
+# o Noctalia (que guarda a imagem pelo caminho) não mostra a versão antiga
+readonly FADE_FX='pow(min(1,i/(w*0.5)),2)*(3-2*min(1,i/(w*0.5)))'
+
+usage() {
+    cat <<'EOF'
+Usage: theme-set [theme]
+       theme-set --wallpapers | --themes
+       theme-set --thumbs [image...] | --fades <image...>
+EOF
+}
+
+# ===== Temas e imagens =====
+
+# Nome do tema → pasta: minúsculas, sem acento, espaço vira hífen ("Rosé Pine" → rose-pine).
+# Locale UTF-8 fixo: no locale C, o iconv troca o "é" por "?"
+folder() {
+    printf '%s\n' "$1" | LC_ALL=C.UTF-8 iconv -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:] ' '[:lower:]-'
+}
+
+# O tema ativo no Noctalia, como ele responde ("builtin Catppuccin"); vazio se ele não responder
+current_scheme() { noctalia msg color-scheme-get 2>/dev/null || true; }
+current_wallpaper() { noctalia msg wallpaper-get 2>/dev/null || true; }
+
+# Imagens da pasta do tema, links simbólicos inclusive (-L); pasta inexistente
+# não é erro (lista vazia)
+images() {
+    find -L "${WALLPAPERS}/$(folder "$1")" -maxdepth 1 -type f "${IMAGE_TYPES[@]}" 2>/dev/null || true
+}
+
+has_images() { [[ -n $(images "$1") ]]; }
+
+md5_prefix() { printf '%s' "$1" | md5sum | cut -c "1-$2"; }
+
+thumb() { printf '%s/%s.webp\n' "${THUMBS}" "$(md5_prefix "$1" 16)"; }
+
+fade() {
+    local base
+    base=$(thumb "$1")
+    printf '%s.fade-%s.webp\n' "${base%.webp}" "$(md5_prefix "${FADE_FX}" 6)"
+}
+
+# Caminho guardado vale se o arquivo existe e está numa pasta de tema. No
+# [[ ]], o * casa a barra também: "<raiz>/*/*" exige uma subpasta
+in_theme_folder() { [[ -f $1 && $1 == "${WALLPAPERS}"/*/* ]]; }
+
+# O último papel de parede guardado do tema, se ainda vale; senão, vazio
+last_wallpaper() {
+    local saved
+    saved=$(cat "${LAST}/$(folder "$1")" 2>/dev/null || true)
+    if in_theme_folder "${saved}"; then printf '%s\n' "${saved}"; fi
+}
 
 # Imagens do seletor: as da pasta do tema atual; tema sem imagens, todas as
 # pastas (como o wallpaper.directory). Primeira linha: o nome do tema
 wallpaper_list() {
-    local current t
-    current=$(noctalia msg color-scheme-get 2>/dev/null || true)
-    for t in "${THEMES[@]}"; do
-        if [[ $current == "builtin $t" && -n $(images "$t") ]]; then
-            echo "$t"
-            images "$t" | sort
+    local current theme
+    current=$(current_scheme)
+    for theme in "${THEMES[@]}"; do
+        if [[ ${current} == "builtin ${theme}" ]] && has_images "${theme}"; then
+            echo "${theme}"
+            images "${theme}" | sort
             return
         fi
     done
     echo "${current#builtin }"
-    find -L "$WALLPAPERS" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort
+    find -L "${WALLPAPERS}" -type f "${IMAGE_TYPES[@]}" | sort
 }
 
-if [[ ${1:-} == --wallpapers ]]; then
+# ===== Subcomandos para o plugin mauriciotp/themes =====
+
+cmd_wallpapers() {
+    local name image
     {
         read -r name
-        echo "$name"
+        echo "${name}"
         noctalia msg wallpaper-get 2>/dev/null || echo
-        while IFS= read -r f; do printf '%s\t%s\n' "$f" "$(thumb "$f")"; done
+        while IFS= read -r image; do
+            printf '%s\t%s\n' "${image}" "$(thumb "${image}")"
+        done
     } < <(wallpaper_list)
-    exit 0
-fi
-
-# Prévias com degradê (FADE_FX). Gera antes a miniatura comum, se faltar
-if [[ ${1:-} == --fades ]]; then
-    shift
-    "$0" --thumbs "$@"
-    for f in "$@"; do
-        t=$(thumb "$f") d=$(fade "$f")
-        [[ -s $d || ! -s $t ]] || magick "$t" \( +clone -alpha off -fx "$FADE_FX" \) \
-            -alpha off -compose CopyOpacity -composite -quality 85 "$d" 2>/dev/null || true
-    done
-    exit 0
-fi
-
-if [[ ${1:-} == --thumbs ]]; then
-    shift
-    mkdir -p "$THUMBS"
-    if (($# > 0)); then printf '%s\n' "$@"; else wallpaper_list | tail -n +2; fi | while IFS= read -r f; do
-        t=$(thumb "$f")
-        # [0]: só o primeiro quadro; ^ + extent: preenche 640x360 e corta o resto
-        [[ -s $t ]] || magick "$f[0]" -thumbnail 640x360^ -gravity center -extent 640x360 -quality 85 "$t" 2>/dev/null || true
-    done
-    exit 0
-fi
-
-# O papel de parede que o tema usaria: o último guardado, se ainda vale; senão
-# o primeiro da pasta (o theme-set sortearia um; a prévia fica estável)
-remembered() {
-    local w
-    w=$(cat "$LAST/$(folder "$1")" 2>/dev/null || true)
-    [[ -f $w && $w == "$WALLPAPERS"/*/* ]] || w=$(images "$1" | sort | head -n 1)
-    printf '%s\n' "$w"
 }
 
-if [[ ${1:-} == --themes ]]; then
-    current=$(noctalia msg color-scheme-get 2>/dev/null || true)
-    for t in "${THEMES[@]}"; do
+cmd_thumbs() {
+    local image small
+    mkdir -p "${THUMBS}"
+    if (($# > 0)); then printf '%s\n' "$@"; else wallpaper_list | tail -n +2; fi |
+        while IFS= read -r image; do
+            small=$(thumb "${image}")
+            # [0]: só o primeiro quadro; ^ + extent: preenche o tamanho e corta o resto
+            [[ -s ${small} ]] ||
+                magick "${image}[0]" -thumbnail "${THUMB_SIZE}^" -gravity center -extent "${THUMB_SIZE}" \
+                    -quality 85 "${small}" 2>/dev/null || true
+        done
+}
+
+# Prévias com degradê (FADE_FX). Gera antes a miniatura comum, se faltar
+cmd_fades() {
+    local image small faded
+    cmd_thumbs "$@"
+    for image in "$@"; do
+        small=$(thumb "${image}")
+        faded=$(fade "${image}")
+        [[ -s ${faded} || ! -s ${small} ]] ||
+            magick "${small}" \( +clone -alpha off -fx "${FADE_FX}" \) \
+                -alpha off -compose CopyOpacity -composite -quality 85 "${faded}" 2>/dev/null || true
+    done
+}
+
+# O papel de parede que o tema usaria: o último guardado, se ainda vale; senão
+# o primeiro da pasta (o apply sortearia um; a prévia fica estável)
+preview_of() {
+    local saved
+    saved=$(last_wallpaper "$1")
+    if [[ -n ${saved} ]]; then printf '%s\n' "${saved}"; else images "$1" | sort | head -n 1; fi
+}
+
+cmd_themes() {
+    local current theme is_current wallpaper preview
+    current=$(current_scheme)
+    for theme in "${THEMES[@]}"; do
         # o atual: o que está na tela (o guardado é o de quando saiu dele)
-        if [[ $current == "builtin $t" ]]; then w=$(noctalia msg wallpaper-get 2>/dev/null || true); else w=$(remembered "$t"); fi
-        printf '%s\t%s\t%s\t%s\t%s\n' "$t" "$([[ $current == "builtin $t" ]] && echo 1 || echo 0)" \
-            "$(images "$t" | wc -l)" "$w" "$([[ -n $w ]] && fade "$w")"
+        if [[ ${current} == "builtin ${theme}" ]]; then
+            is_current=1
+            wallpaper=$(current_wallpaper)
+        else
+            is_current=0
+            wallpaper=$(preview_of "${theme}")
+        fi
+        preview=""
+        if [[ -n ${wallpaper} ]]; then preview=$(fade "${wallpaper}"); fi
+        printf '%s\t%s\t%s\t%s\t%s\n' "${theme}" "${is_current}" "$(images "${theme}" | wc -l)" \
+            "${wallpaper}" "${preview}"
     done
-    exit 0
-fi
+}
 
-if (($# == 0)); then
-    current=$(noctalia msg color-scheme-get 2>/dev/null || true) # ex.: "builtin Catppuccin"
-    for t in "${THEMES[@]}"; do
-        n=$(images "$t" | wc -l)
-        desc="$n wallpaper$( ((n == 1)) || echo s)"
-        [[ $current == "builtin $t" ]] && desc="current · $desc"
-        printf '%s\t%s\n' "$t" "$desc"
+# Uma linha por tema para o launcher: "<tema><TAB><descrição>"
+cmd_list() {
+    local current theme count desc
+    current=$(current_scheme)
+    for theme in "${THEMES[@]}"; do
+        count=$(images "${theme}" | wc -l)
+        desc="${count} wallpaper"
+        ((count == 1)) || desc+=s
+        [[ ${current} == "builtin ${theme}" ]] && desc="current · ${desc}"
+        printf '%s\t%s\n' "${theme}" "${desc}"
     done
-    exit 0
-fi
+}
 
-# Aceita a linha do launcher ("Nord<TAB>3 wallpapers") ou o nome solto, sem
-# diferenciar maiúsculas nem acento ("rose pine", "rose-pine", "Rosé Pine")
-want=$(folder "${1%%$'\t'*}")
-theme=""
-for t in "${THEMES[@]}"; do
-    [[ $(folder "$t") == "$want" ]] && theme=$t && break
-done
-if [[ -z $theme ]]; then
-    echo "Unknown theme: $1. Available: ${THEMES[*]}" >&2
-    exit 1
-fi
+# ===== Aplicar um tema =====
+
+# O tema da lista que bate com o pedido; vazio se nenhum. Aceita a linha do
+# launcher ("Nord<TAB>3 wallpapers") ou o nome solto, sem diferenciar
+# maiúsculas nem acento ("rose pine", "rose-pine", "Rosé Pine")
+find_theme() {
+    local want theme
+    want=$(folder "${1%%$'\t'*}")
+    for theme in "${THEMES[@]}"; do
+        if [[ $(folder "${theme}") == "${want}" ]]; then
+            printf '%s\n' "${theme}"
+            return
+        fi
+    done
+}
+
+# Guarda o papel de parede do tema que está saindo (só dos temas da lista), se
+# ele for de uma pasta de tema (a raiz não conta); senão, fica o que já estava guardado
+remember_leaving_wallpaper() {
+    local current theme now
+    current=$(current_scheme)
+    for theme in "${THEMES[@]}"; do
+        [[ ${current} == "builtin ${theme}" ]] || continue
+        now=$(current_wallpaper)
+        if in_theme_folder "${now}"; then
+            mkdir -p "${LAST}" && printf '%s\n' "${now}" >"${LAST}/$(folder "${theme}")"
+        fi
+        return
+    done
+}
 
 # O bat só enxerga o tema novo depois de remontar o cache (como o
 # run_onchange_after_bat-cache.sh do chezmoi). O Noctalia reescreve o tema do
-# bat logo depois do color-scheme-set: espera a troca (até 5 s) e remonta
-bat_theme="$HOME/.config/bat/themes/noctalia.tmTheme"
-bat_before=$(md5sum "$bat_theme" 2>/dev/null || true)
-
-# Guarda o papel de parede do tema que está saindo (só dos temas da lista), se
-# ele for de uma pasta de tema (a raiz não conta); senão, fica o que já estava
-# guardado. No [[ ]], o * casa a barra também: "<raiz>/*/*" exige uma subpasta
-current=$(noctalia msg color-scheme-get 2>/dev/null || true)
-for t in "${THEMES[@]}"; do
-    if [[ $current == "builtin $t" ]]; then
-        now=$(noctalia msg wallpaper-get 2>/dev/null || true)
-        if [[ -f $now && $now == "$WALLPAPERS"/*/* ]]; then
-            mkdir -p "$LAST" && printf '%s\n' "$now" >"$LAST/$(folder "$t")"
-        fi
-        break
-    fi
-done
-
-noctalia msg color-scheme-set builtin "$theme" >/dev/null
-
-if command -v bat >/dev/null; then
-    for _ in {1..25}; do
-        [[ $(md5sum "$bat_theme" 2>/dev/null || true) != "$bat_before" ]] && break
+# bat logo depois do color-scheme-set: espera a troca e remonta.
+# Uma falha aqui não impede o papel de parede de trocar
+rebuild_bat_cache() {
+    local before=$1 try
+    command -v bat >/dev/null || return 0
+    for ((try = 0; try < BAT_WAIT_TRIES; try++)); do
+        [[ $(md5sum "${BAT_THEME}" 2>/dev/null || true) != "${before}" ]] && break
         sleep 0.2
     done
-    bat cache --build >/dev/null
-fi
+    bat cache --build >/dev/null || true
+}
 
-# O seletor (SUPER+CTRL+W) mostra a pasta do tema; sem imagens, a pasta inteira.
-# O valor é TOML: string entre aspas simples
-browse="$WALLPAPERS"
-[[ -n $(images "$theme") ]] && browse="$WALLPAPERS/$(folder "$theme")"
-noctalia msg config-set wallpaper.directory "'$browse'" >/dev/null
+cmd_apply() {
+    local theme bat_before browse wallpaper
+    theme=$(find_theme "$1")
+    if [[ -z ${theme} ]]; then
+        echo "Unknown theme: $1. Available: ${THEMES[*]}" >&2
+        exit 1
+    fi
 
-# O último usado com o tema; senão (primeira vez, arquivo movido ou apagado),
-# um sorteado da pasta dele
-wallpaper=$(cat "$LAST/$(folder "$theme")" 2>/dev/null || true)
-[[ -f $wallpaper && $wallpaper == "$WALLPAPERS"/*/* ]] ||
-    wallpaper=$(images "$theme" | shuf -n 1)
-if [[ -n $wallpaper ]]; then
-    noctalia msg wallpaper-set "$wallpaper" >/dev/null # todas as telas
-    notify-send -a theme-set "Theme applied: $theme" "Wallpaper: ${wallpaper##*/}"
-else
-    notify-send -a theme-set "Theme applied: $theme" \
-        "No wallpapers in ~/Pictures/Wallpapers/$(folder "$theme")"
-fi
+    bat_before=$(md5sum "${BAT_THEME}" 2>/dev/null || true)
+    remember_leaving_wallpaper
+    noctalia msg color-scheme-set builtin "${theme}" >/dev/null
+    rebuild_bat_cache "${bat_before}"
+
+    # O seletor (SUPER+CTRL+W) mostra a pasta do tema; sem imagens, a pasta inteira.
+    # O valor é TOML: string entre aspas simples
+    browse=${WALLPAPERS}
+    if has_images "${theme}"; then browse="${WALLPAPERS}/$(folder "${theme}")"; fi
+    noctalia msg config-set wallpaper.directory "'${browse}'" >/dev/null
+
+    # O último usado com o tema; senão (primeira vez, arquivo movido ou apagado),
+    # um sorteado da pasta dele
+    wallpaper=$(last_wallpaper "${theme}")
+    [[ -n ${wallpaper} ]] || wallpaper=$(images "${theme}" | shuf -n 1)
+    if [[ -n ${wallpaper} ]]; then
+        noctalia msg wallpaper-set "${wallpaper}" >/dev/null # todas as telas
+        notify-send -a theme-set "Theme applied: ${theme}" "Wallpaper: ${wallpaper##*/}"
+    else
+        notify-send -a theme-set "Theme applied: ${theme}" \
+            "No wallpapers in ~/Pictures/Wallpapers/$(folder "${theme}")"
+    fi
+}
+
+main() {
+    case ${1:-} in
+        --wallpapers) cmd_wallpapers ;;
+        --themes) cmd_themes ;;
+        --thumbs) cmd_thumbs "${@:2}" ;;
+        --fades) cmd_fades "${@:2}" ;;
+        -h | --help) usage ;;
+        "") cmd_list ;;
+        *) cmd_apply "$1" ;;
+    esac
+}
+
+main "$@"
