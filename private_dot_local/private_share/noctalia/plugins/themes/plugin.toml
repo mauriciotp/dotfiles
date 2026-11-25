@@ -14,3 +14,14 @@ id     = "themes"
 entry  = "provider.luau"
 prefix = "theme"
 glyph  = "palette"
+
+# Seletor de papel de parede em carrossel (SUPER+CTRL+W): wallpapers.luau
+[[panel]]
+id               = "wallpapers"
+entry            = "wallpapers.luau"
+width            = 1100
+height           = 340
+placement        = "floating"
+position         = "center"
+keyboard_focus   = "exclusive"
+capture_keys     = ["left", "right", "return", "kp_enter"]

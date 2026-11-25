@@ -3,6 +3,10 @@
 # inspiração: tema = paleta + papel de parede). Plano "visual: ilhas e blur".
 # Uso: theme-set           lista os temas (uma linha por tema, para o launcher)
 #      theme-set <tema>    aplica o tema e o papel de parede dele
+#      theme-set --wallpapers  para o seletor de papel de parede (plugin
+#                          mauriciotp/themes): o tema atual, o papel de parede
+#                          na tela e, por linha, "<imagem><TAB><miniatura>"
+#      theme-set --thumbs  gera as miniaturas que faltam dessas imagens
 #
 # - A paleta: uma das embutidas do Noctalia (noctalia msg color-scheme-set
 #   builtin). Ela recolore a barra, os painéis e, pelos templates, o Ghostty, o
@@ -18,9 +22,10 @@
 # - Emprestar um papel de parede de outro tema (Omarchy, find -L): um link
 #   simbólico na pasta do tema conta como imagem dela, no seletor e no sorteio,
 #   sem duplicar o arquivo. Ex.: ln -s ../nord/ey7prw.jpg ~/Pictures/Wallpapers/catppuccin/
-# - O seletor de papel de parede (SUPER+CTRL+W) passa a mostrar só a pasta do
+# - O seletor do Noctalia (SUPER+CTRL+ALT+W) passa a mostrar só a pasta do
 #   tema (wallpaper.directory do Noctalia, gravado no settings.toml). Tema sem
 #   papel de parede: a pasta inteira. O Wallhaven continua baixando na raiz.
+#   O carrossel (SUPER+CTRL+W, plugin mauriciotp/themes) usa o --wallpapers.
 # - O seletor do launcher ("/theme", SUPER+CTRL+T) chama este script com a linha
 #   inteira escolhida, "<tema><TAB><descrição>": só o que vem antes do TAB conta.
 set -euo pipefail
@@ -38,6 +43,47 @@ folder() { echo "$1" | iconv -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:] ' '[:lo
 # não é erro (lista vazia)
 images() { find -L "$WALLPAPERS/$(folder "$1")" -maxdepth 1 -type f \
     \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null || true; }
+
+# Miniaturas do seletor (o original chega a 10 MB): ~/.cache/theme-set/thumbs,
+# com o nome tirado do caminho da imagem (um link tem a sua)
+THUMBS="${XDG_CACHE_HOME:-$HOME/.cache}/theme-set/thumbs"
+thumb() { printf '%s/%s.webp\n' "$THUMBS" "$(printf '%s' "$1" | md5sum | cut -c1-16)"; }
+
+# Imagens do seletor: as da pasta do tema atual; tema sem imagens, todas as
+# pastas (como o wallpaper.directory). Primeira linha: o nome do tema
+wallpaper_list() {
+    local current t
+    current=$(noctalia msg color-scheme-get 2>/dev/null || true)
+    for t in "${THEMES[@]}"; do
+        if [[ $current == "builtin $t" && -n $(images "$t") ]]; then
+            echo "$t"
+            images "$t" | sort
+            return
+        fi
+    done
+    echo "${current#builtin }"
+    find -L "$WALLPAPERS" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort
+}
+
+if [[ ${1:-} == --wallpapers ]]; then
+    {
+        read -r name
+        echo "$name"
+        noctalia msg wallpaper-get 2>/dev/null || echo
+        while IFS= read -r f; do printf '%s\t%s\n' "$f" "$(thumb "$f")"; done
+    } < <(wallpaper_list)
+    exit 0
+fi
+
+if [[ ${1:-} == --thumbs ]]; then
+    mkdir -p "$THUMBS"
+    wallpaper_list | tail -n +2 | while IFS= read -r f; do
+        t=$(thumb "$f")
+        # [0]: só o primeiro quadro; ^ + extent: preenche 640x360 e corta o resto
+        [[ -s $t ]] || magick "$f[0]" -thumbnail 640x360^ -gravity center -extent 640x360 -quality 85 "$t" 2>/dev/null || true
+    done
+    exit 0
+fi
 
 if (($# == 0)); then
     current=$(noctalia msg color-scheme-get 2>/dev/null || true) # ex.: "builtin Catppuccin"
