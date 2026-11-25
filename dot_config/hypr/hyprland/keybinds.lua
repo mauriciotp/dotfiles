@@ -102,8 +102,10 @@ bind("SUPER + period", "Shell: emoji picker", ipc('panel-toggle launcher "/emo"'
 bind("SUPER + CTRL + W", "Shell: wallpaper carousel (current theme)", ipc("panel-toggle mauriciotp/themes:wallpapers"))
 bind("SUPER + CTRL + ALT + W", "Shell: wallpaper picker (Noctalia grid)", ipc("panel-toggle wallpaper"))
 bind("SUPER + CTRL + SHIFT + W", "Shell: wallpaper browser (Wallhaven)", ipc("panel-toggle noctalia/wallhaven:browser"))
--- tema (paleta + papel de parede da pasta dele): ~/.local/bin/theme-set
-bind("SUPER + CTRL + T", "Shell: theme picker", ipc('panel-toggle launcher "/theme"'))
+-- tema (paleta + papel de parede da pasta dele): ~/.local/bin/theme-set. O
+-- seletor é o painel do meu plugin mauriciotp/themes (lista com a prévia do
+-- papel de parede); no launcher, "/theme" continua dando a lista simples
+bind("SUPER + CTRL + T", "Shell: theme picker", ipc("panel-toggle mauriciotp/themes:picker"))
 bind("SUPER + CTRL + SHIFT + D", "Shell: dark/light theme", ipc("theme-mode-toggle"))
 bind("SUPER + CTRL + N", "Shell: night light", ipc("nightlight-toggle"))
 bind("SUPER + CTRL + I", "Shell: keep awake (caffeine)", ipc("caffeine-toggle"))
