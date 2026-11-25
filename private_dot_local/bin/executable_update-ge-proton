@@ -9,36 +9,63 @@
 # As versões antigas ficam: apague a pasta à mão quando não precisar mais.
 set -euo pipefail
 
-steam_dir=~/.steam/steam
-tools_dir="$steam_dir/compatibilitytools.d"
-[[ -d $steam_dir ]] || { echo "Open Steam once first." >&2; exit 1; }
-mkdir -p "$tools_dir"
+readonly STEAM_DIR="${HOME}/.steam/steam"
+readonly TOOLS_DIR="${STEAM_DIR}/compatibilitytools.d"
+readonly RELEASE_API="https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest"
 
-# Última release: nome do tarball x86_64 e do checksum dele
-release_json=$(curl -fsS --max-time 10 \
-    https://api.github.com/repos/GloriousEggroll/proton-ge-custom/releases/latest) ||
-    { echo "Failed to query GitHub." >&2; exit 1; }
+die() {
+    echo "$*" >&2
+    exit 1
+}
 
-tarball_url=$(jq -r '[.assets[].browser_download_url | select(endswith("-x86_64.tar.gz"))][0] // empty' <<<"$release_json")
-[[ -n $tarball_url ]] || { echo "x86_64 tarball not found." >&2; exit 1; }
+# URL do primeiro asset da release que passa no filtro do jq; o filtro recebe
+# o terceiro argumento como $value (--arg: o texto não vira código jq)
+asset_url() {
+    local json=$1 filter=$2 value=${3:-}
+    jq -r --arg value "${value}" \
+        "[.assets[] | select(${filter}) | .browser_download_url][0] // empty" <<<"${json}"
+}
 
-tarball_name=$(basename "$tarball_url")
-release_name=${tarball_name%.tar.gz} # também é o nome da pasta extraída
-checksum_url=$(jq -r --arg f "$release_name.sha512sum" \
-    '[.assets[] | select(.name == $f) | .browser_download_url][0] // empty' <<<"$release_json")
-[[ -n $checksum_url ]] || { echo "Checksum not found." >&2; exit 1; }
+main() {
+    local cmd
+    for cmd in curl jq sha512sum tar; do
+        command -v "${cmd}" >/dev/null || die "Missing dependency: ${cmd}"
+    done
+    [[ -d ${STEAM_DIR} ]] || die "Open Steam once first."
+    mkdir -p "${TOOLS_DIR}"
 
-if [[ -d $tools_dir/$release_name ]]; then
-    echo "$release_name is already installed."
-    exit 0
-fi
+    # Última release: nome do tarball x86_64 e do checksum dele
+    local release_json tarball_url tarball_name release_name checksum_url
+    release_json=$(curl -fsS --max-time 10 "${RELEASE_API}") || die "Failed to query GitHub."
 
-# Baixar, conferir e extrair
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-cd "$tmp"
-echo "Downloading $release_name..."
-curl -fL "$tarball_url" -o "$tarball_name" --progress-bar
-curl -fsSL "$checksum_url" | sha512sum -c -
-tar -xf "$tarball_name" -C "$tools_dir"
-echo "Installed: $release_name. Restart Steam."
+    tarball_url=$(asset_url "${release_json}" '.browser_download_url | endswith("-x86_64.tar.gz")')
+    [[ -n ${tarball_url} ]] || die "x86_64 tarball not found."
+    tarball_name=${tarball_url##*/}
+    release_name=${tarball_name%.tar.gz} # também é o nome da pasta extraída
+    # shellcheck disable=SC2016 # $value é a variável do jq, não do shell
+    checksum_url=$(asset_url "${release_json}" '.name == $value' "${release_name}.sha512sum")
+    [[ -n ${checksum_url} ]] || die "Checksum not found."
+
+    if [[ -d ${TOOLS_DIR}/${release_name} ]]; then
+        echo "${release_name} is already installed."
+        exit 0
+    fi
+
+    # Baixar, conferir e extrair numa pasta temporária, e só então mover: uma
+    # extração interrompida não deixa uma versão pela metade em TOOLS_DIR (que a
+    # próxima execução daria como instalada)
+    local tmp
+    tmp=$(mktemp -d)
+    # shellcheck disable=SC2064 # expande agora: tmp é local e não existe na saída
+    trap "rm -rf '${tmp}'" EXIT
+    cd "${tmp}"
+    echo "Downloading ${release_name}..."
+    curl -fL "${tarball_url}" -o "${tarball_name}" --progress-bar
+    curl -fsSL "${checksum_url}" | sha512sum -c -
+    mkdir extracted
+    tar -xf "${tarball_name}" -C extracted
+    mv "extracted/${release_name}" "${TOOLS_DIR}/"
+    echo "Installed: ${release_name}. Restart Steam."
+}
+
+main "$@"
