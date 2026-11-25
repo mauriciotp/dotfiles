@@ -5,26 +5,42 @@ set -euo pipefail
 
 # cores do Noctalia: o popup do tmux não herda o FZF_DEFAULT_OPTS do zsh.
 # Fundo transparente (bg:-1), como o popup
-theme="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh"
+readonly FZF_THEME="${XDG_CONFIG_HOME:-${HOME}/.config}/fzf/themes/noctalia.sh"
+
+die() {
+    echo "tmux-sessionizer: $*" >&2
+    exit 1
+}
+
+# Pasta escolhida no fzf, entre as do zoxide. Esc no fzf: nada
+pick_dir() {
+    zoxide query -l | fzf --reverse --prompt="project › " --color=bg:-1 \
+        --preview 'eza -1 --icons=always --color=always --group-directories-first {}'
+}
+
+main() {
+    local dir name
+    if (($# > 0)); then
+        dir=$1
+        [[ -d ${dir} ]] || die "not a directory: ${dir}"
+    else
+        dir=$(pick_dir) || exit 0
+    fi
+
+    # tmux não aceita . e : no nome da sessão
+    name=$(basename "${dir}" | tr '.:' '__')
+
+    if ! tmux has-session -t "=${name}" 2>/dev/null; then
+        tmux new-session -d -s "${name}" -c "${dir}"
+    fi
+
+    if [[ -n ${TMUX:-} ]]; then
+        tmux switch-client -t "=${name}"
+    else
+        tmux attach-session -t "=${name}"
+    fi
+}
+
 # shellcheck source=/dev/null
-[[ -r $theme ]] && source "$theme"
-
-if (($# > 0)); then
-    dir=$1
-else
-    dir=$(zoxide query -l | fzf --reverse --prompt="project › " --color=bg:-1 \
-        --preview 'eza -1 --icons=always --color=always --group-directories-first {}') || exit 0
-fi
-
-# tmux não aceita . e : no nome da sessão
-name=$(basename "$dir" | tr '.:' '__')
-
-if ! tmux has-session -t "=$name" 2>/dev/null; then
-    tmux new-session -d -s "$name" -c "$dir"
-fi
-
-if [[ -n ${TMUX:-} ]]; then
-    tmux switch-client -t "=$name"
-else
-    tmux attach-session -t "=$name"
-fi
+[[ -r ${FZF_THEME} ]] && source "${FZF_THEME}"
+main "$@"
