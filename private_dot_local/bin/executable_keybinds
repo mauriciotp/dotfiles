@@ -6,21 +6,14 @@
 #      keybinds --window → abre numa janela flutuante do Ghostty
 set -euo pipefail
 
-if [[ ${1:-} == --window ]]; then
-    exec ghostty --class=com.mauricio.float --title="Keybinds" -e "$0"
-fi
+readonly FZF_THEME="${XDG_CONFIG_HOME:-${HOME}/.config}/fzf/themes/noctalia.sh"
 
-# cores do Noctalia: aberto pelo Hyprland, o script não herda o FZF_DEFAULT_OPTS do zsh.
-# O fzf recebe --color=bg:-1 (fundo transparente): o vidro e o blur do Ghostty
-# aparecem, como no ? do tmux e no tmux-sessionizer
-theme="${XDG_CONFIG_HOME:-$HOME/.config}/fzf/themes/noctalia.sh"
-# shellcheck source=/dev/null
-[[ -r $theme ]] && source "$theme"
-
+# Os atalhos com descrição, numa linha cada: "categoria<TAB>ação<TAB>teclas".
 # modmask é uma máscara de bits: SHIFT=1 CAPS=2 CTRL=4 ALT=8 SUPER=64
 # Teclas no formato compacto (SUPER+SHIFT+M), para digitar na busca do jeito
 # que aparecem; nomes do Hyprland viram símbolos (comma → ",", grave → "`").
-hyprctl binds -j | jq -r '
+list_binds() {
+    hyprctl binds -j | jq -r '
     def mods($m): [
         (if ($m % 128) >= 64 then "SUPER" else empty end),
         (if ($m % 8)   >= 4  then "CTRL"  else empty end),
@@ -43,11 +36,27 @@ hyprctl binds -j | jq -r '
         | (.description | capture("^(?<cat>[^:]+): (?<act>.*)$") // {cat: "Other", act: .description}) as $d
         | {cat: $d.cat, act: $d.act, keys: $k}]
     | group_by(.cat) | .[] | group_by(.act) | .[]
-    | "\(.[0].cat)\t\(.[0].act)\t\(map(.keys) | join("  "))"' |
-    column -t -s $'\t' |
+    | "\(.[0].cat)\t\(.[0].act)\t\(map(.keys) | join("  "))"'
+}
+
+main() {
+    if [[ ${1:-} == --window ]]; then
+        exec ghostty --class=com.mauricio.float --title="Keybinds" -e "$0"
+    fi
+
+    # cores do Noctalia: aberto pelo Hyprland, o script não herda o FZF_DEFAULT_OPTS do zsh.
+    # O fzf recebe --color=bg:-1 (fundo transparente): o vidro e o blur do Ghostty
+    # aparecem, como no ? do tmux e no tmux-sessionizer
+    # shellcheck source=/dev/null
+    [[ -r ${FZF_THEME} ]] && source "${FZF_THEME}"
+
     # sem consulta, a lista fica na ordem das categorias; com consulta, os
     # melhores resultados sobem. --exact: cada palavra digitada precisa aparecer
     # inteira (a busca aproximada casava letras soltas espalhadas pela linha);
     # 'super+s' (entre aspas simples) acha só essa tecla, sem SUPER+SHIFT...
-    fzf --reverse --exact --ignore-case --tiebreak=begin,length \
-        --prompt="keybind › " --color=bg:-1 >/dev/null || true
+    list_binds | column -t -s $'\t' |
+        fzf --reverse --exact --ignore-case --tiebreak=begin,length \
+            --prompt="keybind › " --color=bg:-1 >/dev/null || true
+}
+
+main "$@"
