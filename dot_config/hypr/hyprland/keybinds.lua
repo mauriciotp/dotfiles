@@ -405,7 +405,11 @@ end)
 -- Monitores (O = output)
 bind("SUPER + O", "Monitor: focus the other", hl.dsp.focus({ monitor = "+1" }))
 bind("SUPER + CTRL + SHIFT + O", "Monitor: move window to the other", hl.dsp.window.move({ monitor = "+1" }))
-bind("SUPER + CTRL + O", "Monitor: move workspace to the other", hl.dsp.workspace.move({ monitor = "+1" }))
+-- mesmo número na outra tela, trocando as janelas se ele estiver ocupado
+-- (utils/workspaces.lua, W.move_to_other)
+bind("SUPER + CTRL + O", "Monitor: move workspace to the same number on the other", function()
+	W.move_to_other()
+end)
 bind("SUPER + ALT + O", "Monitor: TV on/off", F.bin .. "tv-toggle")
 
 -- ===== Tela: zoom e modo sem distração =====

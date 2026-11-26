@@ -366,6 +366,47 @@ function W.move_by(delta, follow)
 	W.move((slot - 1 + delta) % SLOTS + 1, follow)
 end
 
+--- Leva o workspace em foco para o mesmo número na próxima tela, e você vai
+--- junto (SUPER+CTRL+O): o 3 do monitor vira o 3 da TV (id 13). Se o 3 da TV
+--- já tem janelas, as dos dois trocam de lugar. O workspace.move do Hyprland
+--- levaria o id 3 para a TV: lá ficariam dois "3", o SUPER+3 iria ao outro, e
+--- a próxima passada (place) o traria de volta ao monitor, que é o dono.
+function W.move_to_other()
+	local ws = hl.get_active_workspace()
+	if not is_regular(ws) then
+		return
+	end
+	local list = W.blocks()
+	local target = next_screen(hl.get_active_monitor(), list)
+	if not target then
+		return
+	end
+	local from, to = ws.id, W.id(slot_of(ws.id), target, list)
+	if from ~= to then
+		-- as duas listas antes de mover qualquer janela
+		local going, coming = {}, {}
+		for _, w in ipairs(hl.get_windows() or {}) do
+			local id = w.workspace and w.workspace.id
+			if id == from then
+				table.insert(going, F.selector(w))
+			elseif id == to then
+				table.insert(coming, F.selector(w))
+			end
+		end
+		for _, sel in ipairs(going) do
+			hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(to), follow = false }))
+		end
+		for _, sel in ipairs(coming) do
+			hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(from), follow = false }))
+		end
+	end
+	-- from == to: o id já era da outra tela (um workspace fora do lugar), e
+	-- o place só o devolve a ela
+	hl.dispatch(hl.dsp.focus({ workspace = tostring(to) }))
+	place(to, list)
+	place(from, list)
+end
+
 ---@alias ScreenRole "tv"|"monitor"|"here"
 
 --- Tela de um papel, para os scripts (steam-bigpicture):

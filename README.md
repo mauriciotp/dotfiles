@@ -241,6 +241,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+1…0 | workspace; com SHIFT, leva a janela junto; com CTRL, manda a janela e fica |
 | SUPER+Tab ou Page_Down | próximo workspace do monitor |
 | SUPER+O, SUPER+ALT+O | focar o outro monitor; ligar/desligar a TV |
+| SUPER+CTRL+O | levar o workspace ao mesmo número na outra tela (o 3 do monitor vira o 3 da TV); se ele estiver ocupado, as janelas trocam de lugar |
 | SUPER+N | central de controle do Noctalia (SUPER+CTRL+A: áudio; SUPER+CTRL+B: bluetooth) |
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+V | histórico da área de transferência |
