@@ -482,7 +482,7 @@ systemctl cat greetd | grep -i conflicts         # sem saída: sudo systemctl di
 sudo systemctl enable --now greetd
 ```
 
-Depois de entrar pelo greeter, no Noctalia: **Settings → Security → Noctalia Greeter**, ligue **Auto-Sync Greeter** e clique **Sync Now** (o greeter passa a seguir o `theme-set`). Para a foto aparecer no greeter: `sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`.
+O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Na primeira vez, depois de entrar pelo greeter, force uma cópia em **Settings → Lock Screen → Sync Now** (o greeter passa a seguir o `theme-set`). Para a foto aparecer no greeter: `sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`.
 
 **Mudar a config:** edite o `greeter.toml` do repositório, rode o `install` acima de novo e `sudo systemctl restart greetd` (fora da sessão: ele derruba o login atual). **Se o login quebrar:** Ctrl+Alt+F2, entre e rode `sudo systemctl disable --now greetd` (e `sudo systemctl enable getty@tty1`, se o tiver desligado); no próximo boot volta o login de texto no tty1. Logs: `journalctl -b -u greetd`.
 
