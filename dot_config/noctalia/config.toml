@@ -135,7 +135,9 @@ browser_position  = "top_center"
 builtin = "Catppuccin"
 mode = "dark"
     [theme.templates]
-    builtin_ids = ["gtk3", "gtk4", "ghostty", "hyprland"]
+    # btop: gera ~/.config/btop/themes/noctalia.theme, põe color_theme = "noctalia"
+    # no btop.conf (que não está no chezmoi) e recarrega os btop abertos (SIGUSR2)
+    builtin_ids = ["gtk3", "gtk4", "ghostty", "hyprland", "btop"]
     # comunitários: ligar aqui, não pela interface (ela grava no settings.toml, fora do chezmoi)
     enable_community_templates = true
     community_ids = ["obsidian", "heroiclauncher", "obs", "fzf", "bat", "starship", "yazi", "lazygit"]
