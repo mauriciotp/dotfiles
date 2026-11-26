@@ -80,3 +80,26 @@ F.window("game-splash", { class = "^steam_app_.*$", initial_title = "^$" }, { fl
 
 -- jogo em tela cheia: o mouse não escapa para a outra tela
 F.window("game-confine-pointer", { tag = "game", fullscreen = true }, { confine_pointer = true })
+
+-- Cursor escondido no gamescope: dentro do Hyprland, quem desenha o cursor é o
+-- Hyprland, com a imagem que o jogo pede (o gamescope aninhado só repassa a
+-- imagem; ele mesmo só desenha com --force-grab-cursor, src/steamcompmgr.cpp
+-- ShouldDrawCursor, 3.17.0). Então o -C do steam-bigpicture não esconde nada
+-- num jogo que não esconde o próprio cursor. Com o gamescope em foco, o
+-- Hyprland esconde o cursor depois de 3 s parado (cursor.inactive_timeout);
+-- mexer o mouse o traz de volta. Fora dele, nunca some (o padrão, 0). O mouse
+-- continua livre para ir à outra tela, ao contrário do --force-grab-cursor
+-- (tirado em 2026-11-23).
+local GAMESCOPE_CURSOR_TIMEOUT = 3
+
+---@param w? HL.Window
+local function cursor_timeout_for(w)
+	local timeout = (w and w.class == "gamescope") and GAMESCOPE_CURSOR_TIMEOUT or 0
+	hl.config({ ["cursor.inactive_timeout"] = timeout })
+end
+
+hl.on("window.active", cursor_timeout_for)
+-- um reload volta a opção ao padrão: reaplica para a janela em foco
+hl.on("config.reloaded", function()
+	cursor_timeout_for(hl.get_active_window())
+end)
