@@ -456,18 +456,14 @@ Para atualizar, baixe a versão nova por cima do `bruno.AppImage`. O atalho abre
 
 Tela de login do greetd com a cara do Noctalia: papel de parede e paleta do tema atual (Sync), o mesmo teclado do Hyprland e direto no usuário e na sessão do uwsm. Sem ela, o login é o de texto no tty1, e o `.zprofile` abre o Hyprland (continua valendo como reserva). A config é `system/noctalia-greeter/greeter.toml`, comentada; plano e decisões no vault (`planos/2026-11-26-noctalia-greeter.md`).
 
-**Antes de trocar, deixe um caminho de volta:** faça logout do Hyprland, entre no tty2 (Ctrl+Alt+F2) e rode tudo de lá.
+Tudo num terminal do Hyprland; nada muda no login até o reboot do fim. Se algo der errado no boot, veja "Se o login quebrar" abaixo.
 
 ```sh
 sudo pacman -S --needed noctalia-greeter        # traz o greetd e cria o usuário greeter
 
-# greetd: troque só o command do [default_session] em /etc/greetd/config.toml
-#   [terminal]
-#   vt = 1
-#   [default_session]
-#   command = "env LANG=en_US.UTF-8 LC_TIME=en_US.UTF-8 /usr/bin/noctalia-greeter-session"
-#   user = "greeter"
-sudoedit /etc/greetd/config.toml
+# greetd: troca só a linha command do [default_session] (o padrão é o agreety)
+sudo sed -i 's|^command = .*|command = "env LANG=en_US.UTF-8 LC_TIME=en_US.UTF-8 /usr/bin/noctalia-greeter-session"|' /etc/greetd/config.toml
+cat /etc/greetd/config.toml                      # confira: vt = 1, a linha nova e user = "greeter"
 
 # estado do greeter e a config do repositório
 sudo noctalia-greeter-apply-appearance --setup-system
@@ -477,9 +473,10 @@ sudo install -m 0640 -o greeter -g greeter \
 # Sync sem senha (só a ação restrita de aparência, via Polkit)
 sudo noctalia-greeter passwordless-sync enable "$USER"
 
-# o greetd usa o vt1: confira se ele já conflita com o getty@tty1
-systemctl cat greetd | grep -i conflicts         # sem saída: sudo systemctl disable getty@tty1
-sudo systemctl enable --now greetd
+# o greetd usa o vt1, o mesmo do login de texto: ele precisa desligar o getty@tty1
+systemctl cat greetd | grep -i conflicts         # deve mostrar getty@tty1; sem saída: sudo systemctl disable getty@tty1
+sudo systemctl enable greetd                     # liga no próximo boot (sem --now: não derruba a sessão atual)
+reboot
 ```
 
 O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Na primeira vez, depois de entrar pelo greeter, force uma cópia em **Settings → Lock Screen → Sync Now** (o greeter passa a seguir o `theme-set`). Para a foto aparecer no greeter: `sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`.
