@@ -160,6 +160,410 @@ mode = "dark"
     output_path = "$XDG_STATE_HOME/noctalia/tmux.conf"
     post_hook   = "tmux source-file -q ~/.config/tmux/theme.conf >/dev/null 2>&1 || true"
 
+# Tela de bloqueio (inspiração: dois prints de outro setup). O relógio
+# empilhado no meio é o protagonista; o resto fica nos cantos, em texto fino e
+# cartões translúcidos com o mesmo fundo e raio do campo de senha, sempre com
+# as cores do tema (acompanham o papel de parede). Margem de 60 px das bordas.
+# Coordenadas lógicas de uma tela 1920×1080 (cx/cy é o centro do widget). Ao
+# bloquear, o Noctalia salva estes widgets no ~/.local/state/noctalia/
+# settings.toml, que tem prioridade: para uma mudança daqui valer, apague a
+# seção [lockscreen_widgets] de lá
+[lockscreen_widgets]
+enabled        = true
+schema_version = 2
+widget_order   = [
+    "lock-hours@DP-2",
+    "lock-minutes@DP-2",
+    "lock-date@DP-2",
+    "lock-weather@DP-2",
+    "lock-suspend@DP-2",
+    "lock-reboot@DP-2",
+    "lock-poweroff@DP-2",
+    "lock-media@DP-2",
+    "lock-cpu@DP-2",
+    "lock-gpu@DP-2",
+    "lock-ram@DP-2",
+    "lockscreen-login-box@DP-2",
+    "lock-hours@HDMI-A-1",
+    "lock-minutes@HDMI-A-1",
+    "lock-date@HDMI-A-1",
+    "lock-weather@HDMI-A-1",
+    "lock-suspend@HDMI-A-1",
+    "lock-reboot@HDMI-A-1",
+    "lock-poweroff@HDMI-A-1",
+    "lock-media@HDMI-A-1",
+    "lock-cpu@HDMI-A-1",
+    "lock-gpu@HDMI-A-1",
+    "lock-ram@HDMI-A-1",
+    "lockscreen-login-box@HDMI-A-1",
+]
+
+    # ===== DP-2 =====
+    # relógio empilhado no meio, o protagonista: horas na cor de destaque,
+    # minutos claros. Tamanho e vão medidos no print de referência (dígitos de
+    # ~149 px, ~58 px entre as linhas); a caixa é maior que o texto
+    [lockscreen_widgets.widget."lock-hours@DP-2"]
+    type       = "clock"
+    output     = "DP-2"
+    cx         = 960.0
+    cy         = 432.0
+    box_width  = 440.0
+    box_height = 294.0
+        [lockscreen_widgets.widget."lock-hours@DP-2".settings]
+        format      = "{:%H}"
+        center_text = true
+        color       = "primary"
+        shadow      = false
+        background  = false
+
+    [lockscreen_widgets.widget."lock-minutes@DP-2"]
+    type       = "clock"
+    output     = "DP-2"
+    cx         = 960.0
+    cy         = 639.0
+    box_width  = 440.0
+    box_height = 294.0
+        [lockscreen_widgets.widget."lock-minutes@DP-2".settings]
+        format      = "{:%M}"
+        center_text = true
+        color       = "on_surface"
+        shadow      = false
+        background  = false
+
+    # data e clima no canto de cima, à esquerda (alinhados em x = 60)
+    [lockscreen_widgets.widget."lock-date@DP-2"]
+    type       = "clock"
+    output     = "DP-2"
+    cx         = 280.0
+    cy         = 70.5
+    box_width  = 440.0
+    box_height = 33.0
+        [lockscreen_widgets.widget."lock-date@DP-2".settings]
+        format      = "{:%A, %B %d}"
+        center_text = false
+        color       = "on_surface"
+        shadow      = true
+        background  = false
+
+    [lockscreen_widgets.widget."lock-weather@DP-2"]
+    type       = "weather"
+    output     = "DP-2"
+    cx         = 128.0
+    cy         = 175.0
+    box_width  = 150.0
+    box_height = 150.0
+        [lockscreen_widgets.widget."lock-weather@DP-2".settings]
+        show_forecast = true
+        forecast_days = 3
+        color         = "on_surface"
+        shadow        = true
+        background    = false
+
+    # suspender, reiniciar e desligar no canto de cima, à direita
+    [lockscreen_widgets.widget."lock-suspend@DP-2"]
+    type       = "button"
+    output     = "DP-2"
+    cx         = 1724.0
+    cy         = 70.0
+    box_width  = 48.0
+    box_height = 48.0
+        [lockscreen_widgets.widget."lock-suspend@DP-2".settings]
+        glyph      = "moon"
+        command    = "systemctl suspend"
+        background = false
+        color      = "on_surface"
+
+    [lockscreen_widgets.widget."lock-reboot@DP-2"]
+    type       = "button"
+    output     = "DP-2"
+    cx         = 1780.0
+    cy         = 70.0
+    box_width  = 48.0
+    box_height = 48.0
+        [lockscreen_widgets.widget."lock-reboot@DP-2".settings]
+        glyph      = "refresh"
+        command    = "systemctl reboot"
+        background = false
+        color      = "on_surface"
+
+    [lockscreen_widgets.widget."lock-poweroff@DP-2"]
+    type       = "button"
+    output     = "DP-2"
+    cx         = 1836.0
+    cy         = 70.0
+    box_width  = 48.0
+    box_height = 48.0
+        [lockscreen_widgets.widget."lock-poweroff@DP-2".settings]
+        glyph      = "power"
+        command    = "systemctl poweroff"
+        background = false
+        color      = "on_surface"
+
+    # música tocando (MPRIS) no canto de baixo, à esquerda; some sem player ativo
+    [lockscreen_widgets.widget."lock-media@DP-2"]
+    type       = "media_player"
+    output     = "DP-2"
+    cx         = 230.0
+    cy         = 950.0
+    box_width  = 340.0
+    box_height = 140.0
+        [lockscreen_widgets.widget."lock-media@DP-2".settings]
+        layout               = "horizontal"
+        hide_when_no_media   = true
+        album_art_background = false
+        audio_visualizer     = false
+        color                = "on_surface"
+        shadow               = false
+        background           = true
+        background_color     = "surface"
+        background_opacity   = 0.5
+        background_radius    = 20.0
+        background_padding   = 14.0
+
+    # monitor discreto no canto de baixo, à direita (alinhado em x = 1860): CPU,
+    # GPU e RAM em texto solto, como os cantos de cima (o Noctalia não tem uptime)
+    [lockscreen_widgets.widget."lock-cpu@DP-2"]
+    type       = "sysmon"
+    output     = "DP-2"
+    cx         = 1608.0
+    cy         = 1007.0
+    box_width  = 90.0
+    box_height = 26.0
+        [lockscreen_widgets.widget."lock-cpu@DP-2".settings]
+        stat       = "cpu_temp"
+        display    = "gauge"
+        color      = "on_surface"
+        shadow     = true
+        background = false
+
+    [lockscreen_widgets.widget."lock-gpu@DP-2"]
+    type       = "sysmon"
+    output     = "DP-2"
+    cx         = 1718.0
+    cy         = 1007.0
+    box_width  = 90.0
+    box_height = 26.0
+        [lockscreen_widgets.widget."lock-gpu@DP-2".settings]
+        stat       = "gpu_temp"
+        display    = "gauge"
+        color      = "on_surface"
+        shadow     = true
+        background = false
+
+    [lockscreen_widgets.widget."lock-ram@DP-2"]
+    type       = "sysmon"
+    output     = "DP-2"
+    cx         = 1828.0
+    cy         = 1007.0
+    box_width  = 90.0
+    box_height = 26.0
+        [lockscreen_widgets.widget."lock-ram@DP-2".settings]
+        stat       = "ram_pct"
+        display    = "gauge"
+        color      = "on_surface"
+        shadow     = true
+        background = false
+
+    # campo de senha compacto embaixo; Caps Lock e layout do teclado junto dele
+    # (o aviso de Caps Lock aparece no cartão logo acima, no lugar da dica)
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
+    type       = "login_box"
+    output     = "DP-2"
+    cx         = 960.0
+    cy         = 987.0
+    box_width  = 0.0
+    box_height = 0.0
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
+        layout               = "compact"
+        background_color     = "surface"
+        background_opacity   = 0.5
+        background_radius    = 20.0
+        input_radius         = 20.0
+        center_password_text = true
+        show_unlock_hint     = true
+        show_caps_lock       = true
+        show_keyboard_layout = true
+        show_login_button    = false
+        show_password_reveal = false
+
+    # ===== HDMI-A-1 =====
+    [lockscreen_widgets.widget."lock-hours@HDMI-A-1"]
+    type       = "clock"
+    output     = "HDMI-A-1"
+    cx         = 960.0
+    cy         = 432.0
+    box_width  = 440.0
+    box_height = 294.0
+        [lockscreen_widgets.widget."lock-hours@HDMI-A-1".settings]
+        format      = "{:%H}"
+        center_text = true
+        color       = "primary"
+        shadow      = false
+        background  = false
+
+    [lockscreen_widgets.widget."lock-minutes@HDMI-A-1"]
+    type       = "clock"
+    output     = "HDMI-A-1"
+    cx         = 960.0
+    cy         = 639.0
+    box_width  = 440.0
+    box_height = 294.0
+        [lockscreen_widgets.widget."lock-minutes@HDMI-A-1".settings]
+        format      = "{:%M}"
+        center_text = true
+        color       = "on_surface"
+        shadow      = false
+        background  = false
+
+    [lockscreen_widgets.widget."lock-date@HDMI-A-1"]
+    type       = "clock"
+    output     = "HDMI-A-1"
+    cx         = 280.0
+    cy         = 70.5
+    box_width  = 440.0
+    box_height = 33.0
+        [lockscreen_widgets.widget."lock-date@HDMI-A-1".settings]
+        format      = "{:%A, %B %d}"
+        center_text = false
+        color       = "on_surface"
+        shadow      = true
+        background  = false
+
+    [lockscreen_widgets.widget."lock-weather@HDMI-A-1"]
+    type       = "weather"
+    output     = "HDMI-A-1"
+    cx         = 128.0
+    cy         = 175.0
+    box_width  = 150.0
+    box_height = 150.0
+        [lockscreen_widgets.widget."lock-weather@HDMI-A-1".settings]
+        show_forecast = true
+        forecast_days = 3
+        color         = "on_surface"
+        shadow        = true
+        background    = false
+
+    [lockscreen_widgets.widget."lock-suspend@HDMI-A-1"]
+    type       = "button"
+    output     = "HDMI-A-1"
+    cx         = 1724.0
+    cy         = 70.0
+    box_width  = 48.0
+    box_height = 48.0
+        [lockscreen_widgets.widget."lock-suspend@HDMI-A-1".settings]
+        glyph      = "moon"
+        command    = "systemctl suspend"
+        background = false
+        color      = "on_surface"
+
+    [lockscreen_widgets.widget."lock-reboot@HDMI-A-1"]
+    type       = "button"
+    output     = "HDMI-A-1"
+    cx         = 1780.0
+    cy         = 70.0
+    box_width  = 48.0
+    box_height = 48.0
+        [lockscreen_widgets.widget."lock-reboot@HDMI-A-1".settings]
+        glyph      = "refresh"
+        command    = "systemctl reboot"
+        background = false
+        color      = "on_surface"
+
+    [lockscreen_widgets.widget."lock-poweroff@HDMI-A-1"]
+    type       = "button"
+    output     = "HDMI-A-1"
+    cx         = 1836.0
+    cy         = 70.0
+    box_width  = 48.0
+    box_height = 48.0
+        [lockscreen_widgets.widget."lock-poweroff@HDMI-A-1".settings]
+        glyph      = "power"
+        command    = "systemctl poweroff"
+        background = false
+        color      = "on_surface"
+
+    [lockscreen_widgets.widget."lock-media@HDMI-A-1"]
+    type       = "media_player"
+    output     = "HDMI-A-1"
+    cx         = 230.0
+    cy         = 950.0
+    box_width  = 340.0
+    box_height = 140.0
+        [lockscreen_widgets.widget."lock-media@HDMI-A-1".settings]
+        layout               = "horizontal"
+        hide_when_no_media   = true
+        album_art_background = false
+        audio_visualizer     = false
+        color                = "on_surface"
+        shadow               = false
+        background           = true
+        background_color     = "surface"
+        background_opacity   = 0.5
+        background_radius    = 20.0
+        background_padding   = 14.0
+
+    [lockscreen_widgets.widget."lock-cpu@HDMI-A-1"]
+    type       = "sysmon"
+    output     = "HDMI-A-1"
+    cx         = 1608.0
+    cy         = 1007.0
+    box_width  = 90.0
+    box_height = 26.0
+        [lockscreen_widgets.widget."lock-cpu@HDMI-A-1".settings]
+        stat       = "cpu_temp"
+        display    = "gauge"
+        color      = "on_surface"
+        shadow     = true
+        background = false
+
+    [lockscreen_widgets.widget."lock-gpu@HDMI-A-1"]
+    type       = "sysmon"
+    output     = "HDMI-A-1"
+    cx         = 1718.0
+    cy         = 1007.0
+    box_width  = 90.0
+    box_height = 26.0
+        [lockscreen_widgets.widget."lock-gpu@HDMI-A-1".settings]
+        stat       = "gpu_temp"
+        display    = "gauge"
+        color      = "on_surface"
+        shadow     = true
+        background = false
+
+    [lockscreen_widgets.widget."lock-ram@HDMI-A-1"]
+    type       = "sysmon"
+    output     = "HDMI-A-1"
+    cx         = 1828.0
+    cy         = 1007.0
+    box_width  = 90.0
+    box_height = 26.0
+        [lockscreen_widgets.widget."lock-ram@HDMI-A-1".settings]
+        stat       = "ram_pct"
+        display    = "gauge"
+        color      = "on_surface"
+        shadow     = true
+        background = false
+
+    [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
+    type       = "login_box"
+    output     = "HDMI-A-1"
+    cx         = 960.0
+    cy         = 987.0
+    box_width  = 0.0
+    box_height = 0.0
+        [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
+        layout               = "compact"
+        background_color     = "surface"
+        background_opacity   = 0.5
+        background_radius    = 20.0
+        input_radius         = 20.0
+        center_password_text = true
+        show_unlock_hint     = true
+        show_caps_lock       = true
+        show_keyboard_layout = true
+        show_login_button    = false
+        show_password_reveal = false
+
 [notification]
 position = "top_right"
 
