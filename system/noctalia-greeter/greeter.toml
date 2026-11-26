@@ -40,10 +40,12 @@ scheme_selector_position = "hidden"
 font_family = "Noto Sans"
 
 [appearance.wallpaper]
-# o caminho vem do Sync; aqui só os efeitos, os mesmos da tela de bloqueio
-# (padrões do Noctalia: desfoque 0.5, véu 0.3)
-blur = 0.5
-tint = 0.3
+# o caminho vem do Sync; aqui só os efeitos. A escala do greeter não é a da
+# tela de bloqueio: com o mesmo 0.5, o papel de parede virava uma névoa clara
+# e a hora fina perdia contraste. 0.3 e 0.45 dão o visual da tela de bloqueio
+# (desfoque 0.5, véu 0.3 no Noctalia), comparados lado a lado numa prévia
+blur = 0.3
+tint = 0.45
 
 [clock]
 enabled = true
@@ -51,7 +53,7 @@ position = "above-panel"
 time_format = "{:%H:%M}"
 # como a data da tela de bloqueio: "Thursday, November 26"
 date_format = "%A, %B %d"
-time_font_size = 56
+time_font_size = 64 # a fonte é fina: em 56 px ficava apagada sobre o fundo
 date_font_size = 16
 
 [output]
