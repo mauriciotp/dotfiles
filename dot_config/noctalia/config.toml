@@ -138,6 +138,10 @@ browser_position  = "top_center"
 [shell.greeter_sync]
 auto_sync = true
 
+# menu de sessão (SUPER+SHIFT+Escape) numa coluna só, uma ação por linha
+[shell.session]
+grid_columns = 1
+
 [theme]
 builtin = "Catppuccin"
 mode = "dark"
