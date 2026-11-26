@@ -34,6 +34,9 @@
 #   outro atalho            faz o que ele pede (outra tela, ou sem gamescope)
 #   --desktop               volta ao desktop com a janela da Steam
 #
+# Log da última sessão no gamescope (e da anterior, .1), para entender uma
+# queda: $XDG_RUNTIME_DIR/steam-bigpicture/gamescope.log
+#
 # O Switch to Desktop do Big Picture não funciona fora do SteamOS: ele chama o
 # SteamOS Manager pelo D-Bus (com.steampowered.SteamOSManager1), que não existe
 # no Arch, e fica carregando.
@@ -244,9 +247,15 @@ big_picture_in_gamescope() {
     # --mangoapp: o HUD em camada do gamescope (o mangohud normal aqui dentro não
     # é suportado, README do MangoHud). A variável vale para o gamescope e a Steam
     # de dentro, sem export: a Steam reaberta no fim não a herda.
+    # A saída do gamescope (e da Steam de dentro) vai para um log: sem ele, uma
+    # queda não deixa rastro (o journal só recebe o que a Steam manda por conta
+    # própria). Guarda também o da sessão anterior (.1).
+    local log="${STATE}/gamescope.log" status=0
+    if [[ -f ${log} ]]; then mv -f "${log}" "${log}.1"; fi
     MANGOHUD_CONFIGFILE="${hud}" \
         gamescope -e -f -C 3000 --adaptive-sync --mangoapp "${hdr_flags[@]}" \
-        -W "${width}" -H "${height}" -r "${fps}" -- steam -tenfoot || true
+        -W "${width}" -H "${height}" -r "${fps}" -- steam -tenfoot >"${log}" 2>&1 || status=$?
+    printf 'gamescope exited with status %d at %(%F %T)T\n' "${status}" -1 >>"${log}"
 
     after_gamescope
 }
