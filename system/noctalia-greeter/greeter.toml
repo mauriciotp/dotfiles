@@ -47,6 +47,13 @@ font_family = "Noto Sans"
 blur = 0.3
 tint = 0.45
 
+# O Sync grava um papel de parede por monitor ([appearance.wallpapers.DP-2] no
+# sync.toml), e a entrada por monitor ignora o blur e o tint acima: sem repetir
+# aqui, o DP-2 ficava com o papel de parede nítido e a hora ilegível
+[appearance.wallpapers.DP-2]
+blur = 0.3
+tint = 0.45
+
 [clock]
 enabled = true
 position = "above-panel"
