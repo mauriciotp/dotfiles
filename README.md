@@ -18,6 +18,7 @@ Se estiver perdido, vá direto para [Manutenção: o ciclo básico](#o-ciclo-bá
   - [Mapa do repositório](#mapa-do-repositório)
   - [Scripts em ~/.local/bin](#scripts-em-localbin)
   - [Temas: Catppuccin Mocha e Noctalia](#temas-catppuccin-mocha-e-noctalia)
+  - [Tela de bloqueio e tela de login](#tela-de-bloqueio-e-tela-de-login)
   - [Workspaces e monitores](#workspaces-e-monitores)
   - [Atalhos principais](#atalhos-principais)
 - [Instalação numa máquina nova](#instalação-numa-máquina-nova)
@@ -40,7 +41,8 @@ Se estiver perdido, vá direto para [Manutenção: o ciclo básico](#o-ciclo-bá
 
 | Camada | Programa | Papel |
 |---|---|---|
-| Sessão | **uwsm** | inicia o Hyprland como sessão do systemd no login do tty1 (sem gerenciador de login) |
+| Sessão | **uwsm** | inicia o Hyprland como sessão do systemd, a partir da tela de login |
+| Tela de login | **Noctalia Greeter** (greetd) | login com a cara do Noctalia; sem ele, o login de texto do tty1 abre o Hyprland pelo `.zprofile` |
 | Compositor | **Hyprland** 0.57 | janelas, workspaces, monitores e atalhos; config em **Lua** |
 | Shell gráfico | **Noctalia** | barra, launcher, notificações, bloqueio de tela, wallpaper e tema |
 | Terminal | **Ghostty** | terminal padrão (JetBrainsMono Nerd Font) |
@@ -91,7 +93,8 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │   └── utils/               functions.lua (bind, run, window, tags) e
 │   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20)
 │   ├── uwsm/env, env-hyprland   variáveis de ambiente da sessão (NVIDIA, Qt, PATH...)
-│   ├── noctalia/config.toml     config do Noctalia (tema, templates, notificações)
+│   ├── noctalia/config.toml     config do Noctalia (tema, templates, notificações, tela de
+│   │                            bloqueio, sync do greeter)
 │   ├── noctalia/templates/      templates próprios do Noctalia (nvim.lua: modo e cores para o Neovim;
 │   │                            tmux.conf: cores da barra do tmux)
 │   ├── ghostty/                 config do terminal + tema + glass.css (pede o blur ao Hyprland)
@@ -114,7 +117,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 
 **zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `aliases`, `tools` (starship, zoxide, fzf, mise, bat como `man`) e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
 
-O `.zprofile` abre o Hyprland sozinho ao fazer login no **tty1**.
+O login é pelo Noctalia Greeter ([instalação, seção 9](#9-tela-de-login-noctalia-greeter-opcional)). Sem ele, o `.zprofile` abre o Hyprland sozinho ao fazer login no **tty1** (continua valendo como reserva).
 
 ### Scripts em ~/.local/bin
 
@@ -162,6 +165,28 @@ Na prática:
 - Na troca de tema, o hook do template manda `SIGUSR1` aos Neovim abertos, que trocam junto.
 - Tema sem plugin (o "Noctalia", paletas da comunidade ou do papel de parede, tema só escuro no modo claro): `noctalia-base16` (`colors/noctalia-base16.lua`), com as cores do terminal do tema. Sem o Noctalia: Catppuccin Mocha.
 - Fundo transparente em tudo e em todos os temas, pelo **transparent.nvim** (`lua/plugins/transparent.lua`), para o vidro do Ghostty aparecer (célula com cor de fundo explícita fica opaca): editor, janelas flutuantes, picker, grep, explorer e abas. A aba ativa é marcada pelo nome em negrito e pela barrinha na cor de destaque do tema. A statusline (como a do Omarchy) só tem as pílulas do modo e da hora: o tema `auto` da lualine sem o fundo das seções b, c, x e y. Ficam sólidos a seleção, a linha do cursor e o menu de completar. **`:TransparentToggle`** liga e desliga na hora; ao abrir, começa sempre ligado.
+
+### Tela de bloqueio e tela de login
+
+**Tela de bloqueio** (SUPER+Escape, e sozinha aos 10 min): widgets do Noctalia, no bloco `[lockscreen_widgets]` do `noctalia/config.toml`, iguais no monitor (DP-2) e na TV. Inspiração: dois prints de outro setup.
+
+- No meio, a hora empilhada (horas na cor de destaque, minutos claros), o único elemento grande.
+- Em cima, à esquerda, a data e o clima com previsão de 3 dias; à direita, suspender, reiniciar e desligar.
+- Embaixo, a música tocando num cartão (MPRIS; some sem player), o campo de senha compacto e CPU, GPU e RAM em texto.
+- Margem de 60 px das bordas, base comum embaixo (y = 1020), cartão só no que é interativo, cores só do tema. O clima usa a cidade do Noctalia (`[location]`), que fica fora do repositório.
+- O Noctalia não deixa escolher o peso da fonte (sai em negrito), nem pôr barra de progresso na música ou uptime no monitor.
+
+**Ao bloquear, o Noctalia salva uma cópia dos widgets no `~/.local/state/noctalia/settings.toml`, que tem prioridade sobre o `config.toml`.** Para uma mudança no `config.toml` valer, apague a seção de lá e aplique:
+
+```sh
+f=~/.local/state/noctalia/settings.toml
+awk '/^\[lockscreen_widgets\]/{skip=1;next} skip && /^\[/{skip=0} !skip' "$f" > "$f.new" && mv "$f.new" "$f"
+chezmoi apply ~/.config/noctalia/config.toml
+```
+
+Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra os widgets (atrás das janelas: use um workspace vazio) e `noctalia msg lockscreen-widgets-exit` fecha.
+
+**Tela de login** (Noctalia Greeter): a mesma família visual, com o login em destaque. Papel de parede e cores do tema atual pelo Sync do Noctalia, desfoque e véu como os da tela de bloqueio, energia no mesmo canto, teclado do Hyprland, só no DP-2. Config em `system/noctalia-greeter/greeter.toml`, comentada; instalação e manutenção na [seção 9](#9-tela-de-login-noctalia-greeter-opcional). A foto vem do AccountsService (veja lá).
 
 ### Workspaces e monitores
 
@@ -317,7 +342,7 @@ chezmoi apply -v            # aplica, mostrando cada arquivo
 chsh -s /usr/bin/zsh
 ```
 
-Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland sozinho, pelo uwsm.
+Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland sozinho, pelo uwsm (até instalar a tela de login, na [seção 9](#9-tela-de-login-noctalia-greeter-opcional)).
 
 ### 4. Ajustes desta máquina
 
@@ -479,7 +504,23 @@ sudo systemctl enable greetd                     # liga no próximo boot (sem --
 reboot
 ```
 
-O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Na primeira vez, depois de entrar pelo greeter, force uma cópia em **Settings → Lock Screen → Sync Now** (o greeter passa a seguir o `theme-set`). Para a foto aparecer no greeter: `sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`.
+O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Como ele só copia quando o tema muda, faça a primeira cópia à mão, depois de entrar pelo greeter: `noctalia msg greeter-sync` (ou **Settings → Lock Screen → Sync Now**). Sem ela, o greeter fica com o visual padrão, sem o seu papel de parede.
+
+**Foto:** o greeter lê a foto do AccountsService (`sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`), que guarda uma cópia em `/var/lib/AccountsService/icons/<usuário>`. Escolher o avatar no Noctalia (clique nele no Control Center) atualiza essa cópia; um avatar escolhido antes de instalar o AccountsService não foi registrado e precisa ser escolhido de novo, ou registrado à mão:
+
+```sh
+busctl call org.freedesktop.Accounts /org/freedesktop/Accounts/User$(id -u) \
+  org.freedesktop.Accounts.User SetIconFile s /caminho/da/foto.jpg
+```
+
+**Prévia sem sair da sessão:** o compositor do greeter roda numa janela do Hyprland. Num workspace vazio, com uma pasta de estado de teste (um `greeter.toml` sem o `[output]` e, para as cores e o papel de parede, o `sync.toml` e as imagens de `/run/user/$(id -u)/noctalia-greeter-sync/`, que o último sync deixa):
+
+```sh
+NOCTALIA_GREETER_STATE_DIR=/tmp/greeter-teste GREETER_BIN=/usr/bin/noctalia-greeter \
+  timeout 15 noctalia-greeter-compositor --
+```
+
+O aviso "Login service is unavailable" é só da prévia (sem o greetd). A janela se chama `WL-1`: renomeie para ela as entradas `[appearance.wallpapers.DP-2]`.
 
 **Mudar a config:** edite o `greeter.toml` do repositório, rode o `install` acima de novo e `sudo systemctl restart greetd` (fora da sessão: ele derruba o login atual). **Se o login quebrar:** Ctrl+Alt+F2, entre e rode `sudo systemctl disable --now greetd` (e `sudo systemctl enable getty@tty1`, se o tiver desligado); no próximo boot volta o login de texto no tty1. Logs: `journalctl -b -u greetd`.
 
@@ -761,7 +802,9 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | O quê | Por quê |
 |---|---|
 | `~/.config/gh/`, `~/.kube/`, `~/.ssh/` | credenciais |
-| `~/.local/state/noctalia/` | estado do Noctalia: o que a interface grava (tem prioridade sobre o `config.toml`), o catálogo de templates |
+| `~/.local/state/noctalia/` | estado do Noctalia: o que a interface grava (tem prioridade sobre o `config.toml`), o catálogo de templates. Inclui dados pessoais que não vão para um repositório público: a cidade do clima (`[location]`) e o caminho do avatar (`[shell] avatar_path`). E a cópia dos widgets da tela de bloqueio que o Noctalia salva ao bloquear ([veja](#tela-de-bloqueio-e-tela-de-login)) |
+| `/var/lib/noctalia-greeter/` | estado da tela de login: o `greeter.toml` instalado do repositório (`system/`) e o que o Sync copia (`sync.toml`, papéis de parede) |
+| `/var/lib/AccountsService/icons/` | a foto do usuário que a tela de login mostra (cópia do avatar) |
 | temas do GTK, OBS, Heroic e Obsidian | gerados pelo Noctalia e nunca estiveram no repositório |
 | plugins do tmux e do Neovim | baixados pelo TPM e pelo lazy.nvim |
 | `/etc`, boot, lista de pacotes | fora do `~`; a lista de pacotes está documentada na [Instalação](#1-pacotes) |
