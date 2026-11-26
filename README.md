@@ -68,6 +68,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   └── starship-palette.toml    paleta Catppuccin Mocha padrão do Starship
 ├── run_onchange_after_bat-cache.sh.tmpl   monta o cache de temas do bat
 ├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty)
+├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 9)
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch 2)
 ├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh)
 ├── dot_zshenv                   ~/.zshenv: só aponta o ZDOTDIR para ~/.config/zsh
@@ -450,6 +451,40 @@ done
 ```
 
 Para atualizar, baixe a versão nova por cima do `bruno.AppImage`. O atalho abre o Bruno em X11 (`--ozone-platform=x11`): no Wayland, a versão 4.3.0 (Electron 37) não abre a janela.
+
+### 9. Tela de login: Noctalia Greeter (opcional)
+
+Tela de login do greetd com a cara do Noctalia: papel de parede e paleta do tema atual (Sync), o mesmo teclado do Hyprland e direto no usuário e na sessão do uwsm. Sem ela, o login é o de texto no tty1, e o `.zprofile` abre o Hyprland (continua valendo como reserva). A config é `system/noctalia-greeter/greeter.toml`, comentada; plano e decisões no vault (`planos/2026-11-26-noctalia-greeter.md`).
+
+**Antes de trocar, deixe um caminho de volta:** faça logout do Hyprland, entre no tty2 (Ctrl+Alt+F2) e rode tudo de lá.
+
+```sh
+sudo pacman -S --needed noctalia-greeter        # traz o greetd e cria o usuário greeter
+
+# greetd: troque só o command do [default_session] em /etc/greetd/config.toml
+#   [terminal]
+#   vt = 1
+#   [default_session]
+#   command = "env LANG=en_US.UTF-8 LC_TIME=en_US.UTF-8 /usr/bin/noctalia-greeter-session"
+#   user = "greeter"
+sudoedit /etc/greetd/config.toml
+
+# estado do greeter e a config do repositório
+sudo noctalia-greeter-apply-appearance --setup-system
+sudo install -m 0640 -o greeter -g greeter \
+  ~/.local/share/chezmoi/system/noctalia-greeter/greeter.toml /var/lib/noctalia-greeter/greeter.toml
+
+# Sync sem senha (só a ação restrita de aparência, via Polkit)
+sudo noctalia-greeter passwordless-sync enable "$USER"
+
+# o greetd usa o vt1: confira se ele já conflita com o getty@tty1
+systemctl cat greetd | grep -i conflicts         # sem saída: sudo systemctl disable getty@tty1
+sudo systemctl enable --now greetd
+```
+
+Depois de entrar pelo greeter, no Noctalia: **Settings → Security → Noctalia Greeter**, ligue **Auto-Sync Greeter** e clique **Sync Now** (o greeter passa a seguir o `theme-set`). Para a foto aparecer no greeter: `sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`.
+
+**Mudar a config:** edite o `greeter.toml` do repositório, rode o `install` acima de novo e `sudo systemctl restart greetd` (fora da sessão: ele derruba o login atual). **Se o login quebrar:** Ctrl+Alt+F2, entre e rode `sudo systemctl disable --now greetd` (e `sudo systemctl enable getty@tty1`, se o tiver desligado); no próximo boot volta o login de texto no tty1. Logs: `journalctl -b -u greetd`.
 
 ## Manutenção
 

@@ -1,2 +1,5 @@
 # Arquivos do repositório que não vão para ~
 README.md
+
+# Configs de sistema (fora de ~): instaladas à mão, com sudo (README, seção 9 da instalação)
+system/

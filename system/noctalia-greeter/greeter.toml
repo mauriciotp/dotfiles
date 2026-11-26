@@ -1,0 +1,82 @@
+# Noctalia Greeter (greetd): a tela de login antes da sessão. Instalado em
+# /var/lib/noctalia-greeter/greeter.toml, dono greeter:greeter (passo a passo no
+# README, seção 9 da instalação). Opções conferidas na versão 1.7.1
+# (examples/greeter.toml e docs/user/ do noctalia-dev/noctalia-greeter).
+#
+# Mesma família da tela de bloqueio: papel de parede borrado com véu na cor do
+# tema, paleta e cantos do Noctalia, fonte do shell. Aqui o login é o destaque
+# (o relógio fica pequeno, acima do painel); na tela de bloqueio é o relógio.
+#
+# Paleta e papel de parede vêm do Sync com o Noctalia (Auto-Sync Greeter): o
+# shell copia o tema atual para /var/lib/noctalia-greeter/ (sync.toml e
+# wallpaper.*), legível pelo greeter antes do login. Por isso este arquivo NÃO
+# tem [appearance.palette] nem o path do papel de parede: eles passariam por
+# cima do Sync e o greeter pararia de seguir o theme-set.
+
+[session]
+# "Name=" do .desktop. A entrada do uwsm, e não a "Hyprland" simples: o
+# Noctalia e os apps sobem pelo uwsm (hypr/hyprland/execs.lua)
+default = "Hyprland (uwsm-managed)"
+
+[user]
+# abre direto no passo da senha deste usuário (Esc volta à lista)
+default = "mauricio"
+
+[appearance]
+scheme = "Synced"
+# círculos, como a tela de bloqueio (shell.password_style = "default"); o
+# "random" troca o formato de cada caractere: chama atenção num lugar que
+# deve ser calmo
+password_style = "default"
+# sem a marca do Noctalia: menos ruído em volta do login
+hide_logo = true
+# energia no canto de cima, à direita, como na tela de bloqueio
+power_buttons_position = "top-right"
+# sem o seletor de esquema: a paleta vem do Sync, e escolher outra aqui
+# descasaria o greeter do resto do sistema
+scheme_selector_position = "hidden"
+# a fonte do shell (sans-serif resolve para Noto Sans); instalada no sistema,
+# legível pelo greeter. Fonte só do ~ não funcionaria
+font_family = "Noto Sans"
+
+[appearance.wallpaper]
+# o caminho vem do Sync; aqui só os efeitos, os mesmos da tela de bloqueio
+# (padrões do Noctalia: desfoque 0.5, véu 0.3)
+blur = 0.5
+tint = 0.3
+
+[clock]
+enabled = true
+position = "above-panel"
+time_format = "{:%H:%M}"
+# como a data da tela de bloqueio: "Thursday, November 26"
+date_format = "%A, %B %d"
+time_font_size = 56
+date_font_size = 16
+
+[output]
+# só o monitor principal: a TV (HDMI-A-1) fica desligada até o tv-toggle
+name = "DP-2"
+# o modo do Hyprland (monitors.lua): evita uma troca de modo, com a tela
+# piscando, ao passar do greeter para a sessão
+width = 1920
+height = 1080
+refresh_rate = 144
+
+[idle]
+# apaga a tela depois de 2 min sem uso
+timeout = 120
+
+[cursor]
+theme = "Adwaita"
+size = 24
+
+[pointer]
+accel_profile = "flat" # como o Hyprland (hypr/hyprland/input.lua)
+
+[keyboard]
+# o mesmo teclado do Hyprland (input.lua) e, por consequência, da tela de
+# bloqueio: a senha é digitada igual nos três
+layout = "us"
+variant = "altgr-intl"
+numlock = true
