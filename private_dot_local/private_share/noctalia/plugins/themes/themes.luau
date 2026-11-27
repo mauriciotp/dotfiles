@@ -30,6 +30,10 @@ local all = {} -- { name, label, current, count, preview, thumb }
 local shown = {}
 local index = 1
 local query = ""
+-- A cada abertura o campo de busca ganha uma chave nova: o ui.input do
+-- Noctalia é "não controlado" (o value só preenche o campo quando ele é
+-- criado), então com a mesma chave a busca anterior continuava lá ao reabrir
+local opened = 0
 local loading = true
 local anim = 0 -- 1 → 0
 
@@ -184,7 +188,7 @@ render = function()
   local header = ui.row({ align = "center", gap = SPACE / 2 }, {
     ui.glyph({ name = "search", size = 18, color = "on_surface_variant" }),
     ui.input({
-      key = "search",
+      key = `search-{opened}`,
       placeholder = "Search themes...",
       value = query,
       frameVisible = false,
@@ -214,6 +218,8 @@ render = function()
 end
 
 function onOpen(_context)
+  opened += 1
+  query = ""
   anim = 0
   render()
   load()
