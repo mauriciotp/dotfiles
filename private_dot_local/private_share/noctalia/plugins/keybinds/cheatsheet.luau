@@ -68,6 +68,11 @@ local MODS = { SUPER = "Super", CTRL = "Ctrl", ALT = "Alt", SHIFT = "Shift" }
 local categories = {} -- { name, entries = { { label, combos, search, height } } }
 local total = 0
 local query = ""
+-- A cada abertura o campo de busca ganha uma chave nova: o ui.input do
+-- Noctalia é "não controlado" (o value só preenche o campo quando ele é
+-- criado, e depois o texto é dele), então com a mesma chave a busca anterior
+-- continuava lá ao reabrir. Campo novo: vazio e com o foco
+local opened = 0
 local loading = true
 local failed = false
 
@@ -421,7 +426,7 @@ render = function()
     ui.row({ width = 420, gap = S.sm, align = "center" }, {
       ui.glyph({ name = "search", size = 16, color = "on_surface_variant" }),
       ui.input({
-        key = "search",
+        key = `search-{opened}`,
         placeholder = "Search keys, actions or categories",
         value = query,
         focus = true,
@@ -456,6 +461,7 @@ render = function()
 end
 
 function onOpen(_context)
+  opened += 1
   query = ""
   render()
   -- relê a cada abertura: um atalho novo aparece sem reiniciar o Noctalia
