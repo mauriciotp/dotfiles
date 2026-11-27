@@ -19,10 +19,9 @@ local KEYBINDS = noctalia.expandPath("~/.local/bin/keybinds")
 local SPACE = 16
 local COLUMNS = 3
 -- largura fixa: o flexGrow sozinho não divide a linha por igual (as colunas
--- se sobrepunham). 3 × 376 + 2 vãos cabe nos 1240 do painel, com o padding e
--- a barra de rolagem
-local COLUMN_W = 376
-local RADIUS = 14
+-- se sobrepunham). 3 × 372 + 2 vãos de 22 cabe nos 1240 do painel, com o
+-- padding e a barra de rolagem
+local COLUMN_W = 372
 local MODS = { SUPER = "Super", CTRL = "Ctrl", ALT = "Alt", SHIFT = "Shift" }
 
 local categories = {} -- { name, entries = { { label, combos = { string } } } }
@@ -122,15 +121,58 @@ local function visible()
   return out
 end
 
--- "SUPER+SHIFT+M" → "Super + Shift + M" num chip
-local function chip(combo)
+-- Cores por tipo de tecla (inspiradas no kenn/keybind-cheatsheet): papéis do
+-- tema, então seguem o tema atual. Modificadores cheios; as teclas comuns em
+-- tons suaves, com a cor do tipo no texto.
+local KEY_COLORS = {
+  super = { fill = "primary", text = "on_primary" },
+  ctrl = { fill = "secondary", text = "on_secondary" },
+  shift = { fill = "tertiary", text = "on_tertiary" },
+  alt = { fill = "error", text = "on_error" },
+  media = { fill = "secondary/0.25", text = "secondary" },
+  number = { fill = "tertiary/0.25", text = "tertiary" },
+  mouse = { fill = "error/0.2", text = "error" },
+  other = { fill = "surface_container_highest", text = "on_surface_variant" },
+}
+local KEYS_W = 204 -- coluna das teclas: cabe Super Ctrl Alt Shift + tecla
+
+local function key_kind(key)
+  if key:match("^Media") then return "media" end
+  if key:match("^%d") then return "number" end -- "3", e "1–0" das famílias
+  if key:find("Click", 1, true) or key:find("Wheel", 1, true) or key:find("Button", 1, true) then return "mouse" end
+  return "other"
+end
+
+-- "TAB" → "Tab" (o script põe em maiúsculas o que não tem nome próprio); "F12" fica
+local function key_label(key)
+  if key:match("^%u%u+$") then
+    return key:sub(1, 1) .. key:sub(2):lower()
+  end
+  return key
+end
+
+local function pill(text, kind)
+  local c = KEY_COLORS[kind]
+  return ui.column({ minWidth = 20, fill = c.fill, radius = 4, paddingH = 6, paddingV = 3, align = "center" }, {
+    ui.label({ text = text, color = c.text, fontSize = 12, fontWeight = "bold" }),
+  })
+end
+
+-- "SUPER+SHIFT+M" → [Super] [Shift] [M], uma pílula por tecla
+local function combo_pills(combo)
   local parts = {}
   for part in (combo .. "+"):gmatch("(.-)%+") do
-    if part ~= "" then table.insert(parts, MODS[part] or part) end
+    if part ~= "" then table.insert(parts, part) end
   end
-  return ui.row({ paddingH = 8, height = 22, radius = 6, fill = "surface_container_highest", align = "center" }, {
-    ui.label({ text = table.concat(parts, " + "), fontSize = 12, fontWeight = "medium", color = "primary" }),
-  })
+  local pills = {}
+  for i, part in ipairs(parts) do
+    if i < #parts and MODS[part] then
+      table.insert(pills, pill(MODS[part], lower(part)))
+    else
+      table.insert(pills, pill(key_label(part), key_kind(part)))
+    end
+  end
+  return ui.row({ gap = 3, align = "center" }, pills)
 end
 
 -- "terminal" → "Terminal": a descrição vem em minúscula depois do "Apps: "
@@ -138,28 +180,30 @@ local function capitalize(s)
   return s:sub(1, 1):upper() .. s:sub(2)
 end
 
+-- teclas à esquerda (uma combinação por linha), descrição à direita
 local function entry_row(e)
   local keys = {}
   for _, combo in ipairs(e.combos) do
-    table.insert(keys, chip(combo))
+    table.insert(keys, combo_pills(combo))
   end
-  return ui.row({ gap = SPACE / 2, align = "start", paddingV = 3 }, {
-    ui.label({ text = capitalize(e.label), fontSize = 13, color = "on_surface", maxLines = 2, flexGrow = 1 }),
-    ui.column({ gap = 4, align = "end" }, keys),
+  return ui.row({ gap = 6, align = "center", paddingV = 1 }, {
+    ui.column({ width = KEYS_W, gap = 3 }, keys),
+    ui.label({ text = capitalize(e.label), fontSize = 13, fontWeight = "bold", color = "on_surface", maxLines = 2, flexGrow = 1 }),
   })
 end
 
 local function section(c)
   local rows = {
     ui.row({ align = "center", gap = SPACE / 2 }, {
-      ui.label({ text = c.name, fontSize = 15, fontWeight = "bold", color = "primary" }),
+      ui.label({ text = string.upper(c.name), fontSize = 14, fontWeight = "bold", color = "primary" }),
       ui.label({ text = tostring(#c.entries), fontSize = 12, color = "on_surface_variant" }),
     }),
+    ui.separator({ color = "outline_variant", thickness = 1, spacing = 1 }),
   }
   for _, e in ipairs(c.entries) do
     table.insert(rows, entry_row(e))
   end
-  return ui.column({ gap = 2, padding = SPACE * 0.75, radius = RADIUS, fill = "surface_container/0.6" }, rows)
+  return ui.column({ gap = 3, paddingV = 3 }, rows)
 end
 
 -- Distribui as categorias em colunas: cada uma vai para a mais curta, na ordem
@@ -178,7 +222,7 @@ local function columns(list)
   end
   local out = {}
   for i = 1, COLUMNS do
-    table.insert(out, ui.column({ gap = SPACE, width = COLUMN_W }, cols[i]))
+    table.insert(out, ui.column({ gap = SPACE / 2, width = COLUMN_W }, cols[i]))
   end
   return out
 end
@@ -215,7 +259,7 @@ render = function()
     })
   else
     body = ui.scroll({ flexGrow = 1 }, {
-      ui.row({ gap = SPACE, align = "start" }, columns(list)),
+      ui.row({ gap = 22, align = "start" }, columns(list)),
     })
   end
 
