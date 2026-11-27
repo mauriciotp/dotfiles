@@ -112,7 +112,9 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
     ├── bin/                     ~/.local/bin: scripts próprios (abaixo)
     └── private_share/
         ├── applications/        atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty
-        └── noctalia/plugins/themes/   plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
+        └── noctalia/plugins/
+            ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
+            └── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
 ```
 
 **zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `aliases`, `tools` (starship, zoxide, fzf, mise, bat como `man`) e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
@@ -124,7 +126,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 9](#9-tela-de-login-noc
 | Script | O que faz | Como se usa |
 |---|---|---|
 | `launch-or-focus` | foca a janela do app se já estiver aberta; senão, abre | usado pelos atalhos dos apps de janela única (Discord, Obsidian, OBS, k9s, Heroic) |
-| `keybinds` | lista todos os atalhos do Hyprland num fzf pesquisável | **SUPER+F1** |
+| `keybinds` | lista todos os atalhos do Hyprland num fzf pesquisável, no terminal; `--tsv` entrega a lista ao plugin `mauriciotp/keybinds` | `keybinds` (o **SUPER+F1** abre o painel do plugin) |
 | `tmux-sessionizer` | escolhe uma pasta do zoxide e abre/entra na sessão tmux dela | **Ctrl+Space f** no tmux |
 | `tv-toggle` | liga/desliga a TV no Hyprland, no 4K de maior taxa que o driver oferecer | **SUPER+ALT+O**, ou `tv-toggle on\|off` |
 | `steam-bigpicture` | Steam Big Picture no workspace atual da tela pedida, em tela cheia, sem gamescope; com `--gamescope`, a Steam inteira dentro do gamescope (na TV, com HDR) | **SUPER+CTRL+SHIFT+G** no monitor, **+ALT** na TV; **SUPER+CTRL+SHIFT+B** e **+ALT** com gamescope (na TV, com HDR); `--here` na tela em foco; `--sdr`, `--itm`, `--sdr-nits N` para o HDR do gamescope; `--desktop` abre a Steam normal (**SUPER+SHIFT+G**). O mesmo atalho fecha o Big Picture (ou sai do gamescope). O HUD do gamescope é o mangoapp, oculto até o **SUPER+F12** |
@@ -212,7 +214,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
 
 ### Atalhos principais
 
-A lista completa está sempre a um **SUPER+F1** de distância, porque ela é gerada a partir das descrições do `hypr/hyprland/keybinds.lua`.
+A lista completa está sempre a um **SUPER+F1** de distância, porque ela é gerada a partir das descrições do `hypr/hyprland/keybinds.lua`. Ela abre no painel do plugin local `mauriciotp/keybinds` (`~/.local/share/noctalia/plugins/keybinds`): três colunas com as categorias na ordem do `keybinds.lua`, a mesma ação com várias teclas numa linha só e os atalhos numerados juntos ("Go to N", Super + 1–0); a busca filtra por categoria, ação e teclas, e Esc fecha. A lista vem do `keybinds --tsv`, relida a cada abertura, então um atalho novo aparece sem reiniciar o Noctalia. No terminal, `keybinds` mostra a mesma lista num fzf.
 
 **Hyprland** (SUPER = tecla Windows)
 

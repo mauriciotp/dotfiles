@@ -59,7 +59,9 @@ end
 -- normais (Omarchy): abrem o app ou vão até a janela dele
 bind("SUPER + SHIFT + D", "Apps: Discord", open_app("discord"))
 bind("SUPER + SHIFT + O", "Apps: Obsidian (notes)", open_app("obsidian"))
-bind({ "SUPER + F1", "SUPER + slash" }, "Apps: keybinds cheatsheet", run(F.bin .. "keybinds --window"))
+-- painel do plugin mauriciotp/keybinds (~/.local/share/noctalia/plugins/keybinds):
+-- abre na hora e segue o tema. A versão no terminal continua: keybinds
+bind({ "SUPER + F1", "SUPER + slash" }, "Apps: keybinds cheatsheet", ipc("panel-toggle mauriciotp/keybinds:cheatsheet"))
 
 -- ===== Workspaces especiais =====
 -- Abrem por cima de tudo; a mesma tecla esconde. Se o app não está rodando, abre;

@@ -1,0 +1,22 @@
+# Cola dos atalhos do Hyprland (SUPER+F1), num painel do Noctalia: abre na hora
+# e segue o tema. A lista vem do ~/.local/bin/keybinds --tsv (hyprctl binds -j),
+# então está sempre em dia com o hypr/hyprland/keybinds.lua. No lugar do
+# kenn/keybind-cheatsheet, que estourava o limite de CPU do Luau ao varrer a
+# config inteira e só agrupava por comentários "-- 1. Categoria"
+id          = "mauriciotp/keybinds"
+name        = "Keybinds"
+version     = "1.0.0"
+plugin_api  = 43
+author      = "mauriciotp"
+icon        = "keyboard"
+description = "Searchable Hyprland keybind cheatsheet, grouped by the category in each description."
+
+[[panel]]
+id             = "cheatsheet"
+entry          = "cheatsheet.luau"
+# três colunas de ~380 px; cabe no monitor (1920×1080) e na TV (escala 2)
+width          = 1240
+height         = 820
+placement      = "floating"
+position       = "center"
+keyboard_focus = "exclusive"
