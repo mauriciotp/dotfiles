@@ -3,7 +3,7 @@
 # (flag description em ~/.config/hypr/hyprland/keybinds.lua) num fzf para buscar,
 # agrupados pela categoria da descrição ("Window: close" → Window).
 # Uso: keybinds          → lista no terminal atual
-#      keybinds --window → abre numa janela flutuante do Ghostty
+#      keybinds --window → abre numa janela flutuante do Ghostty (a que já está aberta)
 set -euo pipefail
 
 readonly FZF_THEME="${XDG_CONFIG_HOME:-${HOME}/.config}/fzf/themes/noctalia.sh"
@@ -40,8 +40,13 @@ list_binds() {
 }
 
 main() {
+    # Janela nova no Ghostty que já está rodando (+new-window, pelo D-Bus):
+    # um "ghostty -e" abriria um Ghostty inteiro do zero (o -e força outra
+    # instância), mais lento. A janela flutua pelo título (hypr/hyprland/rules.lua).
+    # Se o +new-window falhar, cai no Ghostty separado, com a classe do float.
     if [[ ${1:-} == --window ]]; then
-        exec ghostty --class=com.mauricio.float --title="Keybinds" -e "$0"
+        ghostty +new-window --title=Keybinds -e "$0" 2>/dev/null && exit 0
+        exec ghostty --class=com.mauricio.float --title=Keybinds -e "$0"
     fi
 
     # cores do Noctalia: aberto pelo Hyprland, o script não herda o FZF_DEFAULT_OPTS do zsh.

@@ -82,6 +82,13 @@ tagged_rule("float_60_70", {
 	-- SUPER+F1 usa esta classe. Q4
 	"^com\\.mauricio\\.float$",
 }, "class")
+-- a cola do SUPER+F1 abre no Ghostty que já está rodando (keybinds --window,
+-- mais rápido que um Ghostty novo); lá a classe é a do Ghostty, então ela é
+-- reconhecida pelo título. Sem animação de abertura: aparece na hora
+tagged_rule("float_60_70", {
+	{ class = "^com\\.mitchellh\\.ghostty$", initial_title = "^Keybinds$" },
+})
+F.window("keybinds-no-anim", { class = "^com\\.mitchellh\\.ghostty$", initial_title = "^Keybinds$" }, { no_anim = true })
 -- diálogos de arquivo pelo título, para os apps que não usam o portal
 -- (Caelestia, dots-hyprland). Os títulos estão em inglês: um app em português
 -- não casa. R4
