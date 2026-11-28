@@ -75,6 +75,29 @@ F.create_tag("game", {
 -- o 10 da tela em foco, menos o gamescope (veja o topo)
 F.window("game-workspace", { tag = "game", class = "negative:^gamescope$" }, { workspace = "r~10" })
 
+-- O gamescope do steam-bigpicture vai para o workspace da tela pedida (recado
+-- de até 30 s na global GAMESCOPE_TARGET, que o script grava pelo hyprctl
+-- eval). Sem isto ele nascia na tela em foco quando a janela aparece: o script
+-- põe o foco na TV, mas até o gamescope abrir (segundos) o foco pode ter
+-- voltado ao monitor (o mouse ainda está lá) e ele abria no monitor com o
+-- tamanho da TV. Sem recado (gamescope aberto à mão), fica onde abriu
+local GAMESCOPE_HINT_TTL_SECONDS = 30
+
+hl.on("window.open", function(w)
+	if not w or w.class ~= "gamescope" then
+		return
+	end
+	local hint = rawget(_G, "GAMESCOPE_TARGET")
+	rawset(_G, "GAMESCOPE_TARGET", nil) -- o recado vale uma vez
+	if type(hint) ~= "table" or not hint.ws or not hint.at or os.time() - hint.at > GAMESCOPE_HINT_TTL_SECONDS then
+		return
+	end
+	if w.workspace and w.workspace.id == hint.ws then
+		return
+	end
+	hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(hint.ws), follow = true }))
+end)
+
 -- splash e launcher de jogo da Steam (título vazio ao abrir): flutuam no centro (CachyOS)
 F.window("game-splash", { class = "^steam_app_.*$", initial_title = "^$" }, { float = true, center = true })
 

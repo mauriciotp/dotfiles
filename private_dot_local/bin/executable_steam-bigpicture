@@ -202,7 +202,7 @@ write_hud_config() {
 }
 
 big_picture_in_gamescope() {
-    local target=$1 width="" height="" refresh=""
+    local target=$1 ws=$2 width="" height="" refresh=""
     # Modo da tela (pixels reais, sem a escala). O read falha sem linha (tela
     # não achada): sem o || true, o set -e sairia antes da mensagem
     read -r width height refresh < <(monitors | jq -r --arg m "${target}" \
@@ -227,6 +227,11 @@ big_picture_in_gamescope() {
 
     local hud="${STATE}/MangoHud.conf"
     write_hud_config "${hud}"
+
+    # O workspace da tela pedida (lido no main, logo depois de pôr o foco nela):
+    # o hypr/hyprland/apps/games.lua leva a janela do gamescope para lá, mesmo
+    # que o foco tenha mudado de tela enquanto a Steam do desktop fechava
+    hyprctl eval "GAMESCOPE_TARGET = { ws = ${ws}, at = os.time() }" >/dev/null
 
     echo "--${role} --gamescope" >"${STATE}/current"
     rm -f "${STATE}/next"
@@ -298,7 +303,7 @@ main() {
     target=$(monitors | jq -r '.[] | select(.focused) | .name')
 
     if ${gamescope}; then
-        big_picture_in_gamescope "${target}"
+        big_picture_in_gamescope "${target}" "$(active_workspace_id)"
     else
         big_picture_on_desktop "${bp}" "${target}"
     fi
