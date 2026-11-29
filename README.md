@@ -400,7 +400,7 @@ O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que
     Mods/             mods, uma subpasta por jogo
 ```
 
-Os `.nup` já trazem uma atualização: o `[v131072]` no nome é a versão dela (o README do Hookshot pede o Zelda com "update v131072"). Por isso eles ficam em `ROMs/`, não em `Updates/`. Para uma plataforma nova, repita a pasta com as mesmas quatro subpastas.
+Os `.nup` já trazem uma atualização: o `[v131072]` no nome é a versão dela (o Longshot só aceita o Zelda com o "update v131072", [requisitos](https://longshot.magicbean.dev/requirements/)). Por isso eles ficam em `ROMs/`, não em `Updates/`. Para uma plataforma nova, repita a pasta com as mesmas quatro subpastas.
 
 ### 7. ES-DE: os emuladores num só lugar (opcional)
 
@@ -433,7 +433,7 @@ Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder d
     <projeto>/        um por recomp
 ```
 
-**Longshot (Zelda: Ocarina of Time):** o sucessor do Hookshot. O Longshot Launcher (AppImage, de longshot.magicbean.dev) monta o jogo e o atualiza.
+**Longshot (Zelda: Ocarina of Time):** o sucessor do Hookshot. O Longshot Launcher (AppImage, de [longshot.magicbean.dev](https://longshot.magicbean.dev/)) monta o jogo e o atualiza. Ele só aceita a versão do jogo dos [requisitos](https://longshot.magicbean.dev/requirements/) (update v131072).
 
 1. Baixe o `LongshotLauncher-*-x86_64.AppImage` para `~/Games/Recomps/Builders/` e rode (`chmod +x` antes).
 2. Monte o jogo a partir do `.nup` em `~/Games/Emulators/Switch2/ROMs/`. O launcher cria a pasta `~/Games/Recomps/rc` (o nome do canal); com o launcher e o jogo fechados, renomeie para `Longshot` e troque o caminho em dois lugares:
