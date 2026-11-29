@@ -131,7 +131,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `keybinds` | lista todos os atalhos do Hyprland num fzf pesquisável, no terminal; `--tsv` entrega a lista ao plugin `mauriciotp/keybinds` | `keybinds` (o **SUPER+F1** abre o painel do plugin) |
 | `tmux-sessionizer` | escolhe uma pasta do zoxide e abre/entra na sessão tmux dela | **Ctrl+Space f** no tmux |
 | `tv-toggle` | liga/desliga a TV no Hyprland, no 4K de maior taxa que o driver oferecer | **SUPER+ALT+O**, ou `tv-toggle on\|off` |
-| `steam-bigpicture` | Steam Big Picture no workspace atual da tela pedida, em tela cheia, sem gamescope; com `--gamescope`, a Steam inteira dentro do gamescope (na TV, com HDR) | **SUPER+CTRL+SHIFT+G** no monitor, **+ALT** na TV; **SUPER+CTRL+SHIFT+B** e **+ALT** com gamescope (na TV, com HDR); `--here` na tela em foco; `--sdr`, `--itm`, `--sdr-nits N` para o HDR do gamescope; `--desktop` abre a Steam normal (**SUPER+SHIFT+G**). O mesmo atalho fecha o Big Picture (ou sai do gamescope). O HUD do gamescope é o mangoapp, oculto até o **SUPER+F12** |
+| `steam-bigpicture` | Steam Big Picture no workspace atual da tela pedida, em tela cheia, sem gamescope; com `--gamescope`, a Steam inteira dentro do gamescope (na TV, com HDR) | **SUPER+CTRL+SHIFT+G** no monitor, **+ALT** na TV; **SUPER+CTRL+SHIFT+B** e **+ALT** com gamescope (na TV, com HDR); `--here` na tela em foco; `--sdr`, `--itm` (HDR "falso" para jogos SDR), `--sdr-nits N` para o HDR do gamescope; `--desktop` abre a Steam normal (**SUPER+SHIFT+G**). O mesmo atalho fecha o Big Picture (ou sai do gamescope). O HUD do gamescope é o mangoapp, oculto até o **SUPER+F12** |
 | `hdr` | roda um jogo com HDR quando ele abre na TV (Wine Wayland do GE-Proton); em outra tela, normal | opção de inicialização: `hdr gamemoderun %command%`; terminal: `hdr ./jogo`; Heroic: `hdr` no wrapper |
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
 | `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e volta o último papel de parede usado com ele (na primeira vez, um sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/`: `catppuccin`, `nord`, `rose-pine`...); aponta o seletor de papel de parede para essa pasta; remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
@@ -144,7 +144,18 @@ Esta é a parte menos óbvia do repositório.
 
 O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, btop, fzf, bat, yazi, lazygit e Starship. O do btop (template embutido `btop`) fica fora do repositório: o Noctalia gera `~/.config/btop/themes/noctalia.theme` e põe `color_theme = "noctalia"` no `btop.conf`, que também não é versionado. O tema padrão é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
 
-**Trocar de tema:** **SUPER+CTRL+T** abre o seletor de temas do plugin local `mauriciotp/themes` (`~/.local/share/noctalia/plugins/themes`, painel `themes.luau`; inspiração: um print de outro setup). Uma linha por tema, com a cor e a paleta; a selecionada vira um cartão com o nome grande e a prévia do papel de parede que o tema usaria, com degradê na borda esquerda (`theme-set --themes` e `--fades`, em `~/.cache/theme-set/thumbs`). ↑/↓ ou a roda navegam, Enter aplica. No launcher, `/theme` dá a mesma lista, simples (`provider.luau`). As paletas ficam escritas no `palettes.luau`, compartilhado pelos dois, porque o Noctalia só informa as cores do tema ativo; quem aplica é o `theme-set`. O tema vem com um papel de parede: o **último que esteve na tela com ele** (o que estava quando você saiu do tema, inclusive um escolhido pelo SUPER+CTRL+W), de qualquer pasta de tema, guardado em `~/.local/state/theme-set/<tema>`. Um da raiz, como o recém-baixado pelo Wallhaven (que aplica ao baixar), não é lembrado: ao voltar ao tema, volta o último guardado. **Emprestar um papel de parede de outro tema** (como no Omarchy): um link simbólico na pasta do tema, que conta no seletor e no sorteio sem duplicar o arquivo, ex.: `ln -s ../nord/wallhaven-ey7prw.jpg ~/Pictures/Wallpapers/catppuccin/`. Na primeira vez, ou se o arquivo sumiu, o script sorteia um da pasta do tema em `~/Pictures/Wallpapers/<tema>/` (pasta vazia ou ausente: só as cores mudam). **Trocar de papel de parede:** **SUPER+CTRL+W** abre um carrossel com as imagens do tema atual, links simbólicos inclusive (painel `wallpapers.luau` do plugin `mauriciotp/themes`; inspiração: um print de outro setup). A lista e as miniaturas vêm do `theme-set --wallpapers` e `--thumbs` (miniaturas em `~/.cache/theme-set/thumbs`, geradas só uma vez). ←/→ navega com animação, Enter aplica, a busca filtra pelo nome. O seletor do Noctalia (**SUPER+CTRL+ALT+W**, grade de miniaturas) também mostra **só a pasta do tema atual**, mas sem os links: o `theme-set` troca o `wallpaper.directory` do Noctalia (`noctalia msg config-set`, que grava no `settings.toml`). Tema sem papel de parede: a pasta inteira, com as subpastas juntas pelo botão **Flatten** do seletor, que o Noctalia guarda no `~/.local/state/noctalia/state.toml` (fora do repositório; numa instalação nova, ligue uma vez). Os baixados do Wallhaven ficam na raiz, sem tema (`download_dir` fixo no `config.toml`), até serem separados nas pastas dos temas; enquanto isso, não aparecem no seletor. O tema escolhido fica no `settings.toml` do Noctalia, fora do repositório.
+**Trocar de tema** (**SUPER+CTRL+T**): seletor do plugin local `mauriciotp/themes` (`~/.local/share/noctalia/plugins/themes`, painel `themes.luau`; inspiração: um print de outro setup).
+- Uma linha por tema, com a cor e a paleta. A selecionada vira um cartão com o nome grande e a prévia do papel de parede que o tema usaria, com degradê na borda esquerda (`theme-set --themes` e `--fades`, em `~/.cache/theme-set/thumbs`). ↑/↓ ou a roda navegam, Enter aplica.
+- No launcher, `/theme` dá a mesma lista, simples (`provider.luau`). As paletas ficam escritas no `palettes.luau`, compartilhado pelos dois, porque o Noctalia só informa as cores do tema ativo. Quem aplica é o `theme-set`.
+- **Papel de parede do tema:** o **último que esteve na tela com ele** (o que estava quando você saiu do tema, inclusive um escolhido pelo SUPER+CTRL+W), de qualquer pasta de tema, guardado em `~/.local/state/theme-set/<tema>`. Na primeira vez, ou se o arquivo sumiu, um sorteado de `~/Pictures/Wallpapers/<tema>/` (`catppuccin`, `nord`, `rose-pine`...; pasta vazia ou ausente: só as cores mudam). Um da raiz, como o recém-baixado pelo Wallhaven (que aplica ao baixar), não é lembrado: ao voltar ao tema, volta o último guardado.
+- **Emprestar um papel de parede de outro tema** (como no Omarchy): um link simbólico na pasta do tema, que conta no seletor e no sorteio sem duplicar o arquivo, ex.: `ln -s ../nord/wallhaven-ey7prw.jpg ~/Pictures/Wallpapers/catppuccin/`.
+
+**Trocar de papel de parede:**
+- **SUPER+CTRL+W:** carrossel com as imagens do tema atual, links simbólicos inclusive (painel `wallpapers.luau` do mesmo plugin; inspiração: um print de outro setup). A lista e as miniaturas vêm do `theme-set --wallpapers` e `--thumbs` (em `~/.cache/theme-set/thumbs`, geradas só uma vez). ←/→ navega com animação, Enter aplica, a busca filtra pelo nome.
+- **SUPER+CTRL+ALT+W:** a grade de miniaturas do Noctalia. Também mostra **só a pasta do tema atual**, mas sem os links: o `theme-set` troca o `wallpaper.directory` do Noctalia (`noctalia msg config-set`, que grava no `settings.toml`). Tema sem papel de parede: a pasta inteira, com as subpastas juntas pelo botão **Flatten** do seletor, que o Noctalia guarda no `~/.local/state/noctalia/state.toml` (fora do repositório; numa instalação nova, ligue uma vez).
+- **Wallhaven** (SUPER+CTRL+SHIFT+W): os baixados ficam na raiz, sem tema (`download_dir` fixo no `config.toml`), até serem separados nas pastas dos temas. Enquanto isso, não aparecem no seletor.
+
+O tema escolhido fica no `settings.toml` do Noctalia, fora do repositório.
 
 Quero que os dotfiles funcionem **com e sem** o Noctalia. Por isso cada arquivo de tema está no repositório com o Mocha, de um destes dois jeitos:
 
@@ -176,7 +187,7 @@ Na prática:
 
 - No meio, a hora empilhada (horas na cor de destaque, minutos claros), o único elemento grande.
 - Em cima, à esquerda, a data e o clima com previsão de 3 dias; à direita, suspender, reiniciar e desligar.
-- Embaixo, a música tocando num cartão (MPRIS; some sem player), o campo de senha compacto e CPU, GPU e RAM em texto.
+- Embaixo, a música tocando num cartão (MPRIS, o padrão dos players no Linux; some sem player), o campo de senha compacto e CPU, GPU e RAM em texto.
 - Margem de 60 px das bordas, base comum embaixo (y = 1020), cartão só no que é interativo, cores só do tema. O clima usa a cidade do Noctalia (`[location]`), que fica fora do repositório.
 - O Noctalia não deixa escolher o peso da fonte (sai em negrito), nem pôr barra de progresso na música ou uptime no monitor.
 
@@ -194,7 +205,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
 
 ### Workspaces e monitores
 
-- **Dez workspaces por tela.** Cada tela tem um bloco de 10, na ordem de `screens.order` no `variables.lua`: monitor **1–10**, TV **11–20**. Com o QHD, ele fica com o 1–10, o monitor passa a 11–20 e a TV a 21–30 (as janelas mudam de número sozinhas). Na barra, cada tela numera os seus de 1 a 10 (a TV não mostra 11–20).
+- **Dez workspaces por tela.** Cada tela tem um bloco de 10, na ordem de `screens.order` no `variables.lua`: monitor **1–10**, TV **11–20**. Com o monitor QHD (2560×1440, futuro), ele fica com o 1–10, o monitor passa a 11–20 e a TV a 21–30 (as janelas mudam de número sozinhas). Na barra, cada tela numera os seus de 1 a 10 (a TV não mostra 11–20).
 - **Nenhum app tem número fixo:** a janela abre no workspace em que você está, inclusive o Big Picture. A exceção são os jogos, que abrem no 10 da tela.
 - **SUPER+número** vai para o workspace da tela em foco; a tecla 0 é o 10. **SUPER+ALT+número** vai à próxima tela, em ciclo. A barra mostra sempre o 1–5 de cada tela, mesmo vazios (regras `persistent`; a quantidade é `persistent_workspaces` no `variables.lua`), e do 6 ao 10 só os que têm janela.
 - **Workspaces especiais** abrem por cima de tudo, e a mesma tecla os esconde. Se o app não está rodando, a tecla abre; se está em outro workspace, traz. Só o que é de olhar e fechar fica num especial (como no Omarchy); os apps de cada um ficam na tabela `toggles` do `hypr/variables.lua`:
@@ -219,7 +230,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
 
 ### Atalhos principais
 
-A lista completa está sempre a um **SUPER+F1** de distância, porque ela é gerada a partir das descrições do `hypr/hyprland/keybinds.lua`. Ela abre no painel do plugin local `mauriciotp/keybinds` (`~/.local/share/noctalia/plugins/keybinds`): três colunas com as categorias na ordem do `keybinds.lua`, as teclas à esquerda em pílulas coloridas pelo tipo (Super, Ctrl, Shift e Alt cada um com uma cor do tema; números, mouse e mídia em tons suaves, como no kenn/keybind-cheatsheet), a mesma ação com várias teclas numa linha só e os atalhos numerados juntos ("Go to N", Super 1–0). As colunas são equilibradas na ordem de leitura: uma categoria longa continua na coluna seguinte ("cont."), com pelo menos três linhas de cada lado. As descrições quebram linha em vez de serem cortadas. A busca filtra por categoria, ação e teclas, e Esc fecha. A lista vem do `keybinds --tsv`, relida a cada abertura, então um atalho novo aparece sem reiniciar o Noctalia. No terminal, `keybinds` mostra a mesma lista num fzf.
+A lista completa está sempre a um **SUPER+F1** de distância, porque ela é gerada a partir das descrições do `hypr/hyprland/keybinds.lua`. Ela abre no painel do plugin local `mauriciotp/keybinds` (`~/.local/share/noctalia/plugins/keybinds`): três colunas com as categorias na ordem do `keybinds.lua`, as teclas à esquerda em pílulas coloridas pelo tipo (Super, Ctrl, Shift e Alt cada um com uma cor do tema; números, mouse e mídia em tons suaves, como no [kenn/keybind-cheatsheet](https://github.com/noctalia-dev/community-plugins/tree/main/keybind-cheatsheet)), a mesma ação com várias teclas numa linha só e os atalhos numerados juntos ("Go to N", Super 1–0). As colunas são equilibradas na ordem de leitura: uma categoria longa continua na coluna seguinte ("cont."), com pelo menos três linhas de cada lado. As descrições quebram linha em vez de serem cortadas. A busca filtra por categoria, ação e teclas, e Esc fecha. A lista vem do `keybinds --tsv`, relida a cada abertura, então um atalho novo aparece sem reiniciar o Noctalia. No terminal, `keybinds` mostra a mesma lista num fzf.
 
 **Hyprland** (SUPER = tecla Windows)
 
@@ -311,7 +322,7 @@ sudo pacman -S --needed \
   steam lib32-nvidia-utils gamescope gamemode mangohud
 ```
 
-Um ajudante para o AUR (paru) e os pacotes que só existem lá:
+Um ajudante para o AUR, o repositório da comunidade (paru), e os pacotes que só existem lá:
 
 ```sh
 sudo pacman -S --needed base-devel
@@ -417,7 +428,7 @@ O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o g
 1. Steam → **Adicionar um jogo** → **Adicionar um jogo não-Steam** → marque **ES-DE**.
 2. Nas propriedades, **sem** opções de inicialização: o gamemode vem de cada emulador.
 
-**Plataforma nova:** crie `~/Games/Emulators/<Plataforma>/{ROMs,Updates,DLC,Mods}`; copie o bloco `<system>` do pacote (`/usr/share/es-de/resources/systems/linux/es_systems.xml`) para o `es_systems.xml.tmpl`, troque o `<path>` para a pasta `ROMs`. Antes, veja se o emulador tem a opção de gamemode (o Lichii e o RetroArch têm) e ligue nela. Se não tiver, crie no `es_find_rules.xml.tmpl` um emulador `GAMEMODERUN` com a regra `systempath` `gamemoderun` e ponha `%PRECOMMAND_GAMEMODERUN%` antes do `%EMULATOR_...%`. Se o emulador for um AppImage em `Emulators/Apps`, acrescente a regra dele no `es_find_rules.xml.tmpl`. A doc completa está no `INSTALL.md` do ES-DE (seções es_systems.xml e es_find_rules.xml).
+**Plataforma nova:** crie `~/Games/Emulators/<Plataforma>/{ROMs,Updates,DLC,Mods}`; copie o bloco `<system>` do pacote (`/usr/share/es-de/resources/systems/linux/es_systems.xml`) para o `es_systems.xml.tmpl`, troque o `<path>` para a pasta `ROMs`. Antes, veja se o emulador tem a opção de gamemode (o Lichii e o RetroArch têm) e ligue nela. Se não tiver, crie no `es_find_rules.xml.tmpl` um emulador `GAMEMODERUN` com a regra `systempath` `gamemoderun` e ponha `%PRECOMMAND_GAMEMODERUN%` antes do `%EMULATOR_...%`. Se o emulador for um AppImage em `Emulators/Apps`, acrescente a regra dele no `es_find_rules.xml.tmpl`. A doc completa está no [`INSTALL.md` do ES-DE](https://gitlab.com/es-de/emulationstation-de/-/blob/master/INSTALL.md) (seções es_systems.xml e es_find_rules.xml).
 
 ### 8. Recomps (opcional)
 
@@ -452,7 +463,7 @@ Saves em `~/.local/share/longshot/save`, fora da pasta do jogo: copie antes de c
 
 1. Baixe o `mkw-recomp-*-x86_64.AppImage` para `~/Games/Recomps/Builders/` e rode (`chmod +x` antes).
 2. No launcher, escolha a pasta `~/Games/Recomps/mkw-recomp` e monte o jogo a partir do `.nup` em `~/Games/Emulators/Switch2/ROMs/`. O caminho fica em `game_dir`, no `~/.local/share/mkw-recomp/mkw.ini`.
-3. Copie o ícone para a pasta do jogo (a entrada do menu aponta para ele): `cd /tmp && ~/Games/Recomps/Builders/mkw-recomp-*.AppImage --appimage-extract mkw-recomp.png && cp squashfs-root/mkw-recomp.png ~/Games/Recomps/mkw-recomp/`.
+3. Copie o ícone para a pasta do jogo (a entrada do menu aponta para ele), extraído do próprio AppImage (SquashFS), sem executá-lo: `7z e ~/Games/Recomps/Builders/mkw-recomp-*.AppImage mkw-recomp.png -o"$HOME/Games/Recomps/mkw-recomp"`.
 
 | Para quê | Como |
 |---|---|
@@ -522,9 +533,14 @@ busctl call org.freedesktop.Accounts /org/freedesktop/Accounts/User$(id -u) \
   org.freedesktop.Accounts.User SetIconFile s /caminho/da/foto.jpg
 ```
 
-**Prévia sem sair da sessão:** o compositor do greeter roda numa janela do Hyprland. Num workspace vazio, com uma pasta de estado de teste (um `greeter.toml` sem o `[output]` e, para as cores e o papel de parede, o `sync.toml` e as imagens de `/run/user/$(id -u)/noctalia-greeter-sync/`, que o último sync deixa):
+**Prévia sem sair da sessão:** o compositor do greeter roda numa janela do Hyprland. Ele lê uma pasta de estado de teste, com um `greeter.toml` sem o bloco `[output]` e, para as cores e o papel de parede, o que o último sync deixou em `/run/user/$(id -u)/noctalia-greeter-sync/` (a pasta só existe depois de um sync). Num workspace vazio:
 
 ```sh
+noctalia msg greeter-sync     # cria ou atualiza a pasta do sync
+mkdir -p /tmp/greeter-teste
+awk '/^\[output\]/{skip=1;next} skip && /^\[/{skip=0} !skip' \
+  ~/.local/share/chezmoi/system/noctalia-greeter/greeter.toml > /tmp/greeter-teste/greeter.toml
+cp -r "/run/user/$(id -u)/noctalia-greeter-sync/." /tmp/greeter-teste/
 NOCTALIA_GREETER_STATE_DIR=/tmp/greeter-teste GREETER_BIN=/usr/bin/noctalia-greeter \
   timeout 15 noctalia-greeter-compositor --
 ```
