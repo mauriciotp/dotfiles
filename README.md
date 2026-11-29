@@ -22,6 +22,8 @@ Se estiver perdido, vá direto para [Manutenção: o ciclo básico](#o-ciclo-bá
   - [Workspaces e monitores](#workspaces-e-monitores)
   - [Atalhos principais](#atalhos-principais)
 - [Instalação numa máquina nova](#instalação-numa-máquina-nova)
+  - [1. Pacotes](#1-pacotes) · [2. Aplicar](#2-aplicar-os-dotfiles) · [3. zsh](#3-zsh-como-shell-padrão) · [4. Ajustes](#4-ajustes-desta-máquina) · [5. Primeira abertura](#5-primeira-abertura-de-cada-programa)
+  - Opcionais: [6. Lichii](#6-emulador-lichii-opcional) · [7. ES-DE](#7-es-de-os-emuladores-num-só-lugar-opcional) · [8. Recomps](#8-recomps-opcional) · [9. Bruno](#9-bruno-opcional) · [10. Tela de login](#10-tela-de-login-noctalia-greeter-opcional)
 - [Manutenção](#manutenção)
   - [Como o chezmoi pensa](#como-o-chezmoi-pensa)
   - [O ciclo básico](#o-ciclo-básico)
@@ -70,7 +72,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   └── starship-palette.toml    paleta Catppuccin Mocha padrão do Starship
 ├── run_onchange_after_bat-cache.sh.tmpl   monta o cache de temas do bat
 ├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty)
-├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 9)
+├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch 2)
 ├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh)
 ├── dot_zshenv                   ~/.zshenv: só aponta o ZDOTDIR para ~/.config/zsh
@@ -119,7 +121,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 
 **zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `aliases`, `tools` (starship, zoxide, fzf, mise, bat como `man`) e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
 
-O login é pelo Noctalia Greeter ([instalação, seção 9](#9-tela-de-login-noctalia-greeter-opcional)). Sem ele, o `.zprofile` abre o Hyprland sozinho ao fazer login no **tty1** (continua valendo como reserva).
+O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-noctalia-greeter-opcional)). Sem ele, o `.zprofile` abre o Hyprland sozinho ao fazer login no **tty1** (continua valendo como reserva).
 
 ### Scripts em ~/.local/bin
 
@@ -188,11 +190,11 @@ chezmoi apply ~/.config/noctalia/config.toml
 
 Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra os widgets (atrás das janelas: use um workspace vazio) e `noctalia msg lockscreen-widgets-exit` fecha.
 
-**Tela de login** (Noctalia Greeter): a mesma família visual, com o login em destaque. Papel de parede e cores do tema atual pelo Sync do Noctalia, desfoque e véu como os da tela de bloqueio, energia no mesmo canto, teclado do Hyprland, só no DP-2. Config em `system/noctalia-greeter/greeter.toml`, comentada; instalação e manutenção na [seção 9](#9-tela-de-login-noctalia-greeter-opcional). A foto vem do AccountsService (veja lá).
+**Tela de login** (Noctalia Greeter): a mesma família visual, com o login em destaque. Papel de parede e cores do tema atual pelo Sync do Noctalia, desfoque e véu como os da tela de bloqueio, energia no mesmo canto, teclado do Hyprland, só no DP-2. Config em `system/noctalia-greeter/greeter.toml`, comentada; instalação e manutenção na [seção 10](#10-tela-de-login-noctalia-greeter-opcional). A foto vem do AccountsService (veja lá).
 
 ### Workspaces e monitores
 
-- **Dez workspaces por tela.** Cada tela tem um bloco de 10, na ordem de `screens.order` no `variables.lua`: monitor **1–10**, TV **11–20**. Com o QHD, ele fica com o 1–10, o monitor passa a 11–20 e a TV a 21–30 (as janelas mudam de número sozinhas). A barra mostra 1–10 em todas.
+- **Dez workspaces por tela.** Cada tela tem um bloco de 10, na ordem de `screens.order` no `variables.lua`: monitor **1–10**, TV **11–20**. Com o QHD, ele fica com o 1–10, o monitor passa a 11–20 e a TV a 21–30 (as janelas mudam de número sozinhas). Na barra, cada tela numera os seus de 1 a 10 (a TV não mostra 11–20).
 - **Nenhum app tem número fixo:** a janela abre no workspace em que você está, inclusive o Big Picture. A exceção são os jogos, que abrem no 10 da tela.
 - **SUPER+número** vai para o workspace da tela em foco; a tecla 0 é o 10. **SUPER+ALT+número** vai à próxima tela, em ciclo. A barra mostra sempre o 1–5 de cada tela, mesmo vazios (regras `persistent`; a quantidade é `persistent_workspaces` no `variables.lua`), e do 6 ao 10 só os que têm janela.
 - **Workspaces especiais** abrem por cima de tudo, e a mesma tecla os esconde. Se o app não está rodando, a tecla abre; se está em outro workspace, traz. Só o que é de olhar e fechar fica num especial (como no Omarchy); os apps de cada um ficam na tabela `toggles` do `hypr/variables.lua`:
@@ -206,7 +208,10 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
   Para tirar uma janela do especial e pô-la no workspace normal: **SUPER+CTRL+SHIFT+↓**.
 - **Discord (SUPER+SHIFT+D) e Obsidian (SUPER+SHIFT+O)** são janelas normais: a tecla abre o app ou vai até a janela dele, onde ela estiver (`launch-or-focus`).
 - **A TV começa desligada no Hyprland** porque, em espera, ela continua "conectada" pelo HDMI. **SUPER+ALT+O** (`tv-toggle`) a liga e desliga; ela é uma tela como as outras. Ao desligar, os workspaces dela com janelas vão para o monitor, aparecem como "TV 3" e voltam quando ela religa. Um reload da config não a desliga.
-- **Jogos** abrem no **10 da tela em foco** (SUPER+0), um workspace só deles: no monitor o 10, na TV o 10 dela (id 20). Eles ganham VRR, permissão de tearing e tela que não apaga. As regras ficam em `hypr/hyprland/apps/games.lua`, no padrão de tags, sem eventos (formato do CachyOS): a lista de classes da tag `game` (`steam_app_*`, `gamescope`, `*.exe`, recomps) e, no Lichii, só a janela principal com um jogo rodando, pelo título. Dos `.exe`, instaladores, atualizadores e launchers de loja (Battle.net, EA, Ubisoft, GOG, Rockstar) não contam como jogo. O gamescope ganha os efeitos de jogo, mas fica no workspace onde abriu: o Big Picture no gamescope nasce no workspace que a tela pedida mostra. Assim o jogo nunca cai em cima do Big Picture: só cabe uma janela em tela cheia por workspace. As janelas da Steam nascem flutuando (`apps/steam.lua`, como no Omarchy), e o Big Picture fica em tela cheia no workspace onde abriu. Com um jogo aberto, a Steam do desktop aparece pela overlay (Shift+Tab) ou trocando de workspace.
+- **Jogos** abrem no **10 da tela em foco** (SUPER+0), um workspace só deles: no monitor o 10, na TV o 10 dela (id 20). Eles ganham VRR (taxa de atualização variável), permissão de tearing e tela que não apaga.
+- **Quem é jogo:** as regras ficam em `hypr/hyprland/apps/games.lua`, no padrão de tags (formato do CachyOS): a lista de classes da tag `game` (`steam_app_*`, `gamescope`, `*.exe`, recomps) e, no Lichii, só a janela principal com um jogo rodando, pelo título. Instaladores, atualizadores e launchers de loja (Battle.net, EA, Ubisoft, GOG, Rockstar) não contam como jogo.
+- **Gamescope:** ganha os efeitos de jogo, mas não vai para o 10. O do `steam-bigpicture` vai para o workspace que a tela pedida mostra, mesmo que o foco tenha mudado de tela enquanto ele abria (recado `GAMESCOPE_TARGET`, por evento). Assim o jogo nunca cai em cima do Big Picture, porque só cabe uma janela em tela cheia por workspace.
+- **Steam:** as janelas nascem flutuando (`apps/steam.lua`, como no Omarchy), e o Big Picture fica em tela cheia no workspace onde abriu. Com um jogo aberto, a Steam do desktop aparece pela overlay (Shift+Tab) ou trocando de workspace.
 - **HDR só na TV:** o Hyprland troca a TV para HDR quando um jogo HDR fica em tela cheia e volta ao SDR ao sair (`cm_auto_hdr`); o monitor nunca liga HDR (`supports_hdr = -1`). O jogo pede HDR pelo `hdr` (GE-Proton) ou pelo Big Picture no gamescope (`steam-bigpicture --gamescope`); o HDR em si se liga no menu do jogo.
 - **Monitor QHD futuro:** ponha a conexão em `screens.qhd` no `variables.lua` e o modo em `hyprland/monitors.lua`; `utils/workspaces.lua` renumera o resto sozinho.
 
@@ -247,7 +252,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+N | central de controle do Noctalia (SUPER+CTRL+A: áudio; SUPER+CTRL+B: bluetooth) |
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+V | histórico da área de transferência |
-| SUPER+CTRL+W / ALT+W / SHIFT+W | trocar entre os papéis de parede do tema atual (carrossel) / o mesmo no seletor do Noctalia (grade) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
+| SUPER+CTRL+W / SUPER+CTRL+ALT+W / SUPER+CTRL+SHIFT+W | trocar entre os papéis de parede do tema atual (carrossel) / o mesmo no seletor do Noctalia (grade) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
 | SUPER+CTRL+T | trocar o tema (cores de tudo + papel de parede da pasta do tema) |
 | SUPER+CTRL+M / SUPER+CTRL+SHIFT+M | mudo / microfone mudo |
 | SUPER+Escape | bloquear a tela (SUPER+ALT+Escape: volta o bloqueio se o Noctalia cair) |
@@ -291,16 +296,19 @@ Pré-requisito: um Arch Linux instalado, com usuário, rede, `sudo` e o driver d
 
 ### 1. Pacotes
 
-Pacotes dos repositórios oficiais:
+Antes, ligue o repositório **multilib** (a Steam está nele): descomente as duas linhas `[multilib]` e `Include = /etc/pacman.d/mirrorlist` em `/etc/pacman.conf` e rode `sudo pacman -Syu`.
+
+Pacotes dos repositórios oficiais (os scripts usam `jq`, `notify-send` do `libnotify` e `magick` do `imagemagick`; os atalhos dos apps abrem os da quarta linha):
 
 ```sh
 sudo pacman -S --needed \
-  git chezmoi github-cli \
+  git chezmoi github-cli jq libnotify imagemagick \
   zsh zsh-autosuggestions zsh-syntax-highlighting starship zoxide \
-  fzf fd ripgrep bat eza yazi lazygit neovim tmux ghostty \
+  fzf fd ripgrep bat eza yazi lazygit neovim tmux ghostty btop \
+  firefox spotify-launcher discord obsidian obs-studio \
   hyprland uwsm xdg-desktop-portal-hyprland noctalia wl-clipboard \
   ttf-jetbrains-mono-nerd mise 7zip fuse2 \
-  steam gamescope gamemode mangohud
+  steam lib32-nvidia-utils gamescope gamemode mangohud
 ```
 
 Um ajudante para o AUR (paru) e os pacotes que só existem lá:
@@ -329,7 +337,7 @@ O que esse comando faz:
 1. clona `github.com/mauriciotp/dotfiles` em `~/.local/share/chezmoi`, a **fonte**;
 2. copia cada arquivo para o lugar certo em `~`, o **destino**;
 3. clona o TPM em `~/.config/tmux/plugins/tpm` (pelo `.chezmoiexternal.toml`);
-4. roda o script que monta o cache de temas do bat.
+4. roda os scripts `run_onchange_`: o cache de temas do bat e os apps padrão do `xdg-open` (pastas no yazi).
 
 Quer ver antes o que ele vai fazer? Rode em dois passos:
 
@@ -345,11 +353,11 @@ chezmoi apply -v            # aplica, mostrando cada arquivo
 chsh -s /usr/bin/zsh
 ```
 
-Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland sozinho, pelo uwsm (até instalar a tela de login, na [seção 9](#9-tela-de-login-noctalia-greeter-opcional)).
+Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland sozinho, pelo uwsm (até instalar a tela de login, na [seção 10](#10-tela-de-login-noctalia-greeter-opcional)).
 
 ### 4. Ajustes desta máquina
 
-- **Telas:** confira os nomes em `hyprctl monitors all` e ajuste `~/.config/hypr/monitors.lua` com `chezmoi edit ~/.config/hypr/monitors.lua`.
+- **Telas:** confira os nomes em `hyprctl monitors all`, ponha-os em `screens` no `variables.lua` (`chezmoi edit ~/.config/hypr/variables.lua`) e ajuste os modos em `chezmoi edit ~/.config/hypr/hyprland/monitors.lua`.
 - **Sem NVIDIA, ou numa VM:** comente as três linhas da NVIDIA em `~/.config/uwsm/env`.
 
 ### 5. Primeira abertura de cada programa
@@ -394,7 +402,7 @@ O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que
 
 Os `.nup` já trazem uma atualização: o `[v131072]` no nome é a versão dela (o README do Hookshot pede o Zelda com "update v131072"). Por isso eles ficam em `ROMs/`, não em `Updates/`. Para uma plataforma nova, repita a pasta com as mesmas quatro subpastas.
 
-### 6b. ES-DE: os emuladores num só lugar (opcional)
+### 7. ES-DE: os emuladores num só lugar (opcional)
 
 O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e abre cada um no emulador certo. Os arquivos em `~/ES-DE/custom_systems/` vêm deste repositório:
 
@@ -411,7 +419,7 @@ O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o g
 
 **Plataforma nova:** crie `~/Games/Emulators/<Plataforma>/{ROMs,Updates,DLC,Mods}`; copie o bloco `<system>` do pacote (`/usr/share/es-de/resources/systems/linux/es_systems.xml`) para o `es_systems.xml.tmpl`, troque o `<path>` para a pasta `ROMs`. Antes, veja se o emulador tem a opção de gamemode (o Lichii e o RetroArch têm) e ligue nela. Se não tiver, crie no `es_find_rules.xml.tmpl` um emulador `GAMEMODERUN` com a regra `systempath` `gamemoderun` e ponha `%PRECOMMAND_GAMEMODERUN%` antes do `%EMULATOR_...%`. Se o emulador for um AppImage em `Emulators/Apps`, acrescente a regra dele no `es_find_rules.xml.tmpl`. A doc completa está no `INSTALL.md` do ES-DE (seções es_systems.xml e es_find_rules.xml).
 
-### 7. Recomps (opcional)
+### 8. Recomps (opcional)
 
 Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder de cada projeto monta o jogo **a partir da sua cópia** (por exemplo, um `.nup` em `~/Games/Emulators/Switch2/ROMs/`). Nem o builder nem o jogo ficam no repositório.
 
@@ -460,9 +468,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `$builder` no `mkw-rec
 4. Copie o `.desktop.tmpl` do Longshot em `private_dot_local/private_share/applications/`, com o nome `<classe>.desktop.tmpl`, e troque os caminhos. O padrão do `Exec` é `gamemoderun <AppImage> --play`. Valide com `desktop-file-validate`.
 5. Se o jogo foi montado em outro lugar: com ele fechado, `mv` da pasta para `~/Games/Recomps/<projeto>`, e troque o caminho na configuração do builder e na entrada que o builder criou.
 
----
-
-### 8. Bruno (opcional)
+### 9. Bruno (opcional)
 
 Cliente de APIs (bruno.com), em AppImage fora do repositório. O atalho de menu só aparece com o arquivo no lugar. O AppImage precisa do `fuse2` (lista de pacotes acima):
 
@@ -480,7 +486,7 @@ done
 
 Para atualizar, baixe a versão nova por cima do `bruno.AppImage`. O atalho abre o Bruno em X11 (`--ozone-platform=x11`): no Wayland, a versão 4.3.0 (Electron 37) não abre a janela.
 
-### 9. Tela de login: Noctalia Greeter (opcional)
+### 10. Tela de login: Noctalia Greeter (opcional)
 
 Tela de login do greetd com a cara do Noctalia: papel de parede e paleta do tema atual (Sync), o mesmo teclado do Hyprland e direto no usuário e na sessão do uwsm. Sem ela, o login é o de texto no tty1, e o `.zprofile` abre o Hyprland (continua valendo como reserva). A config é `system/noctalia-greeter/greeter.toml`, comentada; plano e decisões no vault (`planos/2026-11-26-noctalia-greeter.md`).
 
@@ -526,6 +532,8 @@ NOCTALIA_GREETER_STATE_DIR=/tmp/greeter-teste GREETER_BIN=/usr/bin/noctalia-gree
 O aviso "Login service is unavailable" é só da prévia (sem o greetd). A janela se chama `WL-1`: renomeie para ela as entradas `[appearance.wallpapers.DP-2]`.
 
 **Mudar a config:** edite o `greeter.toml` do repositório, rode o `install` acima de novo e `sudo systemctl restart greetd` (fora da sessão: ele derruba o login atual). **Se o login quebrar:** Ctrl+Alt+F2, entre e rode `sudo systemctl disable --now greetd` (e `sudo systemctl enable getty@tty1`, se o tiver desligado); no próximo boot volta o login de texto no tty1. Logs: `journalctl -b -u greetd`.
+
+---
 
 ## Manutenção
 
@@ -699,7 +707,7 @@ O `xdg-open` (usado pelos apps em "abrir pasta", "abrir com o padrão" etc.) lê
 ```sh
 xdg-mime query filetype ARQUIVO            # o tipo (ex.: image/png)
 xdg-mime query default image/png           # quem abre hoje
-chezmoi edit ~/.local/share/chezmoi/run_onchange_after_mime-defaults.sh
+"$EDITOR" "$(chezmoi source-path)/run_onchange_after_mime-defaults.sh"   # script não tem destino: o chezmoi edit não o aceita
 chezmoi apply                              # o script roda de novo porque mudou
 ```
 
@@ -778,7 +786,7 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | TPM | sozinho a cada 4 semanas no `chezmoi apply`, ou `chezmoi apply -R` | — |
 | GE-Proton | `update-ge-proton` | reinicie a Steam e escolha a versão nova no jogo |
 | Go / Node | `mise upgrade` | — |
-| Tema | troque no Noctalia (SUPER+vírgula) | nada: os arquivos de tema não geram diff |
+| Tema | **SUPER+CTRL+T** (ou `theme-set <Tema>`) | nada: os arquivos de tema não geram diff |
 
 ### Quando algo dá errado
 
@@ -811,4 +819,4 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | temas do GTK, OBS, Heroic e Obsidian | gerados pelo Noctalia e nunca estiveram no repositório |
 | plugins do tmux e do Neovim | baixados pelo TPM e pelo lazy.nvim |
 | `/etc`, boot, lista de pacotes | fora do `~`; a lista de pacotes está documentada na [Instalação](#1-pacotes) |
-| AppImages e jogos | grandes e binários; veja a [instalação do Lichii](#6-emulador-lichii-opcional), a dos [recomps](#7-recomps-opcional) e a do [Bruno](#8-bruno-opcional). Os jogos dos recomps são gerados da sua cópia e nunca podem ir para um repositório público |
+| AppImages e jogos | grandes e binários; veja a [instalação do Lichii](#6-emulador-lichii-opcional), a dos [recomps](#8-recomps-opcional) e a do [Bruno](#9-bruno-opcional). Os jogos dos recomps são gerados da sua cópia e nunca podem ir para um repositório público |

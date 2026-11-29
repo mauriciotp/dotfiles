@@ -1,6 +1,6 @@
 # Noctalia Greeter (greetd): a tela de login antes da sessão. Instalado em
 # /var/lib/noctalia-greeter/greeter.toml, dono greeter:greeter (passo a passo no
-# README, seção 9 da instalação). Opções conferidas na versão 1.7.1
+# README, seção 10 da instalação). Opções conferidas na versão 1.7.1
 # (examples/greeter.toml e docs/user/ do noctalia-dev/noctalia-greeter).
 #
 # Mesma família da tela de bloqueio: papel de parede borrado com véu na cor do
