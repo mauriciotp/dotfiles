@@ -16,6 +16,16 @@
 # Em outra tela, roda o comando como está: o HDR é só na TV, e forçar HDR numa
 # tela SDR dá cores lavadas ou trava alguns jogos (README do GE-Proton).
 #
+# Dentro do gamescope (Big Picture do steam-bigpicture --gamescope), também roda
+# como está: o HDR vem do próprio gamescope (--hdr-enabled, pela camada WSI), e
+# lá não há Wayland para o jogo (o gamescope apaga o WAYLAND_DISPLAY e só
+# oferece o XWayland dele). O SDL_VIDEODRIVER=wayland impediria um jogo nativo
+# de abrir, e o PROTON_ENABLE_WAYLAND não teria onde se conectar. Assim o mesmo
+# "hdr gamemoderun %command%" serve pelo desktop e pelo gamescope. Sinal: o
+# XDG_CURRENT_DESKTOP=gamescope, o mesmo do ScopeBuddy (Bazzite); o gamescope
+# 3.17 o define mesmo aninhado no Hyprland, junto com o GAMESCOPE_WAYLAND_DISPLAY
+# (o que a Steam olha), aceito também (testado em 2026-11-30).
+#
 # O HDR em si é ligado no menu do jogo. Precisa do GE-Proton ou do
 # Proton-CachyOS: os Protons da Valve não têm o driver Wayland do Wine, e por
 # eles o HDR só sai pelo Big Picture no gamescope (steam-bigpicture --gamescope).
@@ -32,6 +42,11 @@ readonly HDR_VARS=(PROTON_ENABLE_WAYLAND=1 PROTON_FORCE_HDR=1 SDL_VIDEODRIVER=wa
 usage() {
     echo "Usage: hdr [--dry-run] <command>" >&2
     exit 1
+}
+
+# Dentro do gamescope? (veja o topo)
+in_gamescope() {
+    [[ ${XDG_CURRENT_DESKTOP:-} == gamescope || -n ${GAMESCOPE_WAYLAND_DISPLAY:-} ]]
 }
 
 # A tela em foco; vazio se o Hyprland não responder
@@ -52,7 +67,11 @@ main() {
     [[ -r ${SCREENS_ENV} ]] && source "${SCREENS_ENV}"
 
     local focused vars=()
-    focused=$(focused_monitor)
+    if in_gamescope; then
+        focused=gamescope
+    else
+        focused=$(focused_monitor)
+    fi
     if [[ ${focused} == "${TV}" ]]; then
         if [[ " $* " == *"/steamapps/common/Proton"* ]]; then
             notify-send -a hdr "No HDR with this Proton" \
