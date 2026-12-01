@@ -5,20 +5,28 @@
      Os jogos ficam em /mnt/games/emulation/roms/<sistema>. Um sistema com o
      mesmo <name> de um do pacote o substitui. -->
 <systemList>
-    <!-- Switch e Switch 2 num sistema só (o ES-DE 3.5 não tem o Switch 2):
-         substitui o do pacote, que procura os jogos em %ROMPATH%/switch
-         (~/ROMs, que não existe), e aceita também os .nup do Switch 2. O
-         Lichii abre os dois e vem primeiro (-f tela cheia, -g abre o jogo);
-         Eden e Ryujinx ficam como alternativas, como no pacote, só para os
-         jogos do Switch. -->
+    <!-- Switch: substitui o do pacote, que procura os jogos em %ROMPATH%/switch
+         (~/ROMs, que não existe). O Lichii vem primeiro; Eden e Ryujinx ficam
+         como alternativas, como no pacote. -->
     <system>
         <name>switch</name>
         <fullname>Nintendo Switch</fullname>
         <path>/mnt/games/emulation/roms/switch</path>
-        <extension>.nca .NCA .nro .NRO .nso .NSO .nsp .NSP .xci .XCI .nup .NUP</extension>
+        <extension>.nca .NCA .nro .NRO .nso .NSO .nsp .NSP .xci .XCI</extension>
         <command label="Lichii (Standalone)">%EMULATOR_LICHII% -f -g %ROM%</command>
         <command label="Eden (Standalone)">%EMULATOR_EDEN% -f -g %ROM%</command>
         <command label="Ryujinx (Standalone)">%EMULATOR_RYUJINX% %ROM%</command>
+        <platform>switch</platform>
+        <theme>switch</theme>
+    </system>
+    <!-- Switch 2: não existe no ES-DE 3.5. Plataforma e tema do Switch.
+         O comando segue o do Eden no pacote (-f tela cheia, -g abre o jogo). -->
+    <system>
+        <name>switch2</name>
+        <fullname>Nintendo Switch 2</fullname>
+        <path>/mnt/games/emulation/roms/switch2</path>
+        <extension>.nup .NUP</extension>
+        <command label="Lichii (Standalone)">%EMULATOR_LICHII% -f -g %ROM%</command>
         <platform>switch</platform>
         <theme>switch</theme>
     </system>
