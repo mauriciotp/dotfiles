@@ -422,7 +422,7 @@ O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e
 
 | Arquivo | O que define |
 |---|---|
-| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch2` (Nintendo Switch 2), com os jogos em `/mnt/games/emulation/roms/switch2` (`.nup`) |
+| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch` (o do pacote procuraria em `~/ROMs`) e o `switch2` (Nintendo Switch 2), ambos no Lichii, com os jogos em `/mnt/games/emulation/roms/<system>` |
 | `es_find_rules.xml` | onde achar cada emulador (`LICHII`: o AppImage em `/mnt/games/emulation/emulators`, em X11) |
 
 O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o gamemode vem do próprio Lichii, só no jogo, não no ES-DE. O resto da config do ES-DE (`~/ES-DE/settings/es_settings.xml`, listas de jogos, imagens baixadas) é escrito pelo próprio ES-DE e fica fora do repositório.
