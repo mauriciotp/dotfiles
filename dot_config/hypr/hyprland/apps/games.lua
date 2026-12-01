@@ -1,6 +1,8 @@
 -- Jogos: a lista diz quem recebe a tag "game"; a definição diz o que a tag
--- faz (o padrão de tags do hyprland/rules.lua). Sem eventos, como no CachyOS
+-- faz (o padrão de tags do hyprland/rules.lua), por regras, como no CachyOS
 -- (github.com/CachyOS/cachyos-hyprland-settings, config/windowrules.conf).
+-- Eventos só onde a regra não alcança: o Lichii aberto pelo ES-DE e o gamescope
+-- do steam-bigpicture (mais abaixo).
 -- Os jogos vão para o 10 da tela em foco (SUPER+0), um workspace só deles.
 -- Assim o jogo nunca cai em cima do Big Picture (só cabe uma janela em tela
 -- cheia por workspace). O gamescope ganha os efeitos de jogo, mas fica onde
@@ -51,10 +53,15 @@ F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
 -- quando a janela abre, e o Lichii abre sem o nome do jogo (wiki do Hyprland,
 -- window-rules, "Static effects"). Então decide na abertura, pela linha de
 -- comando do processo (o AppRun do AppImage é um link direto para o binário,
--- os argumentos chegam inteiros; visto em 2026-12-01). A primeira janela do
--- processo é a do jogo; as outras são avisos e diálogos do Lichii.
-local lichii_game = {} ---@type table<string, true> janelas de jogo do Lichii
-local lichii_seen = {} ---@type table<integer, true> processos já com janela de jogo
+-- os argumentos chegam inteiros; visto em 2026-12-01). Toda janela do processo
+-- vai para o 10 (avisos e diálogos do Lichii são janelas próprias); só a
+-- primeira muda a tela.
+--
+-- Os r~10 (regra do ES-DE e dos jogos) e W.id(10) caem no mesmo workspace: o
+-- r~N pula os ids que uma regra de workspace prende a outra tela (Resolver.cpp
+-- do Hyprland 0.57), e o utils/workspaces.lua prende cada id do bloco à sua.
+local lichii_pids = {} ---@type table<integer, true> processos do Lichii com -g
+local lichii_game = {} ---@type table<string, true> janelas com um jogo rodando
 
 ---@param pid integer
 ---@return boolean
@@ -73,6 +80,14 @@ local function opened_with_game(pid)
 	return false
 end
 
+--- O título tem o nome do jogo (o mesmo critério da tag game, acima)
+---@param w HL.Window
+---@return boolean
+local function running_game(w)
+	local _, separators = (w.title or ""):gsub(" | ", "")
+	return separators >= 4
+end
+
 ---@param match fun(w: HL.Window): boolean
 ---@return HL.Window?
 local function find_window(match)
@@ -83,40 +98,70 @@ local function find_window(match)
 	end
 end
 
+--- Fim do jogo: o foco volta ao ES-DE, de novo em tela cheia (o jogo a tirou)
+local function back_to_esde()
+	local esde = find_window(function(o)
+		return o.class == "es-de"
+	end)
+	if not esde then
+		return
+	end
+	local sel = F.selector(esde)
+	hl.dispatch(hl.dsp.focus({ window = sel }))
+	if (esde.fullscreen or 0) == 0 then
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
+	end
+end
+
 hl.on("window.open", function(w)
 	if not w or w.class ~= "Lichii" or not opened_with_game(w.pid) then
 		return
 	end
-	local first = not lichii_seen[w.pid]
-	lichii_seen[w.pid] = true
-	if first then
-		lichii_game[w.address] = true
-	end
+	local first = not lichii_pids[w.pid]
+	lichii_pids[w.pid] = true
 	local target = W.id(10, w.monitor)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = first }))
 	end
 end)
 
--- Fim do jogo: volta ao ES-DE, que perdeu a tela cheia para o jogo. Fim do
--- ES-DE: volta ao Big Picture. No destroy, e não no close: no close a janela
--- ainda está na tela (animação de saída) e ainda em tela cheia.
+-- A janela do jogo é a que ganha o nome do jogo no título, e não a primeira do
+-- processo: o Lichii pode abrir um diálogo antes dela (Vulkan, firmware;
+-- main_window.cpp do Lichii). Quando o título perde o jogo, o jogo acabou: o
+-- Lichii volta à biblioteca, fora da tela cheia, por uns segundos antes de
+-- fechar (visto em 2026-12-01), e o ES-DE volta já nesse momento.
+hl.on("window.title", function(w)
+	if not w or w.class ~= "Lichii" or not lichii_pids[w.pid] then
+		return
+	end
+	if running_game(w) then
+		lichii_game[w.address] = true
+	elseif lichii_game[w.address] then
+		lichii_game[w.address] = nil
+		back_to_esde()
+	end
+end)
+
+-- O jogo fechou sem passar pela biblioteca (o Lichii caiu, por exemplo): volta
+-- ao ES-DE. O ES-DE fechou: volta ao Big Picture. No destroy, e não no close:
+-- no close a janela ainda está na tela (animação de saída) e em tela cheia. No
+-- destroy a janela ainda responde: o evento sai do destrutor dela, com a
+-- referência ainda válida (Window.cpp do Hyprland, WeakPtr.hpp da hyprutils).
 hl.on("window.destroy", function(w)
 	if not w then
 		return
 	end
-	if lichii_game[w.address] then
-		lichii_game[w.address] = nil
-		lichii_seen[w.pid] = nil
-		local esde = find_window(function(o)
-			return o.class == "es-de"
+	if w.class == "Lichii" then
+		if lichii_game[w.address] then
+			lichii_game[w.address] = nil
+			back_to_esde()
+		end
+		local pid, address = w.pid, w.address
+		local other = find_window(function(o)
+			return o.pid == pid and o.address ~= address
 		end)
-		if esde then
-			local sel = F.selector(esde)
-			hl.dispatch(hl.dsp.focus({ window = sel }))
-			if (esde.fullscreen or 0) == 0 then
-				hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
-			end
+		if not other then
+			lichii_pids[pid] = nil
 		end
 	elseif w.class == "es-de" then
 		local bp = find_window(function(o)
