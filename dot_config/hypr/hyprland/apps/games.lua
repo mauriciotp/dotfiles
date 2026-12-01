@@ -31,11 +31,60 @@ F.tagged_rule("game", {
 -- que ganha o nome do jogo (visto em 2026-11-13):
 --   sem jogo  "Lichii | build-160 | Clang 23.1.6"
 --   com jogo  "Lichii | build-160 | Clang 23.1.6 | Donkey Kong Bananza (64-bit) | Nvidia"
--- Aberto já com o jogo (pelo ES-DE), vai para o 10; aberto pelo menu, fica
--- onde está, e o jogo escolhido depois só ganha os efeitos.
+-- A tag é dinâmica: vale quando o título muda. O workspace não: a regra de
+-- workspace só olha o título de quando a janela abriu (wiki do Hyprland,
+-- window-rules, "Static effects"), e o Lichii abre sem o nome do jogo mesmo
+-- quando o ES-DE já passa o jogo. Quem leva ao 10 é o evento logo abaixo.
 F.tagged_rule("game", {
 	{ class = "^Lichii$", title = "^Lichii( \\| [^|]+){4,}$" },
 })
+
+-- Lichii aberto com um jogo (-g <jogo>, o comando do ES-DE): quando o título
+-- ganha o nome do jogo, a janela vai uma vez para o 10 da tela dela. Aberto
+-- pelo menu (sem -g), fica onde está, e o jogo escolhido depois só ganha os
+-- efeitos. O -g está na linha de comando da janela: o AppRun do AppImage é um
+-- link direto para o binário (visto em 2026-12-01).
+local W = require("utils.workspaces")
+local lichii_moved = {}
+
+---@param pid integer
+---@return boolean
+local function opened_with_game(pid)
+	local f = io.open("/proc/" .. pid .. "/cmdline", "rb")
+	if not f then
+		return false
+	end
+	local cmdline = f:read("a")
+	f:close()
+	for arg in cmdline:gmatch("[^%z]+") do
+		if arg == "-g" then
+			return true
+		end
+	end
+	return false
+end
+
+hl.on("window.title", function(w)
+	if not w or w.class ~= "Lichii" or lichii_moved[w.address] then
+		return
+	end
+	local _, separators = w.title:gsub(" | ", "")
+	if separators < 4 or not opened_with_game(w.pid) then
+		return
+	end
+	lichii_moved[w.address] = true
+	local target = W.id(10, w.monitor)
+	if w.workspace and w.workspace.id == target then
+		return
+	end
+	hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
+end)
+
+hl.on("window.destroy", function(w)
+	if w then
+		lichii_moved[w.address] = nil
+	end
+end)
 
 -- Jogos do Proton pelo Wayland (o caminho do HDR, PROTON_ENABLE_WAYLAND=1): o
 -- winewayland do GE-Proton marca a janela com a xdg_tag "proton-game" (visto no
