@@ -3,12 +3,12 @@
      (/usr/share/es-de/resources/systems/linux/es_find_rules.xml).
      Doc: INSTALL.md do ES-DE, seção es_find_rules.xml. -->
 <ruleList>
-    <!-- Lichii (fork do Eden): o AppImage fica em ~/Games/Emulators/Apps.
+    <!-- Lichii (fork do Eden): o AppImage fica em /mnt/games/emulation/emulators.
          Depois do "|" vem o comando de verdade: o Lichii roda em X11 (xcb),
          como na entrada do menu (caminho e variável em .chezmoidata.toml). -->
     <emulator name="LICHII">
         <rule type="staticpath">
-            <entry>~/{{ .lichii.appimage }}|env {{ .lichii.env }} {{ joinPath .chezmoi.homeDir .lichii.appimage }}</entry>
+            <entry>{{ .lichii.appimage }}|env {{ .lichii.env }} {{ .lichii.appimage }}</entry>
         </rule>
     </emulator>
 </ruleList>

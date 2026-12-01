@@ -387,33 +387,34 @@ Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland 
 
 ### 6. Emulador Lichii (opcional)
 
-O AppImage não fica no repositório. O atalho de menu só aparece quando o arquivo estiver no lugar certo:
+Os jogos ficam no disco `games`, montado em `/mnt/games` pelo `/etc/fstab` (fora do chezmoi). O AppImage não fica no repositório. O atalho de menu só aparece quando o arquivo estiver no lugar certo:
 
 ```sh
-mkdir -p ~/Games/Emulators/Apps ~/Games/Emulators/Switch2/{ROMs,Updates,DLC,Mods}
-mv ~/Downloads/<arquivo>.AppImage ~/Games/Emulators/Apps/lichii.AppImage
-chmod +x ~/Games/Emulators/Apps/lichii.AppImage
+mkdir -p /mnt/games/emulation/{emulators,bios,roms/switch2,extras/switch2/{updates,dlc,mods}}
+mv ~/Downloads/<arquivo>.AppImage /mnt/games/emulation/emulators/lichii.AppImage
+chmod +x /mnt/games/emulation/emulators/lichii.AppImage
 
 # ícone: extraído do próprio AppImage (é um arquivo SquashFS), sem executá-lo
 icon=usr/share/icons/hicolor/256x256/apps/io.github.zortos293.lichii.png
-7z e ~/Games/Emulators/Apps/lichii.AppImage "$icon" -o"$HOME/.local/share/icons/hicolor/256x256/apps"
+7z e /mnt/games/emulation/emulators/lichii.AppImage "$icon" -o"$HOME/.local/share/icons/hicolor/256x256/apps"
 ```
 
 O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Aberto pelo menu, o Lichii fica no workspace atual; com um jogo rodando, a janela vira jogo pelo título (tag `game`), e aberto já com o jogo (pelo ES-DE) vai para o 10. O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/eden/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
 
-**Pastas dos jogos de emulador** (em inglês, uma por plataforma):
+**Pastas dos jogos de emulador** (em inglês, minúsculas; `<system>` com os nomes curtos do ES-DE: `switch`, `switch2`, `wiiu`, `ps4`, `ps5`). A estrutura completa do disco está em `/mnt/games/README.md`.
 
 ```
-~/Games/Emulators/
-  Apps/               os emuladores (AppImages); um emulador pode servir a mais de uma plataforma
-  Switch2/            uma pasta por plataforma: Switch2, PS4, PS5...
-    ROMs/             suas cópias dos jogos (.nup, .nsp, .xci): só leitura
-    Updates/          atualizações separadas do jogo
-    DLC/              conteúdo adicional
-    Mods/             mods, uma subpasta por jogo
+/mnt/games/emulation/
+  emulators/          os emuladores (AppImages); um emulador pode servir a mais de um sistema
+  bios/<system>/      firmware e chaves, quando o emulador pedir
+  roms/<system>/      só os jogos-base (.nup, .nsp, .xci, .wua): é a pasta que o ES-DE lê
+  extras/<system>/
+    updates/          atualizações separadas do jogo
+    dlc/              conteúdo adicional
+    mods/             mods, uma subpasta por jogo
 ```
 
-Os `.nup` já trazem uma atualização: o `[v131072]` no nome é a versão dela (o Longshot só aceita o Zelda com o "update v131072", [requisitos](https://longshot.magicbean.dev/requirements/)). Por isso eles ficam em `ROMs/`, não em `Updates/`. Para uma plataforma nova, repita a pasta com as mesmas quatro subpastas.
+Os `.nup` já trazem uma atualização: o `[v131072]` no nome é a versão dela (o Longshot só aceita o Zelda com o "update v131072", [requisitos](https://longshot.magicbean.dev/requirements/)). Por isso eles ficam em `roms/`, não em `extras/`. Updates e DLC separados ficam fora de `roms/`, senão aparecem como jogos no ES-DE. Para um sistema novo, crie `roms/<system>/` e, se precisar, `extras/<system>/`.
 
 ### 7. ES-DE: os emuladores num só lugar (opcional)
 
@@ -421,8 +422,8 @@ O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e
 
 | Arquivo | O que define |
 |---|---|
-| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch2` (Nintendo Switch 2), com os jogos em `~/Games/Emulators/Switch2/ROMs` (`.nup`) |
-| `es_find_rules.xml` | onde achar cada emulador (`LICHII`: o AppImage em `Emulators/Apps`, em X11) |
+| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch2` (Nintendo Switch 2), com os jogos em `/mnt/games/emulation/roms/switch2` (`.nup`) |
+| `es_find_rules.xml` | onde achar cada emulador (`LICHII`: o AppImage em `/mnt/games/emulation/emulators`, em X11) |
 
 O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o gamemode vem do próprio Lichii, só no jogo, não no ES-DE. O resto da config do ES-DE (`~/ES-DE/settings/es_settings.xml`, listas de jogos, imagens baixadas) é escrito pelo próprio ES-DE e fica fora do repositório.
 
@@ -430,56 +431,57 @@ O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o g
 1. Steam → **Adicionar um jogo** → **Adicionar um jogo não-Steam** → marque **ES-DE**.
 2. Nas propriedades, **sem** opções de inicialização: o gamemode vem de cada emulador.
 
-**Plataforma nova:** crie `~/Games/Emulators/<Plataforma>/{ROMs,Updates,DLC,Mods}`; copie o bloco `<system>` do pacote (`/usr/share/es-de/resources/systems/linux/es_systems.xml`) para o `es_systems.xml.tmpl`, troque o `<path>` para a pasta `ROMs`. Antes, veja se o emulador tem a opção de gamemode (o Lichii e o RetroArch têm) e ligue nela. Se não tiver, crie no `es_find_rules.xml.tmpl` um emulador `GAMEMODERUN` com a regra `systempath` `gamemoderun` e ponha `%PRECOMMAND_GAMEMODERUN%` antes do `%EMULATOR_...%`. Se o emulador for um AppImage em `Emulators/Apps`, acrescente a regra dele no `es_find_rules.xml.tmpl`. A doc completa está no [`INSTALL.md` do ES-DE](https://gitlab.com/es-de/emulationstation-de/-/blob/master/INSTALL.md) (seções es_systems.xml e es_find_rules.xml).
+**Sistema novo:** crie `/mnt/games/emulation/roms/<system>` (e `extras/<system>/` se precisar); copie o bloco `<system>` do pacote (`/usr/share/es-de/resources/systems/linux/es_systems.xml`) para o `es_systems.xml.tmpl`, troque o `<path>` para essa pasta. Antes, veja se o emulador tem a opção de gamemode (o Lichii e o RetroArch têm) e ligue nela. Se não tiver, crie no `es_find_rules.xml.tmpl` um emulador `GAMEMODERUN` com a regra `systempath` `gamemoderun` e ponha `%PRECOMMAND_GAMEMODERUN%` antes do `%EMULATOR_...%`. Se o emulador for um AppImage em `emulation/emulators`, acrescente a regra dele no `es_find_rules.xml.tmpl`. A doc completa está no [`INSTALL.md` do ES-DE](https://gitlab.com/es-de/emulationstation-de/-/blob/master/INSTALL.md) (seções es_systems.xml e es_find_rules.xml).
 
 ### 8. Recomps (opcional)
 
-Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder de cada projeto monta o jogo **a partir da sua cópia** (por exemplo, um `.nup` em `~/Games/Emulators/Switch2/ROMs/`). Nem o builder nem o jogo ficam no repositório.
+Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder de cada projeto monta o jogo **a partir da sua cópia** (por exemplo, um `.nup` em `/mnt/games/emulation/roms/switch2/`). Nem o builder nem o jogo ficam no repositório.
 
 ```
-~/Games/
-  Emulators/          emuladores e jogos por plataforma (veja a seção 6)
-  Recomps/
-    Builders/         AppImages dos builders, com o nome original (o launcher usa o arquivo para atualizar)
-    Longshot/         Zelda: Ocarina of Time
+/mnt/games/
+  emulation/          emuladores e jogos por sistema (veja a seção 6)
+  recomps/
+    launchers/        AppImages dos builders, com o nome original (o launcher usa o arquivo para atualizar)
+    longshot/         Zelda: Ocarina of Time
     mkw-recomp/       Mario Kart World
-    <projeto>/        um por recomp
+    <project>/        um por recomp, em minúsculas
 ```
 
 **Longshot (Zelda: Ocarina of Time):** o sucessor do Hookshot. O Longshot Launcher (AppImage, de [longshot.magicbean.dev](https://longshot.magicbean.dev/)) monta o jogo e o atualiza. Ele só aceita a versão do jogo dos [requisitos](https://longshot.magicbean.dev/requirements/) (update v131072).
 
-1. Baixe o `LongshotLauncher-*-x86_64.AppImage` para `~/Games/Recomps/Builders/` e rode (`chmod +x` antes).
-2. Monte o jogo a partir do `.nup` em `~/Games/Emulators/Switch2/ROMs/`. O launcher cria a pasta `~/Games/Recomps/rc` (o nome do canal); com o launcher e o jogo fechados, renomeie para `Longshot` e troque o caminho em dois lugares:
-   - `"folder"` em `~/.local/share/longshot/launcher/builds.json`;
-   - `builder=` em `~/Games/Recomps/Longshot/longshot_version.txt` (o AppImage em `Builders/`).
+1. Baixe o `LongshotLauncher-*-x86_64.AppImage` para `/mnt/games/recomps/launchers/` e rode (`chmod +x` antes).
+2. Monte o jogo a partir do `.nup` em `/mnt/games/emulation/roms/switch2/`, com a pasta de saída em `/mnt/games/recomps` (o padrão do launcher é `~/Games`). O launcher cria a pasta `rc` (o nome do canal); com o launcher e o jogo fechados, renomeie para `longshot` e confira os caminhos em três lugares:
+   - `"folder"` e `"nup"` em `~/.local/share/longshot/launcher/builds.json`;
+   - `"nup"` em `~/.local/share/longshot/launcher/settings.json`;
+   - `builder=` em `/mnt/games/recomps/longshot/longshot_version.txt` (o AppImage em `launchers/`).
 3. Apague as entradas que o launcher cria, `~/.local/share/applications/longshot.desktop` e a cópia em `~/Desktop`: elas abrem o launcher, e no menu fica só a do jogo.
 
 | Para quê | Como |
 |---|---|
 | jogar | a entrada **Zelda: Ocarina of Time** do menu (`dev.magicbean.Longshot.desktop`, deste repositório): roda o AppImage com `--play`, que abre o jogo direto, com `gamemoderun` (o Longshot não liga o gamemode sozinho) |
-| atualizar | o AppImage em `~/Games/Recomps/Builders/`, que abre o launcher com o botão **Update** |
+| atualizar | o AppImage em `/mnt/games/recomps/launchers/`, que abre o launcher com o botão **Update** |
 
 Saves em `~/.local/share/longshot/save`, fora da pasta do jogo: copie antes de cada update. O launcher também importa saves do Hookshot e dos emuladores.
 
-**mkw-recomp (Mario Kart World):** o AppImage (de github.com/adriadam10/mkw-recomp) é o launcher e também o jogo: a pasta em `Recomps/` guarda só o que ele monta.
+**mkw-recomp (Mario Kart World):** o AppImage (de github.com/adriadam10/mkw-recomp) é o launcher e também o jogo: a pasta em `recomps/` guarda só o que ele monta.
 
-1. Baixe o `mkw-recomp-*-x86_64.AppImage` para `~/Games/Recomps/Builders/` e rode (`chmod +x` antes).
-2. No launcher, escolha a pasta `~/Games/Recomps/mkw-recomp` e monte o jogo a partir do `.nup` em `~/Games/Emulators/Switch2/ROMs/`. O caminho fica em `game_dir`, no `~/.local/share/mkw-recomp/mkw.ini`.
-3. Copie o ícone para a pasta do jogo (a entrada do menu aponta para ele), extraído do próprio AppImage (SquashFS), sem executá-lo: `7z e ~/Games/Recomps/Builders/mkw-recomp-*.AppImage mkw-recomp.png -o"$HOME/Games/Recomps/mkw-recomp"`.
+1. Baixe o `mkw-recomp-*-x86_64.AppImage` para `/mnt/games/recomps/launchers/` e rode (`chmod +x` antes).
+2. No launcher, escolha a pasta `/mnt/games/recomps/mkw-recomp` e monte o jogo a partir do `.nup` em `/mnt/games/emulation/roms/switch2/`. O caminho fica em `game_dir`, no `~/.local/share/mkw-recomp/mkw.ini`; a origem, em `setup-state.json` e `mods/.merged/state.json`, na pasta do jogo.
+3. Copie o ícone para a pasta do jogo (a entrada do menu aponta para ele), extraído do próprio AppImage (SquashFS), sem executá-lo: `7z e /mnt/games/recomps/launchers/mkw-recomp-*.AppImage mkw-recomp.png -o/mnt/games/recomps/mkw-recomp`.
 
 | Para quê | Como |
 |---|---|
 | jogar | a entrada **Mario Kart World** do menu (`mkw-recomp.desktop`, deste repositório): roda o AppImage com `--play`, que abre o jogo direto, com `gamemoderun` |
-| configurar, mods, atualizar | o AppImage em `~/Games/Recomps/Builders/`, que abre o launcher |
+| configurar, mods, atualizar | o AppImage em `/mnt/games/recomps/launchers/`, que abre o launcher |
 
 O nome do AppImage leva a versão: se ela mudar, troque o `$builder` no `mkw-recomp.desktop.tmpl`. O mesmo vale para o Longshot (`dev.magicbean.Longshot.desktop.tmpl`).
 
 **Um recomp novo:**
 1. Baixe o builder só da página de releases do projeto e confira o `sha256`.
-2. Monte o jogo em `~/Games/Recomps/<projeto>`.
+2. Monte o jogo em `/mnt/games/recomps/<project>`.
 3. Descubra a classe da janela (`hyprctl clients` com o jogo aberto) e acrescente na lista da tag `game` em `hypr/hyprland/apps/games.lua`.
 4. Copie o `.desktop.tmpl` do Longshot em `private_dot_local/private_share/applications/`, com o nome `<classe>.desktop.tmpl`, e troque os caminhos. O padrão do `Exec` é `gamemoderun <AppImage> --play`. Valide com `desktop-file-validate`.
-5. Se o jogo foi montado em outro lugar: com ele fechado, `mv` da pasta para `~/Games/Recomps/<projeto>`, e troque o caminho na configuração do builder e na entrada que o builder criou.
+5. Se o jogo foi montado em outro lugar: com ele fechado, `mv` da pasta para `/mnt/games/recomps/<project>`, e troque o caminho na configuração do builder e na entrada que o builder criou.
 
 ### 9. Bruno (opcional)
 

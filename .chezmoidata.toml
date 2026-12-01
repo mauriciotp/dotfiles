@@ -5,5 +5,5 @@
 # (private_share/applications/io.github.zortos293.lichii.desktop.tmpl) e as
 # regras do ES-DE (ES-DE/custom_systems/es_find_rules.xml.tmpl)
 [lichii]
-appimage = "Games/Emulators/Apps/lichii.AppImage" # relativo ao home
+appimage = "/mnt/games/emulation/emulators/lichii.AppImage" # caminho absoluto (disco games)
 env = "QT_QPA_PLATFORM=xcb" # X11 pelo XWayland, como recomenda o manual do Eden

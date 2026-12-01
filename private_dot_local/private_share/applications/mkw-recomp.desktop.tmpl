@@ -1,8 +1,8 @@
-{{- $game := joinPath .chezmoi.homeDir "Games/Recomps/mkw-recomp" -}}
-{{- $builder := joinPath .chezmoi.homeDir "Games/Recomps/Builders/mkw-recomp-0.1.13-x86_64.AppImage" -}}
+{{- $game := "/mnt/games/recomps/mkw-recomp" -}}
+{{- $builder := "/mnt/games/recomps/launchers/mkw-recomp-0.1.13-x86_64.AppImage" -}}
 # Mario Kart World pelo mkw-recomp (recompilação nativa do jogo de Switch 2).
 # O jogo é montado no PC pelo AppImage, a partir da sua cópia, em
-# ~/Games/Recomps/mkw-recomp; nada do jogo entra no chezmoi.
+# /mnt/games/recomps/mkw-recomp; nada do jogo entra no chezmoi.
 # - Exec: o AppImage com --play abre o jogo direto, sem a janela do launcher,
 #   com o gamemoderun (o mkw-recomp não liga o gamemode sozinho). Tem de ser o
 #   AppImage, e não o ~/.local/share/mkw-recomp/mkw: ele traz a libvpx.so.6,

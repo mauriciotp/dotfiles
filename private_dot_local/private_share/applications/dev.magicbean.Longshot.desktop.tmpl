@@ -1,8 +1,8 @@
-{{- $game := joinPath .chezmoi.homeDir "Games/Recomps/Longshot" -}}
-{{- $builder := joinPath .chezmoi.homeDir "Games/Recomps/Builders/LongshotLauncher-v1.0.0-rc.9-x86_64.AppImage" -}}
+{{- $game := "/mnt/games/recomps/longshot" -}}
+{{- $builder := "/mnt/games/recomps/launchers/LongshotLauncher-v1.0.0-rc.9-x86_64.AppImage" -}}
 # Zelda: Ocarina of Time pelo Longshot (recompilação nativa do remake de Switch 2,
 # sucessor do Hookshot). O jogo é montado no PC pelo Longshot Launcher, a partir
-# da sua cópia, em ~/Games/Recomps/Longshot; nada do jogo entra no chezmoi.
+# da sua cópia, em /mnt/games/recomps/longshot; nada do jogo entra no chezmoi.
 # - Exec: o padrão dos recomps, o AppImage com --play, que abre o jogo direto,
 #   sem a janela do launcher, com o gamemoderun (o Longshot não liga o gamemode
 #   sozinho). Sem o --play, o mesmo AppImage abre o launcher, com o botão Update.
