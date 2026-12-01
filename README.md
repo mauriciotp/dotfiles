@@ -438,6 +438,8 @@ O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o g
 1. Steam → **Adicionar um jogo** → **Adicionar um jogo não-Steam** → marque **ES-DE**.
 2. Nas propriedades, **sem** opções de inicialização: o gamemode vem de cada emulador.
 
+**Sem overlay da Steam**, nem no ES-DE nem no jogo (decisão de 2026-12-01). No ES-DE ele só apareceria em X11 (`SDL_VIDEODRIVER=x11`), e o ES-DE roda em Wayland. No jogo aberto pelo ES-DE não aparece, nem com o overlay tirado do ES-DE e devolvido só ao emulador (a ideia do ScopeBuddy do Bazzite); aberto direto pela Steam, aparece. Overlay no jogo, só com um atalho da Steam por jogo (Steam ROM Manager, o caminho do EmuDeck).
+
 **Sistema novo:** crie `/mnt/games/emulation/roms/<system>` (e `extras/<system>/` se precisar); copie o bloco `<system>` do pacote (`/usr/share/es-de/resources/systems/linux/es_systems.xml`) para o `es_systems.xml.tmpl`, troque o `<path>` para essa pasta. Antes, veja se o emulador tem a opção de gamemode (o Lichii e o RetroArch têm) e ligue nela. Se não tiver, crie no `es_find_rules.xml.tmpl` um emulador `GAMEMODERUN` com a regra `systempath` `gamemoderun` e ponha `%PRECOMMAND_GAMEMODERUN%` antes do `%EMULATOR_...%`. Se o emulador for um AppImage em `emulation/emulators`, acrescente a regra dele no `es_find_rules.xml.tmpl`. A doc completa está no [`INSTALL.md` do ES-DE](https://gitlab.com/es-de/emulationstation-de/-/blob/master/INSTALL.md) (seções es_systems.xml e es_find_rules.xml).
 
 ### 8. Recomps (opcional)
