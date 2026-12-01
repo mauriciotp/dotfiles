@@ -31,11 +31,105 @@ F.tagged_rule("game", {
 -- que ganha o nome do jogo (visto em 2026-11-13):
 --   sem jogo  "Lichii | build-160 | Clang 23.1.6"
 --   com jogo  "Lichii | build-160 | Clang 23.1.6 | Donkey Kong Bananza (64-bit) | Nvidia"
--- Aberto já com o jogo (pelo ES-DE), vai para o 10; aberto pelo menu, fica
--- onde está, e o jogo escolhido depois só ganha os efeitos.
+-- A tag é dinâmica: vale quando o título muda, já com o jogo rodando.
 F.tagged_rule("game", {
 	{ class = "^Lichii$", title = "^Lichii( \\| [^|]+){4,}$" },
 })
+
+-- ES-DE e Lichii, como um console: o Big Picture fica sozinho no workspace
+-- dele, em tela cheia; o ES-DE e o jogo vão para o 10 da tela. O ES-DE abre em
+-- tela cheia (visto em 2026-12-01) e, no workspace do Big Picture, tirava a
+-- tela cheia dele (só cabe uma por workspace). A Steam o abre como um jogo,
+-- então ele vai para onde vão os jogos.
+local W = require("utils.workspaces")
+
+F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
+
+-- Lichii aberto já com o jogo (-g <jogo>, o comando do ES-DE): vai para o 10
+-- da tela dele; aberto pelo menu, fica onde está, e o jogo escolhido depois só
+-- ganha os efeitos. A regra de workspace não serve: ela só olha o título de
+-- quando a janela abre, e o Lichii abre sem o nome do jogo (wiki do Hyprland,
+-- window-rules, "Static effects"). Então decide na abertura, pela linha de
+-- comando do processo (o AppRun do AppImage é um link direto para o binário,
+-- os argumentos chegam inteiros; visto em 2026-12-01). A primeira janela do
+-- processo é a do jogo; as outras são avisos e diálogos do Lichii.
+local lichii_game = {} ---@type table<string, true> janelas de jogo do Lichii
+local lichii_seen = {} ---@type table<integer, true> processos já com janela de jogo
+
+---@param pid integer
+---@return boolean
+local function opened_with_game(pid)
+	local f = io.open("/proc/" .. pid .. "/cmdline", "rb")
+	if not f then
+		return false
+	end
+	local cmdline = f:read("a")
+	f:close()
+	for arg in cmdline:gmatch("[^%z]+") do
+		if arg == "-g" then
+			return true
+		end
+	end
+	return false
+end
+
+---@param match fun(w: HL.Window): boolean
+---@return HL.Window?
+local function find_window(match)
+	for _, w in ipairs(hl.get_windows() or {}) do
+		if match(w) then
+			return w
+		end
+	end
+end
+
+hl.on("window.open", function(w)
+	if not w or w.class ~= "Lichii" or not opened_with_game(w.pid) then
+		return
+	end
+	local first = not lichii_seen[w.pid]
+	lichii_seen[w.pid] = true
+	if first then
+		lichii_game[w.address] = true
+	end
+	local target = W.id(10, w.monitor)
+	if not (w.workspace and w.workspace.id == target) then
+		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = first }))
+	end
+end)
+
+-- Fim do jogo: volta ao ES-DE, que perdeu a tela cheia para o jogo. Fim do
+-- ES-DE: volta ao Big Picture. No destroy, e não no close: no close a janela
+-- ainda está na tela (animação de saída) e ainda em tela cheia.
+hl.on("window.destroy", function(w)
+	if not w then
+		return
+	end
+	if lichii_game[w.address] then
+		lichii_game[w.address] = nil
+		lichii_seen[w.pid] = nil
+		local esde = find_window(function(o)
+			return o.class == "es-de"
+		end)
+		if esde then
+			local sel = F.selector(esde)
+			hl.dispatch(hl.dsp.focus({ window = sel }))
+			if (esde.fullscreen or 0) == 0 then
+				hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
+			end
+		end
+	elseif w.class == "es-de" then
+		local bp = find_window(function(o)
+			-- o título do Big Picture muda enquanto um jogo roda (apps/steam.lua);
+			-- em tela cheia, a janela da Steam só pode ser ele
+			local big_picture = (o.title or ""):find("Big Picture", 1, true) ~= nil
+			return o.class == "steam" and (big_picture or (o.fullscreen or 0) ~= 0)
+		end)
+		if bp then
+			hl.dispatch(hl.dsp.focus({ window = F.selector(bp) }))
+		end
+	end
+end)
 
 -- Jogos do Proton pelo Wayland (o caminho do HDR, PROTON_ENABLE_WAYLAND=1): o
 -- winewayland do GE-Proton marca a janela com a xdg_tag "proton-game" (visto no

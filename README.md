@@ -401,7 +401,7 @@ icon=usr/share/icons/hicolor/256x256/apps/io.github.zortos293.lichii.png
 7z e /mnt/games/emulation/emulators/lichii.AppImage "$icon" -o"$HOME/.local/share/icons/hicolor/256x256/apps"
 ```
 
-O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Aberto pelo menu, o Lichii fica no workspace atual; com um jogo rodando, a janela vira jogo pelo título (tag `game`), e aberto já com o jogo (pelo ES-DE) vai para o 10. O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/eden/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
+O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Aberto pelo menu, o Lichii fica no workspace atual; com um jogo rodando, a janela vira jogo pelo título (tag `game`), e aberto já com o jogo (pelo ES-DE, com `-g`) vai para o 10, decidido na abertura pela linha de comando do processo (`hyprland/apps/games.lua`). O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/eden/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
 
 **Pastas dos jogos de emulador** (em inglês, minúsculas; `<system>` com os nomes curtos do ES-DE: `switch`, `switch2`, `wiiu`, `ps4`, `ps5`). A estrutura completa do disco está em `/mnt/games/README.md`.
 
@@ -431,6 +431,8 @@ O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e
 **Tema:** o Linear do pacote fica em `/usr/share` e não aceita arquivos a mais, e um tema em `~/ES-DE/themes` com o mesmo nome substitui o do pacote. O script `run_onchange_after_es-de-theme.sh.tmpl` monta `~/ES-DE/themes/linear-es-de` só com links para o tema do pacote e para os extras, e roda de novo quando o pacote é atualizado ou os extras mudam. Não edite essa pasta: ela é apagada e refeita. Sistema novo sem arte no tema: ponha os quatro arquivos em `theme-extras/` com o nome do `<theme>` do `es_systems.xml` e rode `chezmoi apply`.
 
 O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o gamemode vem do próprio Lichii, só no jogo, não no ES-DE. O resto da config do ES-DE (`~/ES-DE/settings/es_settings.xml`, listas de jogos, imagens baixadas) é escrito pelo próprio ES-DE e fica fora do repositório.
+
+**Workspaces, como um console** (`hyprland/apps/games.lua`): o ES-DE abre em tela cheia e vai para o 10 da tela, como os jogos (a Steam o abre como um jogo); o Big Picture fica sozinho no workspace dele, sem perder a tela cheia (só cabe uma por workspace). O jogo do Lichii abre no 10, por cima do ES-DE; ao fechar o jogo, o foco volta ao ES-DE, de novo em tela cheia, e ao fechar o ES-DE, ao Big Picture. No Big Picture do gamescope nada disso entra: o ES-DE e o jogo rodam dentro do gamescope, que fica onde abriu.
 
 **Abrir pela Steam** (controle pelo Steam Input, e a Steam desliga as teclas falsas do controle):
 1. Steam → **Adicionar um jogo** → **Adicionar um jogo não-Steam** → marque **ES-DE**.
