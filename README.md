@@ -73,7 +73,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── run_onchange_after_bat-cache.sh.tmpl   monta o cache de temas do bat
 ├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty)
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
-├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch 2)
+├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch e Switch 2 juntos)
 ├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh)
 ├── dot_zshenv                   ~/.zshenv: só aponta o ZDOTDIR para ~/.config/zsh
 ├── dot_config/                  ~/.config/
@@ -390,7 +390,7 @@ Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland 
 Os jogos ficam no disco `games`, montado em `/mnt/games` pelo `/etc/fstab` (fora do chezmoi). O AppImage não fica no repositório. O atalho de menu só aparece quando o arquivo estiver no lugar certo:
 
 ```sh
-mkdir -p /mnt/games/emulation/{emulators,bios,roms/switch2,extras/switch2/{updates,dlc,mods}}
+mkdir -p /mnt/games/emulation/{emulators,bios,roms/switch,extras/switch/{updates,dlc,mods}}
 mv ~/Downloads/<arquivo>.AppImage /mnt/games/emulation/emulators/lichii.AppImage
 chmod +x /mnt/games/emulation/emulators/lichii.AppImage
 
@@ -401,7 +401,7 @@ icon=usr/share/icons/hicolor/256x256/apps/io.github.zortos293.lichii.png
 
 O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Aberto pelo menu, o Lichii fica no workspace atual; com um jogo rodando, a janela vira jogo pelo título (tag `game`), e aberto já com o jogo (pelo ES-DE) vai para o 10. O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/eden/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
 
-**Pastas dos jogos de emulador** (em inglês, minúsculas; `<system>` com os nomes curtos do ES-DE: `switch`, `switch2`, `wiiu`, `ps4`, `ps5`). A estrutura completa do disco está em `/mnt/games/README.md`.
+**Pastas dos jogos de emulador** (em inglês, minúsculas; `<system>` com os nomes curtos do ES-DE: `switch`, `wiiu`, `ps4`, `ps5`; os jogos de Switch 2 ficam em `switch`, junto com os de Switch). A estrutura completa do disco está em `/mnt/games/README.md`.
 
 ```
 /mnt/games/emulation/
@@ -422,7 +422,7 @@ O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e
 
 | Arquivo | O que define |
 |---|---|
-| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch` (o do pacote procuraria em `~/ROMs`) e o `switch2` (Nintendo Switch 2), ambos no Lichii, com os jogos em `/mnt/games/emulation/roms/<system>` |
+| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch`, que junta Switch e Switch 2 (`.nsp`, `.xci`, `.nup`) num sistema só, no Lichii, com os jogos em `/mnt/games/emulation/roms/switch` (o do pacote procuraria em `~/ROMs`) |
 | `es_find_rules.xml` | onde achar cada emulador (`LICHII`: o AppImage em `/mnt/games/emulation/emulators`, em X11) |
 
 O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o gamemode vem do próprio Lichii, só no jogo, não no ES-DE. O resto da config do ES-DE (`~/ES-DE/settings/es_settings.xml`, listas de jogos, imagens baixadas) é escrito pelo próprio ES-DE e fica fora do repositório.
@@ -435,7 +435,7 @@ O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o g
 
 ### 8. Recomps (opcional)
 
-Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder de cada projeto monta o jogo **a partir da sua cópia** (por exemplo, um `.nup` em `/mnt/games/emulation/roms/switch2/`). Nem o builder nem o jogo ficam no repositório.
+Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder de cada projeto monta o jogo **a partir da sua cópia** (por exemplo, um `.nup` em `/mnt/games/emulation/roms/switch/`). Nem o builder nem o jogo ficam no repositório.
 
 ```
 /mnt/games/
@@ -450,7 +450,7 @@ Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder d
 **Longshot (Zelda: Ocarina of Time):** o sucessor do Hookshot. O Longshot Launcher (AppImage, de [longshot.magicbean.dev](https://longshot.magicbean.dev/)) monta o jogo e o atualiza. Ele só aceita a versão do jogo dos [requisitos](https://longshot.magicbean.dev/requirements/) (update v131072).
 
 1. Baixe o `LongshotLauncher-*-x86_64.AppImage` para `/mnt/games/recomps/launchers/` e rode (`chmod +x` antes).
-2. Monte o jogo a partir do `.nup` em `/mnt/games/emulation/roms/switch2/`, com a pasta de saída em `/mnt/games/recomps` (o padrão do launcher é `~/Games`). O launcher cria a pasta `rc` (o nome do canal); com o launcher e o jogo fechados, renomeie para `longshot` e confira os caminhos em três lugares:
+2. Monte o jogo a partir do `.nup` em `/mnt/games/emulation/roms/switch/`, com a pasta de saída em `/mnt/games/recomps` (o padrão do launcher é `~/Games`). O launcher cria a pasta `rc` (o nome do canal); com o launcher e o jogo fechados, renomeie para `longshot` e confira os caminhos em três lugares:
    - `"folder"` e `"nup"` em `~/.local/share/longshot/launcher/builds.json`;
    - `"nup"` em `~/.local/share/longshot/launcher/settings.json`;
    - `builder=` em `/mnt/games/recomps/longshot/longshot_version.txt` (o AppImage em `launchers/`).
@@ -466,7 +466,7 @@ Saves em `~/.local/share/longshot/save`, fora da pasta do jogo: copie antes de c
 **mkw-recomp (Mario Kart World):** o AppImage (de github.com/adriadam10/mkw-recomp) é o launcher e também o jogo: a pasta em `recomps/` guarda só o que ele monta.
 
 1. Baixe o `mkw-recomp-*-x86_64.AppImage` para `/mnt/games/recomps/launchers/` e rode (`chmod +x` antes).
-2. No launcher, escolha a pasta `/mnt/games/recomps/mkw-recomp` e monte o jogo a partir do `.nup` em `/mnt/games/emulation/roms/switch2/`. O caminho fica em `game_dir`, no `~/.local/share/mkw-recomp/mkw.ini`; a origem, em `setup-state.json` e `mods/.merged/state.json`, na pasta do jogo.
+2. No launcher, escolha a pasta `/mnt/games/recomps/mkw-recomp` e monte o jogo a partir do `.nup` em `/mnt/games/emulation/roms/switch/`. O caminho fica em `game_dir`, no `~/.local/share/mkw-recomp/mkw.ini`; a origem, em `setup-state.json` e `mods/.merged/state.json`, na pasta do jogo.
 3. Copie o ícone para a pasta do jogo (a entrada do menu aponta para ele), extraído do próprio AppImage (SquashFS), sem executá-lo: `7z e /mnt/games/recomps/launchers/mkw-recomp-*.AppImage mkw-recomp.png -o/mnt/games/recomps/mkw-recomp`.
 
 | Para quê | Como |
