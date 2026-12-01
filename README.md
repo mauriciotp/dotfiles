@@ -222,7 +222,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
 - **Discord (SUPER+SHIFT+D) e Obsidian (SUPER+SHIFT+O)** são janelas normais: a tecla abre o app ou vai até a janela dele, onde ela estiver (`launch-or-focus`).
 - **A TV começa desligada no Hyprland** porque, em espera, ela continua "conectada" pelo HDMI. **SUPER+ALT+O** (`tv-toggle`) a liga e desliga; ela é uma tela como as outras. Ao desligar, os workspaces dela com janelas vão para o monitor, aparecem como "TV 3" e voltam quando ela religa. Um reload da config não a desliga.
 - **Jogos** abrem no **10 da tela em foco** (SUPER+0), um workspace só deles: no monitor o 10, na TV o 10 dela (id 20). Eles ganham VRR (taxa de atualização variável), permissão de tearing e tela que não apaga.
-- **Quem é jogo:** as regras ficam em `hypr/hyprland/apps/games.lua`, no padrão de tags (formato do CachyOS): a lista de classes da tag `game` (`steam_app_*`, `gamescope`, `*.exe`, recomps) e, no Lichii, só a janela principal com um jogo rodando, pelo título. Instaladores, atualizadores e launchers de loja (Battle.net, EA, Ubisoft, GOG, Rockstar) não contam como jogo.
+- **Quem é jogo:** as regras ficam em `hypr/hyprland/apps/games.lua`, no padrão de tags (formato do CachyOS): a lista de classes da tag `game` (`steam_app_*`, `gamescope`, `*.exe`, recomps) e, no Lichii, só a janela principal com um jogo rodando, pelo título. Instaladores, atualizadores, launchers de loja (Battle.net, EA, Ubisoft, GOG, Rockstar) e as ferramentas do próprio Wine (`winecfg`, `regedit` etc., que o Heroic abre) não contam como jogo.
 - **Gamescope:** ganha os efeitos de jogo, mas não vai para o 10. O do `steam-bigpicture` vai para o workspace que a tela pedida mostra, mesmo que o foco tenha mudado de tela enquanto ele abria (recado `GAMESCOPE_TARGET`, por evento). Assim o jogo nunca cai em cima do Big Picture, porque só cabe uma janela em tela cheia por workspace.
 - **Steam:** as janelas nascem flutuando (`apps/steam.lua`, como no Omarchy), e o Big Picture fica em tela cheia no workspace onde abriu. Com um jogo aberto, a Steam do desktop aparece pela overlay (Shift+Tab) ou trocando de workspace.
 - **HDR só na TV:** o Hyprland troca a TV para HDR quando um jogo HDR fica em tela cheia e volta ao SDR ao sair (`cm_auto_hdr`); o monitor nunca liga HDR (`supports_hdr = -1`). O jogo pede HDR por um destes dois caminhos; o HDR em si se liga no menu do jogo:
@@ -401,7 +401,7 @@ icon=usr/share/icons/hicolor/256x256/apps/io.github.zortos293.lichii.png
 7z e /mnt/games/emulation/emulators/lichii.AppImage "$icon" -o"$HOME/.local/share/icons/hicolor/256x256/apps"
 ```
 
-O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Aberto pelo menu, o Lichii fica no workspace atual; com um jogo rodando, a janela vira jogo pelo título (tag `game`), e aberto já com o jogo (pelo ES-DE, com `-g`) vai para o 10, decidido na abertura pela linha de comando do processo (`hyprland/apps/games.lua`). O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/eden/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
+O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Aberto pelo menu, o Lichii fica no workspace atual; com um jogo rodando, a janela vira jogo pelo título (tag `game`), e aberto já com o jogo (pelo ES-DE, com `-g`) vai para o 10, decidido na abertura pela linha de comando do processo (`hyprland/apps/games.lua`). O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/lichii/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
 
 **Pastas dos jogos de emulador** (em inglês, minúsculas; `<system>` com os nomes curtos do ES-DE: `switch`, `switch2`, `wiiu`, `ps4`, `ps5`). A estrutura completa do disco está em `/mnt/games/README.md`.
 
@@ -424,7 +424,7 @@ O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e
 
 | Arquivo | O que define |
 |---|---|
-| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch` (o do pacote procuraria em `~/ROMs`) e o `switch2` (Nintendo Switch 2), ambos no Lichii, com os jogos em `/mnt/games/emulation/roms/<system>` |
+| `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch` (o do pacote procuraria em `~/ROMs`) e o `switch2` (Nintendo Switch 2), ambos no Lichii (no `switch`, o Eden e o Ryujinx ficam como alternativas, se instalados), com os jogos em `/mnt/games/emulation/roms/<system>` |
 | `es_find_rules.xml` | onde achar cada emulador (`LICHII`: o AppImage em `/mnt/games/emulation/emulators`, em X11) |
 | `theme-extras/linear-es-de/system/` | o que falta no tema Linear para um sistema novo: `logos/<tema>.svg`, `systemart/<tema>.webp` (800×800, com logo e ano), `metadata/<tema>.xml` e `metadata-custom/<tema>.xml`. Hoje o `switch2`: logo do Switch do tema com o "2" do logo oficial (Wikimedia Commons, domínio público) e foto do console de frente, sem o fundo branco ("Nintendo Switch 2 in Handheld Mode", de Crisco 1492, Commons, CC BY-SA 4.0) |
 
