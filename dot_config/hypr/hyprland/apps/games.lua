@@ -43,8 +43,9 @@ F.tagged_rule("game", {
 -- Pelo XWayland, que é o padrão, não há marca: valem as classes (Reddit, 2026-07)
 F.tagged_rule("game", { { xdg_tag = "proton-game" } })
 
--- Nem todo .exe é jogo: instaladores, desinstaladores, atualizadores e os
--- launchers das lojas (Battle.net, EA, Ubisoft, GOG, Rockstar) também rodam pelo
+-- Nem todo .exe é jogo: instaladores, desinstaladores, atualizadores, os
+-- launchers das lojas (Battle.net, EA, Ubisoft, GOG, Rockstar) e as ferramentas
+-- do próprio Wine (winecfg, regedit etc., que o Heroic abre) também rodam pelo
 -- Wine, e não devem ir para o 10 nem impedir a tela de apagar. Esta regra tira a
 -- tag que a lista acima deu; vem depois dela e antes da definição. (?i): o Wine
 -- mantém a caixa do nome do arquivo (Setup.exe, setup.exe). Launcher novo que
@@ -52,7 +53,7 @@ F.tagged_rule("game", { { xdg_tag = "proton-game" } })
 hl.window_rule({
 	name = "game-not-wine-tools",
 	match = {
-		class = [[(?i)^(.*(setup|install|unins|redist|update|launcher|crashreport).*|battle\.net|eadesktop|origin|upc|galaxyclient|socialclubhelper)\.exe$]],
+		class = [[(?i)^(.*(setup|install|unins|redist|update|launcher|crashreport).*|battle\.net|eadesktop|origin|upc|galaxyclient|socialclubhelper|winecfg|regedit|control|explorer|taskmgr|notepad|wineconsole|winefile|cmd)\.exe$]],
 	},
 	tag = "-game",
 })
