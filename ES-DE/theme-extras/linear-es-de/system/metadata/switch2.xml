@@ -1,0 +1,27 @@
+<!-- Metadados do Nintendo Switch 2 para o tema Linear, no formato de
+     system/metadata/switch.xml do tema (cores do Switch, datas do Switch 2). -->
+<theme>
+    <variables>
+        <systemName>Nintendo Switch 2</systemName>
+        <systemDescription>The Nintendo Switch 2 is a hybrid video game console developed and distributed by Nintendo, the successor to the Nintendo Switch. It was released worldwide on June 5, 2025 at a retail price of $449.99 in North America. Like its predecessor it can be played on a TV through its dock or as a handheld, with a larger 7.9-inch 1080p screen, magnetic Joy-Con 2 controllers that can also work as mice, 4K output when docked, and backward compatibility with most Nintendo Switch games.</systemDescription>
+        <systemManufacturer>Nintendo</systemManufacturer>
+        <systemReleaseYear>2025</systemReleaseYear>
+        <systemReleaseDate>2025-06-05</systemReleaseDate>
+        <systemReleaseDateFormated>June 5, 2025</systemReleaseDateFormated>
+        <systemHardwareType>Console</systemHardwareType>
+        <systemCoverSize>105-170</systemCoverSize>
+        <systemCoverSizeType>portrait</systemCoverSizeType>
+        <systemColor>ff6550</systemColor>
+        <systemColorPalette1>DA4A4B</systemColorPalette1>
+        <systemColorPalette2>65BADE</systemColorPalette2>
+        <systemColorPalette3>000000</systemColorPalette3>
+        <systemColorPalette4>EBECEE</systemColorPalette4>
+        <systemCartSize>5-7</systemCartSize>
+    </variables>
+    <language name="pt_BR">
+        <variables>
+            <systemDescription>O Nintendo Switch 2 é um console de videogame híbrido desenvolvido e distribuído pela Nintendo, sucessor do Nintendo Switch. Foi lançado mundialmente em 5 de junho de 2025, a um preço de varejo de US$ 449,99 na América do Norte. Como o antecessor, pode ser jogado na TV pela base ou como portátil, com uma tela maior, de 7,9 polegadas e 1080p, controles Joy-Con 2 magnéticos que também funcionam como mouse, saída em 4K na base e compatibilidade com a maioria dos jogos do Nintendo Switch.</systemDescription>
+            <systemHardwareType>Console</systemHardwareType>
+        </variables>
+    </language>
+</theme>

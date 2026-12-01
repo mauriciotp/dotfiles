@@ -72,8 +72,10 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   └── starship-palette.toml    paleta Catppuccin Mocha padrão do Starship
 ├── run_onchange_after_bat-cache.sh.tmpl   monta o cache de temas do bat
 ├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty)
+├── run_onchange_after_es-de-theme.sh.tmpl  monta o tema Linear do ES-DE com os extras (Switch 2)
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
-├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch 2)
+├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
+├── ES-DE/theme-extras/          ~/ES-DE: logo, arte e metadados que faltam no tema Linear (Switch 2)
 ├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh)
 ├── dot_zshenv                   ~/.zshenv: só aponta o ZDOTDIR para ~/.config/zsh
 ├── dot_config/                  ~/.config/
@@ -418,12 +420,15 @@ Os `.nup` já trazem uma atualização: o `[v131072]` no nome é a versão dela 
 
 ### 7. ES-DE: os emuladores num só lugar (opcional)
 
-O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e abre cada um no emulador certo. Os arquivos em `~/ES-DE/custom_systems/` vêm deste repositório:
+O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e abre cada um no emulador certo. Os arquivos em `~/ES-DE/custom_systems/` e `~/ES-DE/theme-extras/` vêm deste repositório:
 
 | Arquivo | O que define |
 |---|---|
 | `es_systems.xml` | os sistemas que faltam no ES-DE ou que mudam: hoje o `switch` (o do pacote procuraria em `~/ROMs`) e o `switch2` (Nintendo Switch 2), ambos no Lichii, com os jogos em `/mnt/games/emulation/roms/<system>` |
 | `es_find_rules.xml` | onde achar cada emulador (`LICHII`: o AppImage em `/mnt/games/emulation/emulators`, em X11) |
+| `theme-extras/linear-es-de/system/` | o que falta no tema Linear para um sistema novo: `logos/<tema>.svg`, `systemart/<tema>.webp` (800×800, com logo e ano), `metadata/<tema>.xml` e `metadata-custom/<tema>.xml`. Hoje o `switch2`: logo do Switch do tema com o "2" do logo oficial (Wikimedia Commons, domínio público) e foto do console (Commons, CC0) |
+
+**Tema:** o Linear do pacote fica em `/usr/share` e não aceita arquivos a mais, e um tema em `~/ES-DE/themes` com o mesmo nome substitui o do pacote. O script `run_onchange_after_es-de-theme.sh.tmpl` monta `~/ES-DE/themes/linear-es-de` só com links para o tema do pacote e para os extras, e roda de novo quando o pacote é atualizado ou os extras mudam. Não edite essa pasta: ela é apagada e refeita. Sistema novo sem arte no tema: ponha os quatro arquivos em `theme-extras/` com o nome do `<theme>` do `es_systems.xml` e rode `chezmoi apply`.
 
 O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o gamemode vem do próprio Lichii, só no jogo, não no ES-DE. O resto da config do ES-DE (`~/ES-DE/settings/es_settings.xml`, listas de jogos, imagens baixadas) é escrito pelo próprio ES-DE e fica fora do repositório.
 
