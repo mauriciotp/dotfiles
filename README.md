@@ -476,6 +476,8 @@ Saves em `~/.local/share/longshot/save`, fora da pasta do jogo: copie antes de c
 
 O nome do AppImage leva a versão: se ela mudar, troque o `$builder` no `mkw-recomp.desktop.tmpl`. O mesmo vale para o Longshot (`dev.magicbean.Longshot.desktop.tmpl`).
 
+**Na Steam** (jogo não-Steam adicionado pela entrada do menu): a Steam copia o comando e o ícone do `.desktop` só ao adicionar e nunca mais o lê. Se o caminho ou a versão do AppImage mudar, remova o jogo da biblioteca e adicione de novo pela entrada do menu (ou corrija o ícone e as opções de inicialização em Propriedades). O ID do atalho vem do comando e do nome, que não mudam (`gamemoderun` e o nome da entrada), então a capa, o fundo e o logo continuam.
+
 **Um recomp novo:**
 1. Baixe o builder só da página de releases do projeto e confira o `sha256`.
 2. Monte o jogo em `/mnt/games/recomps/<project>`.
