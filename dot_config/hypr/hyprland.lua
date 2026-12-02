@@ -46,9 +46,12 @@ require("hyprland.keybinds")
 -- Sem ele (instalação nova), o Hyprland sobe sem o tema em vez de dar erro.
 -- O texto require("noctalia") precisa aparecer escrito assim: o hook do template
 -- procura por ele e, se não achar, acrescenta outra chamada no fim do arquivo.
+-- Arquivo com erro não cai no pcall: o require do Hyprland registra o erro e
+-- devolve uma tabela vazia; sem conferir a função, viria um segundo erro
+-- ("attempt to call a nil value") escondendo o primeiro.
 local ok, noctalia = pcall(function()
 	return require("noctalia")
 end)
-if ok then
+if ok and type(noctalia.apply_theme) == "function" then
 	noctalia.apply_theme()
 end
