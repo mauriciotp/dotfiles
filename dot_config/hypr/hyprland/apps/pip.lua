@@ -2,7 +2,7 @@
 -- workspaces, canto superior direito. Pelo título, porque a classe é a do navegador.
 local F = require("utils.functions")
 
-F.window("pip", { title = "^(Picture.?in.?[Pp]icture)$" }, {
+F.window("pip", { title = F.PIP_TITLE }, {
 	float = true,
 	pin = true,
 	keep_aspect_ratio = true,

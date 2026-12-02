@@ -266,6 +266,12 @@ end
 
 -- ===== Regex =====
 
+-- Título da janela de picture-in-picture: o pip.lua a faz flutuar e o
+-- rules.lua a tira do tiling dos Chromium. A classe é a do navegador, então o
+-- título é o único jeito de achá-la. As regras casam o título inteiro
+-- (RE2::FullMatch, RegexMatchEngine.cpp do Hyprland 0.57)
+F.PIP_TITLE = "^(Picture.?in.?[Pp]icture)$"
+
 --- Texto literal dentro de uma regex: "(Bitwarden)" → "\(Bitwarden\)"
 ---@param text string
 ---@return string
