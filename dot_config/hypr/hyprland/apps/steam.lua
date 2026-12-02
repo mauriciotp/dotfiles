@@ -107,22 +107,34 @@ hl.on("window.title", make_console)
 -- volta para o 9 da mesma tela. Depois do evento (F.later): ele sai do meio
 -- da mudança de workspace, antes de o dispatcher terminar (Window.cpp do
 -- Hyprland 0.57, moveToWorkspace). O foco vai junto só se estava nele, isto é,
--- se você seguiu a janela; com o "(stay)" fica onde está
-hl.on("window.move_to_workspace", function(w)
+-- se você seguiu a janela; com o "(stay)" fica onde está.
+-- Com o jogo já em tela cheia no 10, a chegada do Big Picture (que leva a
+-- tela cheia junto; GlobalWindowController.cpp do Hyprland 0.57) tira a do
+-- jogo, que não volta sozinha (testado num Hyprland aninhado, 2026-12-02).
+-- No evento, o Big Picture ainda não tem a tela cheia no destino: quem está em
+-- tela cheia ali é o jogo, que a recebe de volta depois da volta ao 9
+hl.on("window.move_to_workspace", function(w, ws)
 	if not (w and F.has_tag(w, BIG_PICTURE_TAG)) then
 		return
 	end
 	local sel = F.selector(w)
+	local displaced = ws and ws.fullscreen_window
+	local displaced_sel = displaced and displaced.address ~= w.address and F.selector(displaced) or nil
 	F.later(function()
 		local bp = hl.get_window(sel) -- nil se ela fechou nesse meio-tempo
-		if not (bp and bp.workspace and bp.workspace.id) then
+		local from = bp and bp.workspace and bp.workspace.id
+		if not (bp and from) then
 			return
 		end
-		local target = outside_games_workspace(bp.workspace.id)
-		if target == bp.workspace.id then
+		local target = outside_games_workspace(from)
+		if target == from then
 			return
 		end
 		local active = hl.get_active_window()
 		settle(bp, target, active ~= nil and active.address == bp.address)
+		local game = displaced_sel and hl.get_window(displaced_sel)
+		if game and game.workspace and game.workspace.id == from and (game.fullscreen or 0) == 0 then
+			hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = displaced_sel }))
+		end
 	end)
 end)
