@@ -26,6 +26,10 @@ local W = {}
 
 local SLOTS = 10
 
+-- O slot de cada tela que é só dos jogos e do ES-DE (hyprland/apps/games.lua,
+-- SUPER+0). O Big Picture não fica nele (hyprland/apps/steam.lua)
+W.GAMES_SLOT = 10
+
 ---@class WorkspaceBlock
 ---@field key string a chave da tela em variables.lua (screens), ou o nome da conexão
 ---@field base integer o id antes do primeiro (0, 10, 20...)

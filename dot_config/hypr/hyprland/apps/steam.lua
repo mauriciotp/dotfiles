@@ -36,7 +36,6 @@ local BIG_PICTURE_TAG = "big_picture"
 -- janela em tela cheia por workspace: com o Big Picture no 10, o jogo que
 -- chega lá tomava a tela cheia dele. Aberto ou movido para o 10, ele vai para
 -- o 9 da mesma tela (decisão de 2026-12-02)
-local GAMES_SLOT = 10
 local BIG_PICTURE_SLOT = 9
 
 --- O workspace onde o Big Picture fica: o mesmo, ou o 9 se era o 10 da tela
@@ -45,7 +44,7 @@ local BIG_PICTURE_SLOT = 9
 local function outside_games_workspace(id)
 	local ws = hl.get_workspace(id)
 	local m = ws and ws.monitor
-	if m and id == W.id(GAMES_SLOT, m) then
+	if m and id == W.id(W.GAMES_SLOT, m) then
 		return W.id(BIG_PICTURE_SLOT, m)
 	end
 	return id

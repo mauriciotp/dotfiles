@@ -60,7 +60,7 @@ F.tagged_rule("game", { { xdg_tag = "proton-game" } })
 -- tela cheia (visto em 2026-12-01) e, no workspace do Big Picture, tirava a
 -- tela cheia dele (só cabe uma por workspace). A Steam o abre como um jogo,
 -- então ele vai para onde vão os jogos.
-F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
+F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~" .. W.GAMES_SLOT })
 
 -- Lichii aberto já com o jogo (-g <jogo>, o comando do ES-DE): vai para o 10
 -- da tela do ES-DE; aberto pelo menu, fica onde está, e o jogo escolhido depois só
@@ -157,7 +157,7 @@ end
 ---@param from? HL.Window a janela de quem abriu, nil se ele não está aberto
 ---@return integer
 local function game_workspace(w, from)
-	return W.id(10, from and from.monitor or w.monitor)
+	return W.id(W.GAMES_SLOT, from and from.monitor or w.monitor)
 end
 
 --- Fim do jogo: o foco volta ao ES-DE, de novo em tela cheia (o jogo a tirou)
@@ -388,7 +388,7 @@ F.create_tag("game", {
 })
 
 -- o 10 da tela em foco, menos o gamescope (veja o topo)
-F.window("game-workspace", { tag = "game", class = "negative:^gamescope$" }, { workspace = "r~10" })
+F.window("game-workspace", { tag = "game", class = "negative:^gamescope$" }, { workspace = "r~" .. W.GAMES_SLOT })
 
 -- O gamescope do steam-bigpicture vai para o workspace da tela pedida (recado
 -- "gamescope" do script, F.hint_take). Sem isto ele nascia na tela em foco
