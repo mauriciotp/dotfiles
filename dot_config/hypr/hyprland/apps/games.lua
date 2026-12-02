@@ -136,10 +136,12 @@ local function esde_window()
 	return (hl.get_windows({ class = "es-de" }) or {})[1]
 end
 
---- A janela do Big Picture, mesmo com um jogo rodando: o título dele muda
---- enquanto um jogo roda, mas em tela cheia a janela da Steam só pode ser ele.
---- Mais largo que o is_big_picture do apps/steam.lua, que só aceita o título e
---- serve para ver quando a janela vira Big Picture
+--- A janela do Big Picture: pelo título ou, por garantia, a janela da Steam em
+--- tela cheia, que só pode ser ele. Com um jogo rodando, o título continua
+--- "Steam Big Picture Mode" (visto com o Onimusha, 2026-12-02); a tela cheia
+--- cobre um título diferente que não foi visto. Mais largo que o
+--- is_big_picture do apps/steam.lua, que só aceita o título e serve para ver
+--- quando a janela vira Big Picture
 ---@param o HL.Window
 ---@return boolean
 local function big_picture_window(o)

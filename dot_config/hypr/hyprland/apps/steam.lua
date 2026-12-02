@@ -23,9 +23,10 @@ F.window("steam-friends", { class = "^steam$", title = "^Friends List$" }, { siz
 -- Big Picture: fica em tela cheia, como um console.
 -- Por evento, e não por regra: as regras só olham o título inicial (wiki,
 -- Window Rules), e a janela pode nascer só como "Steam".
--- Age só quando a janela vira Big Picture (o título muda de novo quando um jogo
--- abre). E nunca toma a tela cheia de outra janela do mesmo workspace: tirava
--- a do jogo (lento).
+-- Age só quando a janela vira Big Picture, e não a cada mudança de título.
+-- Com um jogo rodando, o título continua "Steam Big Picture Mode" e a tag fica
+-- (visto com o Onimusha, 2026-12-02). E nunca toma a tela cheia de outra
+-- janela do mesmo workspace: tirava a do jogo (lento).
 -- O "já era Big Picture" fica na própria janela, na tag big_picture (pelo
 -- dispatcher, ela sobrevive ao reload da config, que zera o Lua; TagKeeper.cpp
 -- do Hyprland 0.57) e morre com ela.
