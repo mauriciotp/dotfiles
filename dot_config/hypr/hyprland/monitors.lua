@@ -61,16 +61,25 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" 
 hl.config({
 	-- Jogos XWayland em resolução nativa na TV (sem ampliação borrada)
 	xwayland = { force_zero_scaling = true },
-	-- VRR (G-Sync) só em tela cheia com conteúdo "game" ou "video" (as regras de
-	-- hyprland/apps/games.lua marcam content = "game"); navegador em tela cheia não pisca
+	-- VRR (G-Sync) só em tela cheia com conteúdo "game" ou "video" (a tag game,
+	-- hyprland/apps/games.lua, marca content = "game"); navegador em tela cheia
+	-- não pisca. O content só vale na abertura da janela (efeito estático), então
+	-- o jogo que ganha a tag depois (o Lichii, pelo título; o nativo da Steam,
+	-- por evento) fica sem VRR: limite aceito em 2026-12-02. O vrr = 2 (toda tela
+	-- cheia) apagou telas e tirou vídeo da tela cheia no Omarchy (#21178)
 	misc = { vrr = 3 },
-	-- HDR: a tela troca para HDR sozinha quando um jogo HDR fica em tela cheia, e
-	-- volta ao SDR ao sair (o desktop continua em SDR). Os jogos pedem HDR pelo
-	-- script ~/.local/bin/hdr (GE-Proton) ou pelo gamescope com --hdr-enabled
-	-- Direct scanout (o jogo vai direto à tela, sem o Hyprland compor) só para
-	-- conteúdo marcado como jogo (content = "game", hyprland/apps/games.lua);
-	-- volte para 0 se houver artefatos
-	render = { cm_auto_hdr = 1, direct_scanout = 2 },
+	render = {
+		-- HDR: a tela troca para HDR sozinha quando um jogo HDR fica em tela cheia,
+		-- e volta ao SDR ao sair (o desktop continua em SDR). Os jogos pedem HDR
+		-- pelo script ~/.local/bin/hdr (GE-Proton) ou pelo gamescope com
+		-- --hdr-enabled. O 1 é o padrão; fica explícito por ser parte do HDR
+		cm_auto_hdr = 1,
+		-- Direct scanout (o jogo vai direto à tela, sem o Hyprland compor) só
+		-- para conteúdo "game", com o mesmo limite do VRR acima. O 1 (toda tela
+		-- cheia) faz a tela piscar em preto ao entrar e sair, também na NVIDIA
+		-- (Omarchy, #21211). Volte para 0 se houver artefatos
+		direct_scanout = 2,
+	},
 	-- o gamescope espera a tela já em HDR antes de abrir; sem isto, a troca
 	-- automática pode dar tela branca e piscar (doc do Hyprland, quirks)
 	quirks = { prefer_hdr = 2 },

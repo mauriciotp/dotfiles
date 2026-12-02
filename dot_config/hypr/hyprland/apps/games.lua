@@ -352,7 +352,11 @@ hl.window_rule({
 
 F.create_tag("game", {
 	immediate = true, -- tearing permitido (chave geral em hyprland/general.lua)
-	content = "game", -- liga o VRR e o direct scanout (hyprland/monitors.lua)
+	-- liga o VRR e o direct scanout (hyprland/monitors.lua), mas só para quem já
+	-- tem a tag quando a janela abre: o content é estático (Window.cpp do
+	-- Hyprland 0.57) e o set_prop não o muda. O Lichii e o jogo nativo da Steam,
+	-- que ganham a tag depois, ficam sem os dois
+	content = "game",
 	-- a tela não apaga nem com o jogo em janela (o controle não conta como atividade)
 	idle_inhibit = "always",
 	-- sempre opaco, com ou sem foco: o inactive_opacity (variables.lua) deixaria
