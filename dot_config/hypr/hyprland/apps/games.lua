@@ -16,11 +16,10 @@ local F = require("utils.functions")
 -- hyprctl clients mostra. As regras diferenciam maiúsculas.
 F.tagged_rule("game", {
 	"^steam_app_.*$", -- Steam (o launcher do Battle.net sai em game-not-wine-tools)
-	-- o Proton dá essa classe quando quem o abre não é a Steam (Heroic, Lutris;
-	-- segundo o Omarchy, #21283; ainda não visto aqui)
-	"^steam_proton$",
 	"^gamescope$",
-	"^.*\\.exe$", -- Proton do Heroic/Lutris
+	-- Proton do Heroic: a classe é o nome do .exe (brothers.exe com o GE-Proton,
+	-- visto em 2026-12-02), e não o steam_proton que o Omarchy cita
+	"^.*\\.exe$",
 	"^dev\\.magicbean\\.Longshot$", -- recomp: Zelda: Ocarina of Time (Longshot)
 }, "class")
 
@@ -244,7 +243,6 @@ end)
 local NOT_STEAM_GAME = {
 	"^steam$",
 	"^steam_app_",
-	"^steam_proton$",
 	"%.exe$",
 	"^gamescope$",
 	"^es%-de$",
