@@ -48,9 +48,13 @@ window("center-floating", { float = true, xwayland = false }, { center = true })
 
 -- Janela fixada em todos os workspaces (pin) com a borda em outra cor
 -- (dots-hyprland), para saber qual está fixada. A cor vem do Noctalia. R15
+-- Duas cores no texto: a da janela em foco e a da sem foco. Com uma só, o
+-- Hyprland muda só a borda em foco, e a fixada sem foco parece uma janela
+-- qualquer (WindowRule.cpp, parseBorderColorRule, na 0.57.2).
 local ok, noctalia = pcall(require, "noctalia")
 if ok and noctalia.colors then
-	window("pinned-border", { pin = true }, { border_color = noctalia.colors.secondary })
+	local color = noctalia.colors.secondary
+	window("pinned-border", { pin = true }, { border_color = color .. " " .. color })
 end
 
 -- Margem maior no workspace especial: deixa claro que é uma camada por cima
