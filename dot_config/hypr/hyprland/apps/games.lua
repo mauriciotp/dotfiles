@@ -11,6 +11,7 @@
 -- abriu: o Big Picture no gamescope (steam-bigpicture) nasce no workspace que a
 -- tela pedida mostra (decisão de 2026-11-18).
 local F = require("utils.functions")
+local W = require("utils.workspaces")
 
 -- Quem recebe a tag. Jogo novo: acrescente a classe, exatamente como o
 -- hyprctl clients mostra. As regras diferenciam maiúsculas.
@@ -48,13 +49,17 @@ F.tagged_rule("game", {
 	{ class = "^Lichii$", title = string.format("^Lichii( \\| [^|]+){%d,}$", LICHII_GAME_SEPARATORS) },
 })
 
+-- Jogos do Proton pelo Wayland (o caminho do HDR, PROTON_ENABLE_WAYLAND=1): o
+-- winewayland do GE-Proton marca a janela com a xdg_tag "proton-game" (visto no
+-- winewayland.so, 2026-11-13), e a classe pode não ser nenhuma das de cima.
+-- Pelo XWayland, que é o padrão, não há marca: valem as classes (Reddit, 2026-07)
+F.tagged_rule("game", { { xdg_tag = "proton-game" } })
+
 -- ES-DE e Lichii, como um console: o Big Picture fica sozinho no workspace
 -- dele, em tela cheia; o ES-DE e o jogo vão para o 10 da tela. O ES-DE abre em
 -- tela cheia (visto em 2026-12-01) e, no workspace do Big Picture, tirava a
 -- tela cheia dele (só cabe uma por workspace). A Steam o abre como um jogo,
 -- então ele vai para onde vão os jogos.
-local W = require("utils.workspaces")
-
 F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
 
 -- Lichii aberto já com o jogo (-g <jogo>, o comando do ES-DE): vai para o 10
@@ -202,10 +207,11 @@ hl.on("window.title", function(w)
 end)
 
 -- O jogo fechou sem passar pela biblioteca (o Lichii caiu, por exemplo): volta
--- ao ES-DE. O ES-DE fechou: volta ao Big Picture da mesma tela. No destroy, e não no close:
--- no close a janela ainda está na tela (animação de saída) e em tela cheia. No
--- destroy a janela ainda responde: o evento sai do destrutor dela, com a
--- referência ainda válida (Window.cpp do Hyprland, WeakPtr.hpp da hyprutils).
+-- ao ES-DE. O ES-DE fechou: volta ao Big Picture da mesma tela. No destroy, e
+-- não no close: no close a janela ainda está na tela (animação de saída) e em
+-- tela cheia. No destroy a janela ainda responde: o evento sai do destrutor
+-- dela, com a referência ainda válida (Window.cpp do Hyprland, WeakPtr.hpp da
+-- hyprutils).
 hl.on("window.destroy", function(w)
 	if not w then
 		return
@@ -252,6 +258,10 @@ end)
 -- ficam de candidatas até entrar em tela cheia. Toda janela do jogo vai para o
 -- 10 na abertura (diálogos e launchers do jogo também: são dele); a tag, não:
 -- jogo que fica em janela pequena fica sem ela (limite aceito).
+--
+-- Mantenha em par com as listas da tag game, no topo (lá em regex, aqui em
+-- padrão de Lua). Esquecer uma classe aqui não quebra nada: a janela só seria
+-- movida e marcada duas vezes.
 local NOT_STEAM_GAME = {
 	"^steam$",
 	"^steam_app_",
@@ -340,12 +350,6 @@ hl.on("window.fullscreen", function(w)
 	end
 end)
 
--- Jogos do Proton pelo Wayland (o caminho do HDR, PROTON_ENABLE_WAYLAND=1): o
--- winewayland do GE-Proton marca a janela com a xdg_tag "proton-game" (visto no
--- winewayland.so, 2026-11-13), e a classe pode não ser nenhuma das de cima.
--- Pelo XWayland, que é o padrão, não há marca: valem as classes (Reddit, 2026-07)
-F.tagged_rule("game", { { xdg_tag = "proton-game" } })
-
 -- Nem todo .exe é jogo: instaladores, desinstaladores, atualizadores, os
 -- launchers das lojas (Battle.net, EA, Ubisoft, GOG, Rockstar) e as ferramentas
 -- do próprio Wine (winecfg, regedit etc., que o Heroic abre) também rodam pelo
@@ -418,9 +422,8 @@ F.window("game-confine-pointer", { tag = "game", fullscreen = true, class = "neg
 -- num jogo que não esconde o próprio cursor. Com o gamescope em foco, o
 -- Hyprland esconde o cursor depois de 3 s parado (cursor.inactive_timeout);
 -- mexer o mouse o traz de volta. Fora dele, vale o da config (hoje o padrão, 0:
--- nunca some). O mouse
--- continua livre para ir à outra tela, ao contrário do --force-grab-cursor
--- (tirado em 2026-11-23).
+-- nunca some). O mouse continua livre para ir à outra tela, ao contrário do
+-- --force-grab-cursor (tirado em 2026-11-23).
 local GAMESCOPE_CURSOR_TIMEOUT = 3
 
 -- Muda a opção só quando o foco entra no gamescope ou sai dele, e na saída põe
