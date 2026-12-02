@@ -197,8 +197,9 @@ end)
 -- tela cheia (o Half-Life, SDL pelo XWayland: 640x480 e, no mesmo segundo,
 -- 1920x1080; visto em 2026-12-01). Na abertura, vale a janela que não flutua,
 -- que já está em tela cheia ou que ocupa ao menos metade da tela; as outras
--- ficam de candidatas até entrar em tela cheia. Diálogos e launchers pequenos
--- nunca entram. Jogo que fica em janela pequena também não (limite aceito).
+-- ficam de candidatas até entrar em tela cheia. Toda janela do jogo vai para o
+-- 10 na abertura (diálogos e launchers do jogo também: são dele); a tag, não:
+-- jogo que fica em janela pequena fica sem ela (limite aceito).
 local NOT_STEAM_GAME = {
 	"^steam$",
 	"^steam_app_",
@@ -257,20 +258,21 @@ end
 ---@param w HL.Window
 local function make_game(w)
 	steam_candidates[w.address] = nil
-	local sel = F.selector(w)
-	hl.dispatch(hl.dsp.window.tag({ tag = "+game", window = sel }))
-	local target = W.id(10, w.monitor)
-	if not (w.workspace and w.workspace.id == target) then
-		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(target), follow = true }))
-	end
+	hl.dispatch(hl.dsp.window.tag({ tag = "+game", window = F.selector(w) }))
 end
 
--- Na abertura, se a janela já tem tamanho de jogo; senão, fica de candidata
--- até entrar em tela cheia (muitos jogos abrem pequenos e só depois pedem a
--- tela cheia)
+-- Na abertura, toda janela do jogo vai para o 10, mesmo pequena: aberto pelo
+-- Big Picture, o jogo entraria em tela cheia no workspace dele e tiraria a
+-- tela cheia do Big Picture (só cabe uma por workspace; visto em 2026-12-01).
+-- A tag vem já, se a janela tem tamanho de jogo; senão, quando ela entrar em
+-- tela cheia (muitos jogos abrem pequenos e só depois pedem a tela cheia)
 hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
+	end
+	local target = W.id(10, w.monitor)
+	if not (w.workspace and w.workspace.id == target) then
+		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
 	if game_sized(w) then
 		make_game(w)
@@ -280,10 +282,7 @@ hl.on("window.open", function(w)
 end)
 
 hl.on("window.fullscreen", function(w)
-	if not w or not steam_candidates[w.address] then
-		return
-	end
-	if (w.fullscreen or 0) ~= 0 then
+	if w and steam_candidates[w.address] and (w.fullscreen or 0) ~= 0 then
 		make_game(w)
 	end
 end)
