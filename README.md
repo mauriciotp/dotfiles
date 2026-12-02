@@ -432,7 +432,7 @@ O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e
 
 O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o gamemode vem do próprio Lichii, só no jogo, não no ES-DE. O resto da config do ES-DE (`~/ES-DE/settings/es_settings.xml`, listas de jogos, imagens baixadas) é escrito pelo próprio ES-DE e fica fora do repositório.
 
-**Workspaces, como um console** (`hyprland/apps/games.lua`): o ES-DE abre em tela cheia e vai para o 10 da tela, como os jogos (a Steam o abre como um jogo); o Big Picture fica sozinho no workspace dele, sem perder a tela cheia (só cabe uma por workspace). O jogo do Lichii abre no 10 da tela do ES-DE, por cima dele, mesmo com o foco na outra tela; ao fechar o jogo, o foco volta ao ES-DE, de novo em tela cheia, e ao fechar o ES-DE, ao Big Picture. No Big Picture do gamescope nada disso entra: o ES-DE e o jogo rodam dentro do gamescope, que fica onde abriu.
+**Workspaces, como um console** (`hyprland/apps/games.lua`): o ES-DE abre em tela cheia e vai para o 10 da tela, como os jogos (a Steam o abre como um jogo); o Big Picture fica sozinho no workspace dele, sem perder a tela cheia (só cabe uma por workspace). O jogo do Lichii abre no 10 da tela do ES-DE, por cima dele, mesmo com o foco na outra tela; ao fechar o jogo, o foco volta ao ES-DE, de novo em tela cheia, e ao fechar o ES-DE, ao Big Picture, se ele está na mesma tela. No Big Picture do gamescope nada disso entra: o ES-DE e o jogo rodam dentro do gamescope, que fica onde abriu.
 
 **Abrir pela Steam** (controle pelo Steam Input, e a Steam desliga as teclas falsas do controle):
 1. Steam → **Adicionar um jogo** → **Adicionar um jogo não-Steam** → marque **ES-DE**.

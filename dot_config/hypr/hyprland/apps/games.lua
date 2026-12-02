@@ -125,11 +125,13 @@ local function is_esde(o)
 	return o.class == "es-de"
 end
 
---- O Big Picture, mesmo com um jogo rodando: o título dele muda enquanto um
---- jogo roda (apps/steam.lua), mas em tela cheia a janela da Steam só pode ser ele
+--- A janela do Big Picture, mesmo com um jogo rodando: o título dele muda
+--- enquanto um jogo roda, mas em tela cheia a janela da Steam só pode ser ele.
+--- Mais largo que o is_big_picture do apps/steam.lua, que só aceita o título e
+--- serve para ver quando a janela vira Big Picture
 ---@param o HL.Window
 ---@return boolean
-local function is_big_picture(o)
+local function big_picture_window(o)
 	local titled = (o.title or ""):find("Big Picture", 1, true) ~= nil
 	return o.class == "steam" and (titled or (o.fullscreen or 0) ~= 0)
 end
@@ -195,7 +197,7 @@ hl.on("window.title", function(w)
 end)
 
 -- O jogo fechou sem passar pela biblioteca (o Lichii caiu, por exemplo): volta
--- ao ES-DE. O ES-DE fechou: volta ao Big Picture. No destroy, e não no close:
+-- ao ES-DE. O ES-DE fechou: volta ao Big Picture da mesma tela. No destroy, e não no close:
 -- no close a janela ainda está na tela (animação de saída) e em tela cheia. No
 -- destroy a janela ainda responde: o evento sai do destrutor dela, com a
 -- referência ainda válida (Window.cpp do Hyprland, WeakPtr.hpp da hyprutils).
@@ -208,7 +210,12 @@ hl.on("window.destroy", function(w)
 			back_to_esde()
 		end
 	elseif w.class == "es-de" then
-		local bp = find_window(is_big_picture)
+		-- só o Big Picture da mesma tela: o ES-DE aberto pelo menu, com o Big
+		-- Picture na outra tela, não leva o foco para lá
+		local screen = w.monitor and w.monitor.name
+		local bp = find_window(function(o)
+			return big_picture_window(o) and o.monitor ~= nil and o.monitor.name == screen
+		end)
 		if bp then
 			hl.dispatch(hl.dsp.focus({ window = F.selector(bp) }))
 		end
@@ -311,7 +318,7 @@ hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
 	end
-	local target = game_workspace(w, is_big_picture)
+	local target = game_workspace(w, big_picture_window)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
