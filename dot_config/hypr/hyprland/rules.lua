@@ -42,8 +42,10 @@ window("share-picker", "^hyprland-share-picker$", { float = true, center = true,
 -- nunca é aberto (Omarchy); o Firefox já mostra o controle na barra dele. Q5
 window("sharing-indicator", { title = ".*is sharing.*" }, { workspace = "special:sharing silent" })
 
--- Toda janela flutuante nasce centralizada, menos as do XWayland: no XWayland,
--- menus e popups também são janelas (Caelestia). R7
+-- Janelas que o Hyprland faz flutuar sozinho (diálogos) nascem centralizadas,
+-- menos as do XWayland: no XWayland, menus e popups também são janelas
+-- (Caelestia). R7. As que flutuam por tag não casam aqui (o float da regra
+-- entra depois deste match); elas se centralizam pela definição da tag.
 window("center-floating", { float = true, xwayland = false }, { center = true })
 
 -- Janela fixada em todos os workspaces (pin) com a borda em outra cor
