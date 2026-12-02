@@ -193,19 +193,36 @@ end)
 -- main_window.cpp do Lichii). Quando o título perde o jogo, o jogo acabou: o
 -- Lichii volta à biblioteca, fora da tela cheia, por uns segundos antes de
 -- fechar (visto em 2026-12-01), e o ES-DE volta já nesse momento.
+--
+-- Toda janela do Lichii (pelo ES-DE ou pelo launcher) ganha e perde a tag
+-- lichii_running, e não só para a volta ao ES-DE: a tag game, que vem pela
+-- regra do título, não traz sozinha os efeitos da definição dela. Na mudança
+-- de título, o Hyprland só reavalia as regras que olham título ou classe, e a
+-- definição (create_tag, abaixo) olha só a tag (WindowRuleApplicator.cpp do
+-- Hyprland 0.57, propertiesChanged); tag pelo dispatcher reavalia as regras de
+-- tag (ConfigActions.cpp, tag). E depois do evento (F.later): ele sai antes de
+-- as regras do novo título serem aplicadas (Window.cpp, onUpdateMeta), e a tag
+-- dada dentro dele reavaliava as regras sem a game ainda na janela (testado
+-- num Hyprland aninhado, 2026-12-02)
 hl.on("window.title", function(w)
-	if not w or w.class ~= "Lichii" or not F.has_tag(w, LICHII_ESDE) then
+	if not w or w.class ~= "Lichii" then
 		return
 	end
-	local was_running = F.has_tag(w, LICHII_RUNNING)
-	if running_game(w) then
-		if not was_running then
-			tag_window(w, "+" .. LICHII_RUNNING)
+	local sel = F.selector(w)
+	F.later(function()
+		local lichii = hl.get_window(sel) -- nil se ela fechou nesse meio-tempo
+		if not lichii then
+			return
 		end
-	elseif was_running then
-		tag_window(w, "-" .. LICHII_RUNNING)
-		back_to_esde()
-	end
+		local running = running_game(lichii)
+		if running == F.has_tag(lichii, LICHII_RUNNING) then
+			return
+		end
+		tag_window(lichii, (running and "+" or "-") .. LICHII_RUNNING)
+		if not running and F.has_tag(lichii, LICHII_ESDE) then
+			back_to_esde()
+		end
+	end)
 end)
 
 -- O jogo fechou sem passar pela biblioteca (o Lichii caiu, por exemplo): volta
@@ -219,7 +236,9 @@ hl.on("window.destroy", function(w)
 		return
 	end
 	if w.class == "Lichii" then
-		if F.has_tag(w, LICHII_RUNNING) then
+		-- só o Lichii aberto pelo ES-DE: o do launcher também tem a
+		-- lichii_running, e fechá-lo não deve levar o foco ao ES-DE
+		if F.has_tag(w, LICHII_RUNNING) and F.has_tag(w, LICHII_ESDE) then
 			back_to_esde()
 		end
 	elseif w.class == "es-de" then
