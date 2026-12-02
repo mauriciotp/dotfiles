@@ -39,16 +39,6 @@ local function other_fullscreen_on(workspace_id, w)
 	return fullscreen ~= nil and fullscreen.address ~= w.address
 end
 
--- Workspace pedido pelo steam-bigpicture (recado "bigpicture", F.hint_take): o
--- que a tela pedida mostrava. A Steam reaproveita a própria janela, que pode
--- estar em outro workspace, e ao virar Big Picture pede foco, então o
--- workspace de agora já é o dela. Sem recado (o botão da Steam), nil: o Big
--- Picture fica onde está
----@return integer?
-local function target_workspace()
-	return F.hint_take("bigpicture")
-end
-
 ---@param w? HL.Window
 local function make_console(w)
 	if not w then
@@ -64,7 +54,12 @@ local function make_console(w)
 		return
 	end
 	local id = w.workspace and w.workspace.id
-	local wanted = target_workspace()
+	-- Workspace pedido pelo steam-bigpicture (recado "bigpicture"): o que a
+	-- tela pedida mostrava. A Steam reaproveita a própria janela, que pode
+	-- estar em outro workspace, e ao virar Big Picture pede foco, então o
+	-- workspace de agora já é o dela. Sem recado (o botão da Steam), nil: o
+	-- Big Picture fica onde está
+	local wanted = F.hint_take("bigpicture")
 	if wanted and wanted ~= id then
 		id = wanted
 		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(id), follow = true }))
