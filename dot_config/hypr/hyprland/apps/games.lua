@@ -1,9 +1,11 @@
 -- Jogos: a lista diz quem recebe a tag "game"; a definição diz o que a tag
 -- faz (o padrão de tags do hyprland/rules.lua), por regras, como no CachyOS
 -- (github.com/CachyOS/cachyos-hyprland-settings, config/windowrules.conf).
--- Eventos só onde a regra não alcança: o Lichii aberto pelo ES-DE e o gamescope
--- do steam-bigpicture (mais abaixo).
--- Os jogos vão para o 10 da tela em foco (SUPER+0), um workspace só deles.
+-- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo ES-DE,
+-- os jogos nativos da Steam, a volta ao ES-DE e ao Big Picture, o gamescope do
+-- steam-bigpicture e o cursor no gamescope.
+-- Os jogos vão para o 10 da tela (SUPER+0), um workspace só deles: pela regra,
+-- o da tela em foco; pelos eventos, o da tela do ES-DE ou do Big Picture.
 -- Assim o jogo nunca cai em cima do Big Picture (só cabe uma janela em tela
 -- cheia por workspace). O gamescope ganha os efeitos de jogo, mas fica onde
 -- abriu: o Big Picture no gamescope (steam-bigpicture) nasce no workspace que a
@@ -55,7 +57,7 @@ local W = require("utils.workspaces")
 F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
 
 -- Lichii aberto já com o jogo (-g <jogo>, o comando do ES-DE): vai para o 10
--- da tela dele; aberto pelo menu, fica onde está, e o jogo escolhido depois só
+-- da tela do ES-DE; aberto pelo menu, fica onde está, e o jogo escolhido depois só
 -- ganha os efeitos. A regra de workspace não serve: ela só olha o título de
 -- quando a janela abre, e o Lichii abre sem o nome do jogo (wiki do Hyprland,
 -- window-rules, "Static effects"). Então decide na abertura, pela linha de
@@ -67,6 +69,8 @@ F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
 -- Os r~10 (regra do ES-DE e dos jogos) e W.id(10) caem no mesmo workspace: o
 -- r~N pula os ids que uma regra de workspace prende a outra tela (Resolver.cpp
 -- do Hyprland 0.57), e o utils/workspaces.lua prende cada id do bloco à sua.
+-- Exceção: o r~N também pula os ids que estão agora em outra tela. Com um
+-- workspace do monitor parado na TV, o r~10 do monitor daria 21.
 --
 -- O estado fica nas próprias janelas, em tags dadas pelo dispatcher: elas
 -- sobrevivem ao reload da config, que zera o Lua (TagKeeper.cpp do Hyprland
@@ -116,11 +120,36 @@ local function find_window(match)
 	end
 end
 
+---@param o HL.Window
+---@return boolean
+local function is_esde(o)
+	return o.class == "es-de"
+end
+
+--- O Big Picture, mesmo com um jogo rodando: o título dele muda enquanto um
+--- jogo roda (apps/steam.lua), mas em tela cheia a janela da Steam só pode ser ele
+---@param o HL.Window
+---@return boolean
+local function is_big_picture(o)
+	local titled = (o.title or ""):find("Big Picture", 1, true) ~= nil
+	return o.class == "steam" and (titled or (o.fullscreen or 0) ~= 0)
+end
+
+--- O 10 da tela de quem abriu o jogo (o ES-DE ou o Big Picture), se ele está
+--- aberto: com o foco ou o mouse na outra tela, o jogo iria para o 10 dela.
+--- Senão, o 10 da tela da própria janela (a em foco). As regras r~10 (ES-DE e
+--- jogos da lista) não chamam Lua e continuam com a tela em foco
+---@param w HL.Window
+---@param launcher fun(o: HL.Window): boolean
+---@return integer
+local function game_workspace(w, launcher)
+	local from = find_window(launcher)
+	return W.id(10, from and from.monitor or w.monitor)
+end
+
 --- Fim do jogo: o foco volta ao ES-DE, de novo em tela cheia (o jogo a tirou)
 local function back_to_esde()
-	local esde = find_window(function(o)
-		return o.class == "es-de"
-	end)
+	local esde = find_window(is_esde)
 	if not esde then
 		return
 	end
@@ -140,7 +169,7 @@ hl.on("window.open", function(w)
 		return o.pid == pid and o.address ~= address and F.has_tag(o, LICHII_ESDE)
 	end)
 	tag_window(w, "+" .. LICHII_ESDE)
-	local target = W.id(10, w.monitor)
+	local target = game_workspace(w, is_esde)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = first }))
 	end
@@ -180,12 +209,7 @@ hl.on("window.destroy", function(w)
 			back_to_esde()
 		end
 	elseif w.class == "es-de" then
-		local bp = find_window(function(o)
-			-- o título do Big Picture muda enquanto um jogo roda (apps/steam.lua);
-			-- em tela cheia, a janela da Steam só pode ser ele
-			local big_picture = (o.title or ""):find("Big Picture", 1, true) ~= nil
-			return o.class == "steam" and (big_picture or (o.fullscreen or 0) ~= 0)
-		end)
+		local bp = find_window(is_big_picture)
 		if bp then
 			hl.dispatch(hl.dsp.focus({ window = F.selector(bp) }))
 		end
@@ -289,7 +313,7 @@ hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
 	end
-	local target = W.id(10, w.monitor)
+	local target = game_workspace(w, is_big_picture)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
