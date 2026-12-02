@@ -34,13 +34,9 @@ local BIG_PICTURE_TAG = "big_picture"
 ---@param w HL.Window
 ---@return boolean
 local function other_fullscreen_on(workspace_id, w)
-	for _, other in ipairs(hl.get_windows() or {}) do
-		local same_workspace = other.workspace and other.workspace.id == workspace_id
-		if other.address ~= w.address and same_workspace and (other.fullscreen or 0) ~= 0 then
-			return true
-		end
-	end
-	return false
+	local ws = hl.get_workspace(workspace_id)
+	local fullscreen = ws and ws.fullscreen_window
+	return fullscreen ~= nil and fullscreen.address ~= w.address
 end
 
 -- Workspace pedido pelo steam-bigpicture (recado "bigpicture", F.hint_take): o

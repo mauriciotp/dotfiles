@@ -41,9 +41,11 @@ F.tagged_rule("game", {
 -- que ganha o nome do jogo (visto em 2026-11-13):
 --   sem jogo  "Lichii | build-160 | Clang 23.1.6"
 --   com jogo  "Lichii | build-160 | Clang 23.1.6 | Donkey Kong Bananza (64-bit) | Nvidia"
--- A tag é dinâmica: vale quando o título muda, já com o jogo rodando.
+-- A tag é dinâmica: vale quando o título muda, já com o jogo rodando. O
+-- running_game, mais abaixo, usa o mesmo número de separadores.
+local LICHII_GAME_SEPARATORS = 4
 F.tagged_rule("game", {
-	{ class = "^Lichii$", title = "^Lichii( \\| [^|]+){4,}$" },
+	{ class = "^Lichii$", title = string.format("^Lichii( \\| [^|]+){%d,}$", LICHII_GAME_SEPARATORS) },
 })
 
 -- ES-DE e Lichii, como um console: o Big Picture fica sozinho no workspace
@@ -106,7 +108,7 @@ end
 ---@return boolean
 local function running_game(w)
 	local _, separators = (w.title or ""):gsub(" | ", "")
-	return separators >= 4
+	return separators >= LICHII_GAME_SEPARATORS
 end
 
 ---@param match fun(w: HL.Window): boolean

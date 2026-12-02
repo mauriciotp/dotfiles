@@ -188,10 +188,8 @@ bind("SUPER + CTRL + Q", "Window: close all on this workspace", function()
 	if not ws then
 		return
 	end
-	for _, w in ipairs(hl.get_windows() or {}) do
-		if w.workspace and w.workspace.id == ws.id then
-			hl.dispatch(hl.dsp.window.close({ window = F.selector(w) }))
-		end
+	for _, w in ipairs(ws:get_windows()) do
+		hl.dispatch(hl.dsp.window.close({ window = F.selector(w) }))
 	end
 end)
 bind("SUPER + F", "Window: fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
@@ -277,15 +275,20 @@ bind(
 )
 bind("SUPER + CTRL + backslash", "Window: center", hl.dsp.window.center())
 -- "normalizar": flutua em 55% × 70% da tela, centralizada (Caelestia)
-bind("SUPER + CTRL + ALT + backslash", "Window: float at a normal size", function()
-	local size = F.resize_by_screen(55, 70)
-	if not size then
-		return
-	end
-	hl.dispatch(hl.dsp.window.float({ action = "enable" }))
-	hl.dispatch(hl.dsp.window.resize(size))
-	hl.dispatch(hl.dsp.window.center())
-end)
+bind(
+	"SUPER + CTRL + ALT + backslash",
+	"Window: float at a normal size",
+	on_active_window(function(_, sel)
+		local size = F.resize_by_screen(55, 70)
+		if not size then
+			return
+		end
+		size.window = sel
+		hl.dispatch(hl.dsp.window.float({ action = "enable", window = sel }))
+		hl.dispatch(hl.dsp.window.resize(size))
+		hl.dispatch(hl.dsp.window.center({ window = sel }))
+	end)
+)
 
 -- Transparência da janela em foco: liga e desliga o opaque (Omarchy). Vale até
 -- a janela fechar. O "toggle" inverte o valor que a janela tem agora, inclusive

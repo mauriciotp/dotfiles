@@ -229,10 +229,8 @@ local function renumber(from, to)
 		return
 	end
 	-- o destino já existe: move janela por janela
-	for _, w in ipairs(hl.get_windows() or {}) do
-		if w.workspace and w.workspace.id == from then
-			hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(to), follow = false }))
-		end
+	for _, w in ipairs(hl.get_workspace(from):get_windows()) do
+		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(to), follow = false }))
 	end
 end
 
@@ -391,7 +389,8 @@ end
 --- a próxima passada (place) o traria de volta ao monitor, que é o dono.
 function W.move_to_other()
 	local ws = hl.get_active_workspace()
-	if not is_regular(ws) then
+	local from = ws and ws.id
+	if not (from and is_regular(ws)) then
 		return
 	end
 	local list = W.blocks()
@@ -399,7 +398,7 @@ function W.move_to_other()
 	if not target then
 		return
 	end
-	local from, to = ws.id, W.id(slot_of(ws.id), target, list)
+	local to = W.id(slot_of(from), target, list)
 	if from ~= to then
 		-- as duas listas antes de mover qualquer janela
 		local going, coming = {}, {}
