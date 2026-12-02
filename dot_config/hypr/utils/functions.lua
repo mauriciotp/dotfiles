@@ -230,6 +230,16 @@ end
 
 -- ===== Tamanhos =====
 
+--- Tamanho lógico da tela, o das coordenadas das janelas: width e height do
+--- monitor são os pixels do modo (LuaMonitor.cpp do Hyprland 0.57), e a TV em
+--- 4K com escala 2 mede 1920 × 1080
+---@param m HL.Monitor
+---@return number width
+---@return number height
+function F.screen_size(m)
+	return m.width / m.scale, m.height / m.scale
+end
+
 --- Tamanho em % da tela em foco, para window.resize (Caelestia)
 ---@param x_percent number
 ---@param y_percent number
@@ -239,9 +249,10 @@ function F.resize_by_screen(x_percent, y_percent)
 	if not m then
 		return nil
 	end
+	local width, height = F.screen_size(m)
 	return {
-		x = math.floor(m.width / m.scale * x_percent / 100),
-		y = math.floor(m.height / m.scale * y_percent / 100),
+		x = math.floor(width * x_percent / 100),
+		y = math.floor(height * y_percent / 100),
 		relative = false,
 	}
 end

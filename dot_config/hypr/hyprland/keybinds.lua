@@ -263,7 +263,7 @@ bind(
 		if not (w.size and m) then
 			return
 		end
-		local mw, mh = m.width / m.scale, m.height / m.scale
+		local mw, mh = F.screen_size(m)
 		local scale = mh * SMALL_POP.height_share / w.size.y
 		local width = math.floor(math.max(SMALL_POP.min_width, w.size.x * scale))
 		local height = math.floor(math.max(SMALL_POP.min_height, w.size.y * scale))

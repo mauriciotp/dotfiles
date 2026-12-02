@@ -319,7 +319,8 @@ local function game_sized(w)
 	if not (w.size and m and m.scale and m.scale > 0) then
 		return false
 	end
-	return w.size.x >= m.width / m.scale / 2 and w.size.y >= m.height / m.scale / 2
+	local width, height = F.screen_size(m)
+	return w.size.x >= width / 2 and w.size.y >= height / 2
 end
 
 ---@param pid integer
