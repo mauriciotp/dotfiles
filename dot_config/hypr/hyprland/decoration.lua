@@ -28,7 +28,7 @@ hl.config({
 		groupbar = {
 			font_size = 12,
 			font_family = "monospace",
-			font_weight_active = "ultraheavy", -- aba ativa em negrito
+			font_weight_active = "ultraheavy", -- aba ativa no peso máximo (1000; negrito é "bold", 700)
 			font_weight_inactive = "normal",
 			height = 22,
 			indicator_height = 1, -- o traço embaixo da aba

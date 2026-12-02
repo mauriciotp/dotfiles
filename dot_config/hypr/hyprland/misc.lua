@@ -1,4 +1,5 @@
 -- Opções diversas (misc) e de depuração (debug).
+-- O vrr fica em hyprland/monitors.lua, junto do HDR e do direct scanout.
 hl.config({
 	misc = {
 		force_default_wallpaper = 0, -- o wallpaper é do Noctalia
