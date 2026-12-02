@@ -33,8 +33,8 @@ local BIG_PICTURE_TAG = "big_picture"
 
 -- O 10 de cada tela é só dos jogos (hyprland/apps/games.lua), e só cabe uma
 -- janela em tela cheia por workspace: com o Big Picture no 10, o jogo que
--- chega lá tomava a tela cheia dele. Aberto no 10, ele vai para o 9 da mesma
--- tela (decisão de 2026-12-02)
+-- chega lá tomava a tela cheia dele. Aberto ou movido para o 10, ele vai para
+-- o 9 da mesma tela (decisão de 2026-12-02)
 local GAMES_SLOT = 10
 local BIG_PICTURE_SLOT = 9
 
@@ -60,6 +60,20 @@ local function other_fullscreen_on(workspace_id, w)
 	return fullscreen ~= nil and fullscreen.address ~= w.address
 end
 
+--- Põe o Big Picture no workspace id (se já não está lá) e em tela cheia
+---@param w HL.Window
+---@param id? integer o destino; nil: fica onde está
+---@param follow boolean o foco vai junto
+local function settle(w, id, follow)
+	local sel = F.selector(w)
+	if id and id ~= (w.workspace and w.workspace.id) then
+		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(id), follow = follow }))
+	end
+	if (w.fullscreen or 0) == 0 and not (id and other_fullscreen_on(id, w)) then
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
+	end
+end
+
 ---@param w? HL.Window
 local function make_console(w)
 	if not w then
@@ -74,23 +88,41 @@ local function make_console(w)
 	if not now or before then
 		return
 	end
-	local current = w.workspace and w.workspace.id
 	-- Workspace pedido pelo steam-bigpicture (recado "bigpicture"): o que a
 	-- tela pedida mostrava. A Steam reaproveita a própria janela, que pode
 	-- estar em outro workspace, e ao virar Big Picture pede foco, então o
 	-- workspace de agora já é o dela. Sem recado (o botão da Steam), o Big
 	-- Picture fica onde está. Nos dois casos, fora do 10
-	local id = F.hint_take("bigpicture") or current
+	local id = F.hint_take("bigpicture") or (w.workspace and w.workspace.id)
 	if id then
 		id = outside_games_workspace(id)
 	end
-	if id and id ~= current then
-		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(id), follow = true }))
-	end
-	if (w.fullscreen or 0) == 0 and not (id and other_fullscreen_on(id, w)) then
-		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
-	end
+	settle(w, id, true)
 end
 
 hl.on("window.open", make_console)
 hl.on("window.title", make_console)
+
+-- Big Picture movido para o 10 (SUPER+SHIFT+0 ou SUPER+CTRL+0, por exemplo):
+-- volta para o 9 da mesma tela. Depois do evento (F.later): ele sai do meio
+-- da mudança de workspace, antes de o dispatcher terminar (Window.cpp do
+-- Hyprland 0.57, moveToWorkspace). O foco vai junto só se estava nele, isto é,
+-- se você seguiu a janela; com o "(stay)" fica onde está
+hl.on("window.move_to_workspace", function(w)
+	if not (w and F.has_tag(w, BIG_PICTURE_TAG)) then
+		return
+	end
+	local sel = F.selector(w)
+	F.later(function()
+		local bp = hl.get_window(sel) -- nil se ela fechou nesse meio-tempo
+		if not (bp and bp.workspace and bp.workspace.id) then
+			return
+		end
+		local target = outside_games_workspace(bp.workspace.id)
+		if target == bp.workspace.id then
+			return
+		end
+		local active = hl.get_active_window()
+		settle(bp, target, active ~= nil and active.address == bp.address)
+	end)
+end)
