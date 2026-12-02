@@ -438,8 +438,9 @@ local function cursor_timeout_for(w)
 end
 
 hl.on("window.active", cursor_timeout_for)
--- um reload zera o Lua e volta a opção ao valor da config: reaplica para a
--- janela em foco
+-- um reload zera o Lua e volta a opção ao valor da config (antes de rodar a
+-- config de novo, toda opção volta ao padrão; ConfigManager.cpp do Hyprland
+-- 0.57, reload): reaplica para a janela em foco
 hl.on("config.reloaded", function()
 	cursor_timeout_for(hl.get_active_window())
 end)
