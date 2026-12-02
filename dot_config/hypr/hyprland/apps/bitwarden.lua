@@ -23,11 +23,12 @@ F.window("bitwarden-chromium", ".*nngceckbapebfimnlniiiahkandclblb.*", {
 -- A regra dinâmica entra com o título: sem animação (a janela não desliza do
 -- tiling até o centro) e preta no compartilhamento de tela.
 -- O começo do título, escrito uma vez: vira regex para a regra e é comparado
--- como texto no evento.
+-- como texto no evento. A regex das regras casa o título inteiro (FullMatch),
+-- por isso o ".*" depois do começo.
 local TITLE = "Extension: (Bitwarden Password Manager) - Bitwarden"
 F.window(
 	"bitwarden-firefox",
-	{ class = "^firefox$", title = "^" .. F.escape_regex(TITLE) },
+	{ class = "^firefox$", title = "^" .. F.escape_regex(TITLE) .. ".*" },
 	{ no_anim = true, no_screen_share = true }
 )
 
@@ -39,11 +40,15 @@ hl.on("window.title", function(w)
 		return
 	end
 	local sel = F.selector(w)
-	local size = F.resize_by_screen(WIDTH_PERCENT, HEIGHT_PERCENT)
-	hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
-	if size then
-		size.window = sel
-		hl.dispatch(hl.dsp.window.resize(size))
-	end
-	hl.dispatch(hl.dsp.window.center({ window = sel }))
+	-- O evento vem antes de o Hyprland reavaliar as regras pelo título novo
+	-- (Window.cpp, onUpdateMeta): flutuar aqui animaria antes do no_anim valer
+	F.later(function()
+		local size = F.resize_by_screen(WIDTH_PERCENT, HEIGHT_PERCENT)
+		hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
+		if size then
+			size.window = sel
+			hl.dispatch(hl.dsp.window.resize(size))
+		end
+		hl.dispatch(hl.dsp.window.center({ window = sel }))
+	end)
 end)
