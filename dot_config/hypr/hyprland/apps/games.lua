@@ -405,19 +405,32 @@ F.window("game-confine-pointer", { tag = "game", fullscreen = true }, { confine_
 -- ShouldDrawCursor, 3.17.0). Então o -C do steam-bigpicture não esconde nada
 -- num jogo que não esconde o próprio cursor. Com o gamescope em foco, o
 -- Hyprland esconde o cursor depois de 3 s parado (cursor.inactive_timeout);
--- mexer o mouse o traz de volta. Fora dele, nunca some (o padrão, 0). O mouse
+-- mexer o mouse o traz de volta. Fora dele, vale o da config (hoje o padrão, 0:
+-- nunca some). O mouse
 -- continua livre para ir à outra tela, ao contrário do --force-grab-cursor
 -- (tirado em 2026-11-23).
 local GAMESCOPE_CURSOR_TIMEOUT = 3
 
+-- Muda a opção só quando o foco entra no gamescope ou sai dele, e na saída põe
+-- de volta o valor que a config tinha, lido ao entrar (Omarchy, follow_focus do
+-- touchpad em default/hypr/apps/games.lua). nil: o foco não está no gamescope.
+local configured_timeout = nil ---@type number?
+
 ---@param w? HL.Window
 local function cursor_timeout_for(w)
-	local timeout = (w and w.class == "gamescope") and GAMESCOPE_CURSOR_TIMEOUT or 0
-	hl.config({ ["cursor.inactive_timeout"] = timeout })
+	local in_gamescope = w ~= nil and w.class == "gamescope"
+	if in_gamescope and configured_timeout == nil then
+		configured_timeout = hl.get_config("cursor.inactive_timeout") or 0
+		hl.config({ ["cursor.inactive_timeout"] = GAMESCOPE_CURSOR_TIMEOUT })
+	elseif not in_gamescope and configured_timeout ~= nil then
+		hl.config({ ["cursor.inactive_timeout"] = configured_timeout })
+		configured_timeout = nil
+	end
 end
 
 hl.on("window.active", cursor_timeout_for)
--- um reload volta a opção ao padrão: reaplica para a janela em foco
+-- um reload zera o Lua e volta a opção ao valor da config: reaplica para a
+-- janela em foco
 hl.on("config.reloaded", function()
 	cursor_timeout_for(hl.get_active_window())
 end)
