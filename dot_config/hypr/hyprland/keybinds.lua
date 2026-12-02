@@ -402,9 +402,21 @@ bind({ "SUPER + SHIFT + Page_Up", "SUPER + ALT + mouse_up" }, "Workspace: move w
 	W.move_by(-1, true)
 end)
 
--- Monitores (O = output)
-bind("SUPER + O", "Monitor: focus the other", hl.dsp.focus({ monitor = "+1" }))
-bind("SUPER + CTRL + SHIFT + O", "Monitor: move window to the other", hl.dsp.window.move({ monitor = "+1" }))
+-- Monitores (O = output). "A outra" é a próxima na ordem das telas do
+-- variables.lua (screens.order), a mesma do SUPER+ALT+número e do SUPER+CTRL+O
+-- (W.next_screen); o "+1" do Hyprland seguiria a ordem de conexão
+bind("SUPER + O", "Monitor: focus the other", function()
+	local m = W.next_screen()
+	if m then
+		hl.dispatch(hl.dsp.focus({ monitor = m.name }))
+	end
+end)
+bind("SUPER + CTRL + SHIFT + O", "Monitor: move window to the other", function()
+	local m = W.next_screen()
+	if m then
+		hl.dispatch(hl.dsp.window.move({ monitor = m.name }))
+	end
+end)
 -- mesmo número na outra tela, trocando as janelas se ele estiver ocupado
 -- (utils/workspaces.lua, W.move_to_other)
 bind("SUPER + CTRL + O", "Monitor: move workspace to the same number on the other", function()

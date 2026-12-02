@@ -361,6 +361,15 @@ local function next_screen(m, list)
 	return on[1] and on[1].monitor
 end
 
+--- A tela depois da em foco, na mesma ordem do SUPER+ALT+número e do
+--- SUPER+CTRL+O (SUPER+O, SUPER+CTRL+SHIFT+O). O "+1" do Hyprland segue a ordem
+--- de conexão (MonitorQueryCore.cpp do Hyprland 0.57), que muda quando a TV
+--- religa; com três telas, os atalhos iriam para telas diferentes
+---@return HL.Monitor?
+function W.next_screen()
+	return next_screen(hl.get_active_monitor(), W.blocks())
+end
+
 --- Vai ao slot na tela em foco, ou na próxima tela (on_other = true)
 ---@param slot integer
 ---@param on_other? boolean
