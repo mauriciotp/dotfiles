@@ -236,6 +236,22 @@ local function renumber(from, to)
 	end
 end
 
+--- Mostra na tela o primeiro workspace do bloco dela, criando-o se preciso, sem
+--- tirar o foco de outra tela (HL.Monitor.set_workspace; LuaMonitor.cpp do
+--- Hyprland 0.57). false se a tela não tem bloco
+---@param m HL.Monitor
+---@param list WorkspaceBlock[]
+---@return boolean
+local function show_home(m, list)
+	for _, block in ipairs(list) do
+		if block.monitor and block.monitor.name == m.name then
+			m:set_workspace(tostring(block.base + 1))
+			return true
+		end
+	end
+	return false
+end
+
 --- Leva o workspace à tela dona e acerta o nome na barra
 ---@param id integer
 ---@param list WorkspaceBlock[]
@@ -259,9 +275,11 @@ local function place(id, list)
 	if not (m and ws.monitor) or ws.monitor.name == m.name then
 		return
 	end
-	-- nunca tira o único workspace de uma tela: o Hyprland criaria outro nela,
-	-- que seria movido de novo, em loop (a tela pisca)
-	if count_on(ws.monitor.name) <= 1 then
+	-- o único workspace de uma tela: antes de levá-lo, ela passa a mostrar o
+	-- primeiro dela (Omarchy, own_views). Levado direto, o Hyprland criaria
+	-- outro nela, com um número livre qualquer, que seria movido de novo, em loop
+	-- (a tela pisca). Antes ele ficava preso ali, e o r~10 daquela tela dava 21
+	if count_on(ws.monitor.name) <= 1 and not show_home(ws.monitor, list) then
 		return
 	end
 	hl.dispatch(hl.dsp.workspace.move({ workspace = tostring(id), monitor = m.name }))
@@ -472,10 +490,14 @@ end)
 hl.on("config.reloaded", function()
 	W.reconcile()
 end)
--- O DP-2 se desconecta por um instante ao sair do repouso. Sem tela principal,
--- os workspaces vão para a TV, e a passada do layout_changed pode rodar antes
--- de ele voltar. O monitor.added só vem com o monitor pronto (doc de eventos Lua).
-for _, event in ipairs({ "monitor.layout_changed", "monitor.added", "monitor.removed" }) do
+-- Uma passada quando uma tela chega ou sai: ligar ou desligar a TV pela regra
+-- (SUPER+ALT+O, hyprland/monitors.lua) também emite os dois (onConnect e
+-- onDisconnect, MonitorRuleManager.cpp do Hyprland 0.57). O monitor.added só
+-- vem com o monitor pronto (doc de eventos Lua). Sem o layout_changed (Omarchy):
+-- ele sai duas ou três vezes por troca de tela (visto num Hyprland aninhado,
+-- 2026-12-02), e quando o DP-2 pisca ao sair do repouso, a passada dele podia
+-- rodar antes de o DP-2 voltar, com os workspaces todos na TV.
+for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
 	hl.on(event, function()
 		F.later(W.reconcile)
 	end)
