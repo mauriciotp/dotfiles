@@ -60,8 +60,19 @@ F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
 -- Os r~10 (regra do ES-DE e dos jogos) e W.id(10) caem no mesmo workspace: o
 -- r~N pula os ids que uma regra de workspace prende a outra tela (Resolver.cpp
 -- do Hyprland 0.57), e o utils/workspaces.lua prende cada id do bloco à sua.
-local lichii_pids = {} ---@type table<integer, true> processos do Lichii com -g
-local lichii_game = {} ---@type table<string, true> janelas com um jogo rodando
+--
+-- O estado fica nas próprias janelas, em tags dadas pelo dispatcher: elas
+-- sobrevivem ao reload da config, que zera o Lua (TagKeeper.cpp do Hyprland
+-- 0.57; ideia do Omarchy, que guarda a transparência e o jogo nativo assim), e
+-- morrem com a janela, sem limpeza.
+local LICHII_ESDE = "lichii_esde" -- janela de um Lichii aberto com -g
+local LICHII_RUNNING = "lichii_running" -- janela com um jogo rodando
+
+---@param w HL.Window
+---@param tag string "+nome" ou "-nome"
+local function tag_window(w, tag)
+	hl.dispatch(hl.dsp.window.tag({ tag = tag, window = F.selector(w) }))
+end
 
 ---@param pid integer
 ---@return boolean
@@ -117,8 +128,11 @@ hl.on("window.open", function(w)
 	if not w or w.class ~= "Lichii" or not opened_with_game(w.pid) then
 		return
 	end
-	local first = not lichii_pids[w.pid]
-	lichii_pids[w.pid] = true
+	local pid, address = w.pid, w.address
+	local first = not find_window(function(o)
+		return o.pid == pid and o.address ~= address and F.has_tag(o, LICHII_ESDE)
+	end)
+	tag_window(w, "+" .. LICHII_ESDE)
 	local target = W.id(10, w.monitor)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = first }))
@@ -131,13 +145,16 @@ end)
 -- Lichii volta à biblioteca, fora da tela cheia, por uns segundos antes de
 -- fechar (visto em 2026-12-01), e o ES-DE volta já nesse momento.
 hl.on("window.title", function(w)
-	if not w or w.class ~= "Lichii" or not lichii_pids[w.pid] then
+	if not w or w.class ~= "Lichii" or not F.has_tag(w, LICHII_ESDE) then
 		return
 	end
+	local was_running = F.has_tag(w, LICHII_RUNNING)
 	if running_game(w) then
-		lichii_game[w.address] = true
-	elseif lichii_game[w.address] then
-		lichii_game[w.address] = nil
+		if not was_running then
+			tag_window(w, "+" .. LICHII_RUNNING)
+		end
+	elseif was_running then
+		tag_window(w, "-" .. LICHII_RUNNING)
 		back_to_esde()
 	end
 end)
@@ -152,16 +169,8 @@ hl.on("window.destroy", function(w)
 		return
 	end
 	if w.class == "Lichii" then
-		if lichii_game[w.address] then
-			lichii_game[w.address] = nil
+		if F.has_tag(w, LICHII_RUNNING) then
 			back_to_esde()
-		end
-		local pid, address = w.pid, w.address
-		local other = find_window(function(o)
-			return o.pid == pid and o.address ~= address
-		end)
-		if not other then
-			lichii_pids[pid] = nil
 		end
 	elseif w.class == "es-de" then
 		local bp = find_window(function(o)
@@ -240,7 +249,7 @@ local function steam_store_game(pid)
 	return id ~= nil and #id <= 10 and tonumber(id) > 0 and tonumber(id) < 2 ^ 32
 end
 
-local steam_candidates = {} ---@type table<string, true> janelas de jogo da Steam ainda pequenas
+local STEAM_CANDIDATE = "steam_candidate" -- janela de jogo da Steam ainda pequena (tag, como as do Lichii)
 
 --- Janela de um jogo da loja da Steam, fora as que já têm regra
 ---@param w HL.Window
@@ -257,8 +266,10 @@ end
 
 ---@param w HL.Window
 local function make_game(w)
-	steam_candidates[w.address] = nil
-	hl.dispatch(hl.dsp.window.tag({ tag = "+game", window = F.selector(w) }))
+	if F.has_tag(w, STEAM_CANDIDATE) then
+		tag_window(w, "-" .. STEAM_CANDIDATE)
+	end
+	tag_window(w, "+game")
 end
 
 -- Na abertura, toda janela do jogo vai para o 10, mesmo pequena: aberto pelo
@@ -277,19 +288,13 @@ hl.on("window.open", function(w)
 	if game_sized(w) then
 		make_game(w)
 	else
-		steam_candidates[w.address] = true
+		tag_window(w, "+" .. STEAM_CANDIDATE)
 	end
 end)
 
 hl.on("window.fullscreen", function(w)
-	if w and steam_candidates[w.address] and (w.fullscreen or 0) ~= 0 then
+	if w and F.has_tag(w, STEAM_CANDIDATE) and (w.fullscreen or 0) ~= 0 then
 		make_game(w)
-	end
-end)
-
-hl.on("window.destroy", function(w)
-	if w then
-		steam_candidates[w.address] = nil
 	end
 end)
 

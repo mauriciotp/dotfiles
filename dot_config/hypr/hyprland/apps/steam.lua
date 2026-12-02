@@ -27,7 +27,10 @@ F.window("steam-friends", { class = "^steam$", title = "^Friends List$" }, { siz
 -- Age só quando a janela vira Big Picture (o título muda de novo quando um jogo
 -- abre). E nunca toma a tela cheia de outra janela do mesmo workspace: tirava
 -- a do jogo (lento).
-local was_big_picture = {} ---@type table<string, true>
+-- O "já era Big Picture" fica na própria janela, na tag big_picture (pelo
+-- dispatcher, ela sobrevive ao reload da config, que zera o Lua; TagKeeper.cpp
+-- do Hyprland 0.57) e morre com ela.
+local BIG_PICTURE_TAG = "big_picture"
 
 --- Outra janela, que não w, já está em tela cheia no workspace?
 ---@param workspace_id integer
@@ -65,12 +68,14 @@ local function make_console(w)
 		return
 	end
 	local now = is_big_picture(w)
-	local before = was_big_picture[w.address]
-	was_big_picture[w.address] = now or nil
+	local before = F.has_tag(w, BIG_PICTURE_TAG)
+	local sel = F.selector(w)
+	if now ~= before then
+		hl.dispatch(hl.dsp.window.tag({ tag = (now and "+" or "-") .. BIG_PICTURE_TAG, window = sel }))
+	end
 	if not now or before then
 		return
 	end
-	local sel = F.selector(w)
 	local id = w.workspace and w.workspace.id
 	local wanted = target_workspace()
 	if wanted and wanted ~= id then
@@ -84,8 +89,3 @@ end
 
 hl.on("window.open", make_console)
 hl.on("window.title", make_console)
-hl.on("window.close", function(w)
-	if w then
-		was_big_picture[w.address] = nil
-	end
-end)

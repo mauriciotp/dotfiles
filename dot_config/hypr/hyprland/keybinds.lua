@@ -288,26 +288,15 @@ bind("SUPER + CTRL + ALT + backslash", "Window: float at a normal size", functio
 end)
 
 -- Transparência da janela em foco: liga e desliga o opaque (Omarchy). Vale até
--- a janela fechar. O jogo já nasce opaco (tag game, apps/games.lua): o
--- primeiro toque nele o deixa transparente, em vez de não fazer nada.
--- O endereço é reaproveitado depois que a janela fecha: sem limpar, uma janela
--- nova herdaria o estado da antiga.
-local opaque = {} ---@type table<string, boolean>
-hl.on("window.close", function(w)
-	if w then
-		opaque[w.address] = nil
-	end
-end)
+-- a janela fechar. O "toggle" inverte o valor que a janela tem agora, inclusive
+-- o de uma regra (ConfigActions.cpp do Hyprland 0.57): o jogo, que já nasce
+-- opaco (tag game, apps/games.lua), fica transparente no primeiro toque. O
+-- valor fica na janela, então sobrevive ao reload e morre com ela.
 bind(
 	"SUPER + BackSpace",
 	"Window: transparency on/off",
-	on_active_window(function(w, sel)
-		local was_opaque = opaque[w.address]
-		if was_opaque == nil then
-			was_opaque = F.has_tag(w, "game")
-		end
-		opaque[w.address] = not was_opaque
-		hl.dispatch(hl.dsp.window.set_prop({ window = sel, prop = "opaque", value = was_opaque and "0" or "1" }))
+	on_active_window(function(_, sel)
+		hl.dispatch(hl.dsp.window.set_prop({ window = sel, prop = "opaque", value = "toggle" }))
 	end)
 )
 
