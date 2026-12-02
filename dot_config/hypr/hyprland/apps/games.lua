@@ -13,6 +13,11 @@
 local F = require("utils.functions")
 local W = require("utils.workspaces")
 
+-- Classe do Lichii, como o hyprctl clients mostra: texto nos eventos, regex nas
+-- regras
+local LICHII = "Lichii"
+local LICHII_CLASS = F.exact_regex({ LICHII })
+
 -- Quem recebe a tag. Jogo novo: acrescente a classe, exatamente como o
 -- hyprctl clients mostra. As regras diferenciam maiúsculas.
 F.tagged_rule("game", {
@@ -25,8 +30,12 @@ F.tagged_rule("game", {
 }, "class")
 
 -- Jogo que se declara jogo pelo Wayland (content-type "game"), sem precisar de
--- lista (Omarchy). Como é regra, vale já na abertura e o jogo vai para o 10
-F.tagged_rule("game", { { content = "game" } })
+-- lista (Omarchy). Como é regra, vale já na abertura e o jogo vai para o 10.
+-- Menos o Lichii, que ganha o content por regra (lichii-content, abaixo): esta
+-- regra enxerga o content dado por outra, antes ou depois dela
+-- (WindowRuleApplicator.cpp do Hyprland 0.57, readStaticRules; testado num
+-- Hyprland aninhado, 2026-12-02), e o Lichii viraria jogo já na biblioteca
+F.tagged_rule("game", { { content = "game", class = "negative:" .. LICHII_CLASS } })
 
 -- Mario Kart World (mkw-recomp): o launcher e o jogo são a mesma janela, que
 -- some e volta quando o jogo começa (o workspace é decidido de novo). Só o
@@ -46,8 +55,15 @@ F.tagged_rule("game", {
 -- running_game, mais abaixo, usa o mesmo número de separadores.
 local LICHII_GAME_SEPARATORS = 4
 F.tagged_rule("game", {
-	{ class = "^Lichii$", title = string.format("^Lichii( \\| [^|]+){%d,}$", LICHII_GAME_SEPARATORS) },
+	{ class = LICHII_CLASS, title = string.format("^Lichii( \\| [^|]+){%d,}$", LICHII_GAME_SEPARATORS) },
 })
+
+-- O content "game" (VRR e direct scanout, hyprland/monitors.lua) só vale se a
+-- janela já o tem ao abrir, e a tag game do Lichii vem depois, pelo título.
+-- Então toda janela do Lichii o recebe na abertura, sem a tag: os dois só
+-- ligam em tela cheia, e no Lichii a tela cheia é o jogo rodando (a biblioteca
+-- e os diálogos ficam em janela)
+F.window("lichii-content", { class = LICHII_CLASS }, { content = "game" })
 
 -- Jogos do Proton pelo Wayland (o caminho do HDR, PROTON_ENABLE_WAYLAND=1): o
 -- winewayland do GE-Proton marca a janela com a xdg_tag "proton-game" (visto no
@@ -174,7 +190,7 @@ local function back_to_esde()
 end
 
 hl.on("window.open", function(w)
-	if not w or w.class ~= "Lichii" or not opened_with_game(w.pid) then
+	if not w or w.class ~= LICHII or not opened_with_game(w.pid) then
 		return
 	end
 	local pid, address = w.pid, w.address
@@ -205,7 +221,7 @@ end)
 -- dada dentro dele reavaliava as regras sem a game ainda na janela (testado
 -- num Hyprland aninhado, 2026-12-02)
 hl.on("window.title", function(w)
-	if not w or w.class ~= "Lichii" then
+	if not w or w.class ~= LICHII then
 		return
 	end
 	local sel = F.selector(w)
@@ -235,7 +251,7 @@ hl.on("window.destroy", function(w)
 	if not w then
 		return
 	end
-	if w.class == "Lichii" then
+	if w.class == LICHII then
 		-- só o Lichii aberto pelo ES-DE: o do launcher também tem a
 		-- lichii_running, e fechá-lo não deve levar o foco ao ES-DE
 		if F.has_tag(w, LICHII_RUNNING) and F.has_tag(w, LICHII_ESDE) then
@@ -391,8 +407,9 @@ F.create_tag("game", {
 	immediate = true, -- tearing permitido (chave geral em hyprland/general.lua)
 	-- liga o VRR e o direct scanout (hyprland/monitors.lua), mas só para quem já
 	-- tem a tag quando a janela abre: o content é estático (Window.cpp do
-	-- Hyprland 0.57) e o set_prop não o muda. O Lichii e o jogo nativo da Steam,
-	-- que ganham a tag depois, ficam sem os dois
+	-- Hyprland 0.57) e o set_prop não o muda. O jogo nativo da Steam, que ganha a
+	-- tag depois, fica sem os dois; o Lichii ganha o content pela regra
+	-- lichii-content, acima
 	content = "game",
 	-- a tela não apaga nem com o jogo em janela (o controle não conta como atividade)
 	idle_inhibit = "always",
