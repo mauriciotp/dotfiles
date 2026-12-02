@@ -24,13 +24,16 @@ end
 -- TV em cima. Em espera ela continua "conectada" pelo HDMI, então começa
 -- desativada e o tv-toggle a liga. Num reload da config, se ela já estiver
 -- ligada, continua ligada no modo de agora (sem isto, o reload a desligava).
+-- Posição e escala vêm das constantes, como no tv_on: mudou uma delas, o
+-- reload já aplica. width e height são o tamanho em pixels do modo (o campo
+-- mode do objeto traz o tamanho lógico, já dividido pela escala).
 local tv = active_tv()
 if tv then
 	hl.monitor({
 		output = screens.tv,
-		mode = string.format("%dx%d@%.3f", tv.width, tv.height, tv.refresh_rate or 60),
+		mode = string.format("%dx%d@%.3f", tv.width, tv.height, tv.refresh_rate),
 		position = TV_POSITION,
-		scale = tv.scale,
+		scale = TV_SCALE,
 	})
 else
 	hl.monitor({
