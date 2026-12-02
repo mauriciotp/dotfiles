@@ -218,15 +218,13 @@ function F.create_tag(tag, props)
 	return F.window(tag, { tag = tag }, props)
 end
 
---- A janela tem a tag? (as tags dinâmicas vêm com * no fim)
+--- A janela tem a tag? (as tags dinâmicas vêm com * no fim). O w.tags é
+--- sempre uma lista (LuaWindow.cpp do Hyprland 0.57); o string|table é dos stubs
 ---@param w? HL.Window
 ---@param tag string
 ---@return boolean
 function F.has_tag(w, tag)
-	local tags = w and w.tags or {}
-	if type(tags) == "string" then
-		tags = { tags }
-	end
+	local tags = w and w.tags or {} --[[@as string[] ]]
 	return contains(tags, tag) or contains(tags, tag .. "*")
 end
 
