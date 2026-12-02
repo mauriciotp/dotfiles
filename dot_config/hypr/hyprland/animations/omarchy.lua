@@ -1,6 +1,6 @@
 -- Omarchy: rápidas (0,1 a 0,3 s), e a troca de workspace sem animação
+-- A curva "linear" usada abaixo já vem embutida no Hyprland
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
-hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1.0 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 hl.animation({ leaf = "global", enabled = true, speed = 8, bezier = "default" })
