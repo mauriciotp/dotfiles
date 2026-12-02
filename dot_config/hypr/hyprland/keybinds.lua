@@ -148,7 +148,7 @@ bind("SUPER + CTRL + I", "Shell: keep awake (caffeine)", ipc("caffeine-toggle"))
 bind(
 	"SUPER + CTRL + ALT + R",
 	"Shell: restart Noctalia",
-	"sh -c 'pkill -x noctalia; i=0; while pgrep -x noctalia >/dev/null && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done; pkill -9 -x noctalia && sleep 0.2; exec uwsm app -- noctalia'"
+	"pkill -x noctalia; i=0; while pgrep -x noctalia >/dev/null && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done; pkill -9 -x noctalia && sleep 0.2; exec uwsm app -- noctalia"
 )
 
 -- Notificações: SUPER + vírgula e variantes
@@ -166,7 +166,7 @@ bind({ "SUPER + SHIFT + escape", "CTRL + ALT + Delete" }, "Session: menu", ipc("
 bind(
 	"SUPER + ALT + escape",
 	"Session: restore the lock screen",
-	"sh -c 'pgrep -x noctalia >/dev/null || { uwsm app -- noctalia & sleep 2; }; noctalia msg session lock'",
+	"pgrep -x noctalia >/dev/null || { uwsm app -- noctalia & sleep 2; }; noctalia msg session lock",
 	LOCKED
 )
 
@@ -359,7 +359,7 @@ for _, dir in ipairs(DIRECTIONS) do
 	bind(
 		"SUPER + CTRL + SHIFT + " .. dir.vim,
 		"Group: move window into the group " .. dir.name,
-		hl.dsp.window.move({ into_group = dir.name:sub(1, 1) })
+		hl.dsp.window.move({ into_group = dir.name })
 	)
 end
 
