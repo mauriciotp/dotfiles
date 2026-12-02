@@ -193,8 +193,8 @@ function F.window(name, match, props)
 end
 
 -- Tags (Caelestia): a lista diz quem recebe a tag; a definição diz o que a tag faz.
---   tagged_rule("float_60_75", { "^xdg-desktop-portal-gtk$" }, "class")
---   create_tag("float_60_75", { float = true, center = true, size = ... })
+--   tagged_rule("float_60_70", { "^xdg-desktop-portal-gtk$" }, "class")  (hyprland/rules.lua)
+--   create_tag("float_60_70", float_at(0.6, 0.7))                         (hyprland/tags.lua)
 -- A definição vem depois de todas as listas da mesma tag.
 local tag_count = {} ---@type table<string, integer>
 

@@ -18,8 +18,8 @@ F.window("bitwarden-chromium", ".*nngceckbapebfimnlniiiahkandclblb.*", {
 --   Mozilla Firefox
 --   Extension: (Bitwarden Password Manager) - Bitwarden — Main — Mozilla Firefox
 -- Flutuar e tamanho só valem na abertura, então aqui vai por evento, como o
--- "resizer" do Caelestia (execs.lua). É a exceção ao padrão "só regra": quem
--- identifica a janela é um título que chega depois.
+-- "resizer" do Caelestia (o execs.lua dele). É a exceção ao padrão "só
+-- regra": quem identifica a janela é um título que chega depois.
 -- A regra dinâmica entra com o título: sem animação (a janela não desliza do
 -- tiling até o centro) e preta no compartilhamento de tela.
 -- O começo do título, escrito uma vez: vira regex para a regra e é comparado
