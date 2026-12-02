@@ -176,6 +176,124 @@ hl.on("window.destroy", function(w)
 	end
 end)
 
+-- Jogos nativos da Steam (Linux): mantêm a classe deles, e não steam_app_*,
+-- então nenhuma classe de cima os pega. A Steam exporta SteamGameId para todo
+-- processo que abre (Omarchy, default/hypr/apps/steam.lua): uma janela de um
+-- jogo da Steam ganha a tag game e vai para o 10, como as do Proton. A regra
+-- game-workspace não serve: ela só vale na abertura, e a tag vem depois.
+-- Diferente do Omarchy, sem tela cheia forçada (o jogo decide). A tag pelo
+-- dispatcher (estática) não apaga as dinâmicas das regras, que voltam na hora
+-- (testado num Hyprland aninhado, 2026-12-01).
+--
+-- Atalho não-Steam (o ES-DE, o Lichii aberto por ele) também recebe o
+-- SteamGameId, mas com os bits altos ligados (appid << 32 | 0x02000000,
+-- visto em 2026-12-01: 14023878694687211520); jogo da loja tem o appid,
+-- abaixo de 2^32. O id de atalho não cabe num inteiro com sinal: compara o
+-- tamanho antes de converter. Ficam de fora também as janelas que já têm
+-- regra (Steam, Proton, .exe, gamescope, ES-DE, Lichii) e navegadores e
+-- terminais abertos de dentro do jogo, que herdam a variável.
+--
+-- Quando decidir: muitos jogos abrem pequenos, flutuando, e só depois pedem a
+-- tela cheia (o Half-Life, SDL pelo XWayland: 640x480 e, no mesmo segundo,
+-- 1920x1080; visto em 2026-12-01). Na abertura, vale a janela que não flutua,
+-- que já está em tela cheia ou que ocupa ao menos metade da tela; as outras
+-- ficam de candidatas até entrar em tela cheia. Diálogos e launchers pequenos
+-- nunca entram. Jogo que fica em janela pequena também não (limite aceito).
+local NOT_STEAM_GAME = {
+	"^steam$",
+	"^steam_app_",
+	"%.exe$",
+	"^gamescope$",
+	"^es%-de$",
+	"^Lichii$",
+	"ghostty",
+	"firefox",
+	"chrom",
+	"brave",
+}
+
+--- Janela de jogo, e não um diálogo ou launcher pequeno
+---@param w HL.Window
+---@return boolean
+local function game_sized(w)
+	if not w.floating or (w.fullscreen or 0) ~= 0 then
+		return true
+	end
+	local m = w.monitor
+	if not (w.size and m and m.scale and m.scale > 0) then
+		return false
+	end
+	return w.size.x >= m.width / m.scale / 2 and w.size.y >= m.height / m.scale / 2
+end
+
+---@param pid integer
+---@return boolean
+local function steam_store_game(pid)
+	local f = pid and pid > 0 and io.open("/proc/" .. pid .. "/environ", "rb")
+	if not f then
+		return false
+	end
+	local env = "\0" .. (f:read("a") or "")
+	f:close()
+	local id = env:match("%zSteamGameId=(%d+)%z")
+	return id ~= nil and #id <= 10 and tonumber(id) > 0 and tonumber(id) < 2 ^ 32
+end
+
+local steam_candidates = {} ---@type table<string, true> janelas de jogo da Steam ainda pequenas
+
+--- Janela de um jogo da loja da Steam, fora as que já têm regra
+---@param w HL.Window
+---@return boolean
+local function steam_game_window(w)
+	local class = w.class or ""
+	for _, pattern in ipairs(NOT_STEAM_GAME) do
+		if class:find(pattern) then
+			return false
+		end
+	end
+	return steam_store_game(w.pid)
+end
+
+---@param w HL.Window
+local function make_game(w)
+	steam_candidates[w.address] = nil
+	local sel = F.selector(w)
+	hl.dispatch(hl.dsp.window.tag({ tag = "+game", window = sel }))
+	local target = W.id(10, w.monitor)
+	if not (w.workspace and w.workspace.id == target) then
+		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(target), follow = true }))
+	end
+end
+
+-- Na abertura, se a janela já tem tamanho de jogo; senão, fica de candidata
+-- até entrar em tela cheia (muitos jogos abrem pequenos e só depois pedem a
+-- tela cheia)
+hl.on("window.open", function(w)
+	if not w or not steam_game_window(w) then
+		return
+	end
+	if game_sized(w) then
+		make_game(w)
+	else
+		steam_candidates[w.address] = true
+	end
+end)
+
+hl.on("window.fullscreen", function(w)
+	if not w or not steam_candidates[w.address] then
+		return
+	end
+	if (w.fullscreen or 0) ~= 0 then
+		make_game(w)
+	end
+end)
+
+hl.on("window.destroy", function(w)
+	if w then
+		steam_candidates[w.address] = nil
+	end
+end)
+
 -- Jogos do Proton pelo Wayland (o caminho do HDR, PROTON_ENABLE_WAYLAND=1): o
 -- winewayland do GE-Proton marca a janela com a xdg_tag "proton-game" (visto no
 -- winewayland.so, 2026-11-13), e a classe pode não ser nenhuma das de cima.
