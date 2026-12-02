@@ -70,6 +70,20 @@ hl.layer_rule({
 -- lista (como o hyprctl clients mostra, em regex). O que a tag faz está em
 -- hyprland/tags.lua; listas de um app só ficam em hyprland/apps/<app>.lua.
 
+-- Navegadores Chromium (Chrome, Brave, Edge, Vivaldi). A regra casa a classe
+-- inteira, então os web apps (chrome-<site>-<perfil>) ficam de fora (Omarchy)
+local CHROMIUM = "^((google-)?[cC]hrom(e|ium)|[bB]rave-browser|[mM]icrosoft-edge|Vivaldi-stable|helium)$"
+
+-- Tags só de marcação, sem definição em hyprland/tags.lua: dizem o que a
+-- janela é, para outras regras e eventos consultarem (F.has_tag), em vez de
+-- cada um repetir a lista de classes (Omarchy, terminal e *-based-browser).
+-- Hoje: o jogo nativo da Steam pula as duas (apps/games.lua), porque elas
+-- herdam o SteamGameId quando abertas de dentro do jogo.
+tagged_rule("browser", { CHROMIUM, "^([fF]irefox.*|zen|librewolf)$" }, "class")
+-- o Ghostty e os programas abertos nele com classe própria (com.mauricio.*:
+-- variables.lua, o terminal flutuante, a cola do SUPER+F1)
+tagged_rule("terminal", { "^(com\\.mitchellh\\.ghostty|com\\.mauricio\\..+)$" }, "class")
+
 -- Tags de tamanho (Caelestia): flutua, centraliza e ocupa uma % da tela.
 -- float_50_60, float_60_70 e float_70_80; "float" só flutua; "float_small"
 -- tem tamanho fixo, para visualizadores (Omarchy, floating-window). R3, Q3
@@ -123,9 +137,7 @@ tagged_rule("xwl_popup", {
 -- vem depois das de flutuar, e a última regra vence):
 -- navegadores Chromium (Chrome, Brave, Edge, Vivaldi), cujos web apps nascem
 -- flutuando (Omarchy). Q10
-tagged_rule("tile", {
-	"^((google-)?[cC]hrom(e|ium)|[bB]rave-browser|[mM]icrosoft-edge|Vivaldi-stable|helium)$",
-}, "class")
+tagged_rule("tile", { CHROMIUM }, "class")
 
 -- workspaces especiais: as classes vêm da tabela toggles do variables.lua.
 -- Tag <especial>_app, uma por especial (music_app, sysmon_app).

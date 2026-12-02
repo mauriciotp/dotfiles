@@ -199,8 +199,9 @@ end)
 -- visto em 2026-12-01: 14023878694687211520); jogo da loja tem o appid,
 -- abaixo de 2^32. O id de atalho não cabe num inteiro com sinal: compara o
 -- tamanho antes de converter. Ficam de fora também as janelas que já têm
--- regra (Steam, Proton, .exe, gamescope, ES-DE, Lichii) e navegadores e
--- terminais abertos de dentro do jogo, que herdam a variável.
+-- regra (Steam, Proton, .exe, gamescope, ES-DE, Lichii) e as com a tag browser
+-- ou terminal (hyprland/rules.lua), abertas de dentro do jogo, que herdam a
+-- variável.
 --
 -- Quando decidir: muitos jogos abrem pequenos, flutuando, e só depois pedem a
 -- tela cheia (o Half-Life, SDL pelo XWayland: 640x480 e, no mesmo segundo,
@@ -216,10 +217,6 @@ local NOT_STEAM_GAME = {
 	"^gamescope$",
 	"^es%-de$",
 	"^Lichii$",
-	"ghostty",
-	"firefox",
-	"chrom",
-	"brave",
 }
 
 --- Janela de jogo, e não um diálogo ou launcher pequeno
@@ -255,6 +252,9 @@ local STEAM_CANDIDATE = "steam_candidate" -- janela de jogo da Steam ainda peque
 ---@param w HL.Window
 ---@return boolean
 local function steam_game_window(w)
+	if F.has_tag(w, "browser") or F.has_tag(w, "terminal") then
+		return false
+	end
 	local class = w.class or ""
 	for _, pattern in ipairs(NOT_STEAM_GAME) do
 		if class:find(pattern) then
