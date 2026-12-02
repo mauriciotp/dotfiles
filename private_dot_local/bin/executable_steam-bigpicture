@@ -155,7 +155,7 @@ active_workspace_id() { hyprctl activeworkspace -j | jq -r '.id'; }
 # ===== Sem gamescope =====
 # bp: o Big Picture aberto (open_big_picture); target: a tela pedida
 big_picture_on_desktop() {
-    local bp=$1 target=$2 address on ws
+    local bp=$1 target=$2 address on ws ttl
     if [[ -n ${bp} ]]; then
         read -r address on <<<"${bp}"
         if [[ ${on} == "${target}" ]]; then
@@ -166,9 +166,13 @@ big_picture_on_desktop() {
     fi
     # A janela é a mesma da Steam, que pode estar em outro workspace; ao virar
     # Big Picture ela pede foco e o Hyprland pula para lá. O apps/steam.lua usa
-    # este recado (o workspace de agora) para levá-la de volta
+    # este recado (o workspace de agora) para levá-la de volta. Prazo: 30 s com
+    # a Steam aberta; 120 s se ela ainda vai abrir (fechada, ela pode baixar uma
+    # atualização antes de mostrar a janela)
     ws=$(active_workspace_id)
-    hyprctl eval "BIGPICTURE_TARGET = { name = '${target}', ws = ${ws}, at = os.time() }" >/dev/null
+    ttl=30
+    steam_running || ttl=120
+    hyprctl eval "require('utils.functions').hint_set('bigpicture', ${ws}, ${ttl})" >/dev/null
     if steam_running; then
         exec steam steam://open/bigpicture
     fi
@@ -231,7 +235,8 @@ big_picture_in_gamescope() {
     # O workspace da tela pedida (lido no main, logo depois de pôr o foco nela):
     # o hypr/hyprland/apps/games.lua leva a janela do gamescope para lá, mesmo
     # que o foco tenha mudado de tela enquanto a Steam do desktop fechava
-    hyprctl eval "GAMESCOPE_TARGET = { ws = ${ws}, at = os.time() }" >/dev/null
+    # (30 s: a janela do gamescope abre antes da Steam de dentro carregar)
+    hyprctl eval "require('utils.functions').hint_set('gamescope', ${ws}, 30)" >/dev/null
 
     echo "--${role} --gamescope" >"${STATE}/current"
     rm -f "${STATE}/next"

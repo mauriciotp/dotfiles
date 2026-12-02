@@ -3,9 +3,6 @@
 -- steam-bigpicture para outra tela, vai para o workspace que ela mostra.
 local F = require("utils.functions")
 
--- Prazo do recado do steam-bigpicture (target_workspace, abaixo)
-local HINT_TTL_SECONDS = 30
-
 ---@param w HL.Window
 ---@return boolean
 local function is_big_picture(w)
@@ -46,20 +43,14 @@ local function other_fullscreen_on(workspace_id, w)
 	return false
 end
 
--- Workspace pedido pelo steam-bigpicture (recado de até 30 s, na global
--- BIGPICTURE_TARGET, que o script grava pelo hyprctl eval): o que a tela
--- pedida mostrava. A Steam reaproveita a
--- própria janela, que pode estar em outro workspace, e ao virar Big Picture
--- pede foco, então o workspace de agora já é o dela. Sem recado (o botão da
--- Steam), nil: o Big Picture fica onde está
+-- Workspace pedido pelo steam-bigpicture (recado "bigpicture", F.hint_take): o
+-- que a tela pedida mostrava. A Steam reaproveita a própria janela, que pode
+-- estar em outro workspace, e ao virar Big Picture pede foco, então o
+-- workspace de agora já é o dela. Sem recado (o botão da Steam), nil: o Big
+-- Picture fica onde está
 ---@return integer?
 local function target_workspace()
-	local hint = rawget(_G, "BIGPICTURE_TARGET")
-	rawset(_G, "BIGPICTURE_TARGET", nil) -- o recado vale uma vez
-	if type(hint) == "table" and hint.ws and hint.at and os.time() - hint.at <= HINT_TTL_SECONDS then
-		return hint.ws
-	end
-	return nil
+	return F.hint_take("bigpicture")
 end
 
 ---@param w? HL.Window

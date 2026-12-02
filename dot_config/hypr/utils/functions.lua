@@ -55,6 +55,33 @@ function F.later(fn)
 	hl.timer(fn, { type = "oneshot", timeout = 1 })
 end
 
+-- Recados dos scripts: um script avisa em que workspace a próxima janela de um
+-- tipo deve ficar, e o evento da janela lê o recado uma vez. O hyprctl eval roda
+-- no mesmo Lua da config, e o require devolve este mesmo módulo:
+--   hyprctl eval "require('utils.functions').hint_set('gamescope', 12, 30)"
+-- Recado vencido (o script morreu antes de a janela abrir) não vale. Um reload
+-- da config zera os recados.
+local hints = {} ---@type table<string, { ws: integer, expires: integer }>
+
+---@param name string o tipo de janela ("bigpicture", "gamescope")
+---@param ws integer o workspace
+---@param ttl integer prazo em segundos
+function F.hint_set(name, ws, ttl)
+	hints[name] = { ws = ws, expires = os.time() + ttl }
+end
+
+--- O workspace do recado, se ainda no prazo. O recado vale uma vez
+---@param name string
+---@return integer?
+function F.hint_take(name)
+	local hint = hints[name]
+	hints[name] = nil
+	if hint and os.time() <= hint.expires then
+		return hint.ws
+	end
+	return nil
+end
+
 -- ===== Atalhos =====
 
 ---@alias BindAction HL.Dispatcher|function|string
