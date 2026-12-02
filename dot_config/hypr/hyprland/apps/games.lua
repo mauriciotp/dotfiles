@@ -13,11 +13,18 @@ local F = require("utils.functions")
 -- Quem recebe a tag. Jogo novo: acrescente a classe, exatamente como o
 -- hyprctl clients mostra. As regras diferenciam maiúsculas.
 F.tagged_rule("game", {
-	"^steam_app_.*$", -- Steam
+	"^steam_app_.*$", -- Steam (o launcher do Battle.net sai em game-not-wine-tools)
+	-- o Proton dá essa classe quando quem o abre não é a Steam (Heroic, Lutris;
+	-- segundo o Omarchy, #21283; ainda não visto aqui)
+	"^steam_proton$",
 	"^gamescope$",
 	"^.*\\.exe$", -- Proton do Heroic/Lutris
 	"^dev\\.magicbean\\.Longshot$", -- recomp: Zelda: Ocarina of Time (Longshot)
 }, "class")
+
+-- Jogo que se declara jogo pelo Wayland (content-type "game"), sem precisar de
+-- lista (Omarchy). Como é regra, vale já na abertura e o jogo vai para o 10
+F.tagged_rule("game", { { content = "game" } })
 
 -- Mario Kart World (mkw-recomp): o launcher e o jogo são a mesma janela, que
 -- some e volta quando o jogo começa (o workspace é decidido de novo). Só o
@@ -213,6 +220,7 @@ end)
 local NOT_STEAM_GAME = {
 	"^steam$",
 	"^steam_app_",
+	"^steam_proton$",
 	"%.exe$",
 	"^gamescope$",
 	"^es%-de$",
@@ -309,12 +317,13 @@ F.tagged_rule("game", { { xdg_tag = "proton-game" } })
 -- do próprio Wine (winecfg, regedit etc., que o Heroic abre) também rodam pelo
 -- Wine, e não devem ir para o 10 nem impedir a tela de apagar. Esta regra tira a
 -- tag que a lista acima deu; vem depois dela e antes da definição. (?i): o Wine
--- mantém a caixa do nome do arquivo (Setup.exe, setup.exe). Launcher novo que
--- vire "jogo": acrescente o nome aqui.
+-- mantém a caixa do nome do arquivo (Setup.exe, setup.exe). O Battle.net
+-- aberto pela Steam tem a classe steam_app_battlenet (Omarchy), que a lista
+-- pega pelo steam_app_. Launcher novo que vire "jogo": acrescente o nome aqui.
 hl.window_rule({
 	name = "game-not-wine-tools",
 	match = {
-		class = [[(?i)^(.*(setup|install|unins|redist|update|launcher|crashreport).*|battle\.net|eadesktop|origin|upc|galaxyclient|socialclubhelper|winecfg|regedit|control|explorer|taskmgr|notepad|wineconsole|winefile|cmd)\.exe$]],
+		class = [[(?i)^((.*(setup|install|unins|redist|update|launcher|crashreport).*|battle\.net|eadesktop|origin|upc|galaxyclient|socialclubhelper|winecfg|regedit|control|explorer|taskmgr|notepad|wineconsole|winefile|cmd)\.exe|steam_app_battlenet)$]],
 	},
 	tag = "-game",
 })
