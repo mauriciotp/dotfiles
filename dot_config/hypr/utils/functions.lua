@@ -88,7 +88,7 @@ end
 
 --- bind(teclas, descrição, ação, flags opcionais)
 ---@param keys string|string[] um texto ("SUPER + Q") ou uma lista, para a mesma ação em várias teclas
----@param desc string|false obrigatória: o SUPER+F1 lista todas (script ~/.local/bin/keybinds). false para uma bind interna, fora da cola
+---@param desc string|false obrigatória: a cola do SUPER+F1 (plugin mauriciotp/keybinds) lista todas. false para uma bind interna, fora da cola
 ---@param action BindAction um dispatcher (hl.dsp...), uma função, ou um texto, que vira comando
 ---@param flags? table as flags do hl.bind (os stubs da 0.57 não listam o `mouse`, que a wiki documenta)
 function F.bind(keys, desc, action, flags)

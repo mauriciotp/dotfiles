@@ -4,7 +4,7 @@
 --                                abre o app do especial: SUPER+M = Spotify)
 --   SUPER + SHIFT + letra        abre um app que não vive num especial (letra em
 --                                inglês: B = Browser, F = Files, O = Obsidian...)
---   SUPER + SHIFT + ALT + letra  variante do mesmo app
+--   SUPER + SHIFT + ALT + letra  variante do mesmo app, ou um app vizinho (G: Heroic)
 --   SUPER + CTRL + tecla         sistema, shell, capturas e mídia; e a versão "mais forte"
 --                                de uma ação de janela (fechar todas, trocar de
 --                                lugar, mover sem seguir)
@@ -96,10 +96,10 @@ if F.cmd_present("heroic") then
 	bind("SUPER + SHIFT + ALT + G", "Games: Heroic", open_app("heroic"))
 end
 -- Big Picture na tela pedida (~/.local/bin/steam-bigpicture); de novo, fecha.
--- G: a Steam normal, no workspace atual; B (de "box"): a Steam inteira dentro
--- do gamescope, que na TV oferece HDR aos jogos. Com ALT, na TV (liga se
--- estiver desligada). Os jogos abrem no 10 da tela (apps/games.lua),
--- então não tiram a tela cheia do Big Picture
+-- G: o Big Picture na Steam normal, no workspace atual; B (de "box"): a
+-- Steam inteira dentro do gamescope, que na TV oferece HDR aos jogos. Com
+-- ALT, na TV (liga se estiver desligada). Os jogos abrem no 10 da tela
+-- (apps/games.lua), então não tiram a tela cheia do Big Picture
 bind("SUPER + CTRL + SHIFT + G", "Games: Big Picture on the monitor", bigpicture("--monitor"))
 bind("SUPER + CTRL + SHIFT + ALT + G", "Games: Big Picture on the TV", bigpicture("--tv"))
 bind("SUPER + CTRL + SHIFT + B", "Games: Big Picture in gamescope on the monitor", bigpicture("--monitor --gamescope"))
