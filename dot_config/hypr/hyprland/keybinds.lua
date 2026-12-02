@@ -142,11 +142,13 @@ bind("SUPER + CTRL + T", "Shell: theme picker", ipc("panel-toggle mauriciotp/the
 bind("SUPER + CTRL + SHIFT + D", "Shell: dark/light theme", ipc("theme-mode-toggle"))
 bind("SUPER + CTRL + N", "Shell: night light", ipc("nightlight-toggle"))
 bind("SUPER + CTRL + I", "Shell: keep awake (caffeine)", ipc("caffeine-toggle"))
--- reinicia o Noctalia (Caelestia): espera o antigo sair e abre de novo pelo uwsm
+-- reinicia o Noctalia (Caelestia): espera o antigo sair e abre de novo pelo uwsm.
+-- A espera tem limite (5 s): travado, ele ignora o SIGTERM e leva um SIGKILL,
+-- senão o laço não acabava e cada novo toque deixava outro rodando
 bind(
 	"SUPER + CTRL + ALT + R",
 	"Shell: restart Noctalia",
-	"sh -c 'pkill -x noctalia; while pgrep -x noctalia >/dev/null; do sleep 0.1; done; exec uwsm app -- noctalia'"
+	"sh -c 'pkill -x noctalia; i=0; while pgrep -x noctalia >/dev/null && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done; pkill -9 -x noctalia && sleep 0.2; exec uwsm app -- noctalia'"
 )
 
 -- Notificações: SUPER + vírgula e variantes
