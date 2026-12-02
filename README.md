@@ -82,8 +82,9 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   ├── hypr/                    Hyprland (Lua)
 │   │   ├── hyprland.lua         ponto de entrada: carrega os outros arquivos
 │   │   ├── variables.lua        apps, telas e valores usados pelos outros arquivos
-│   │   ├── dot_luarc.json       o Neovim completa e valida a API hl
+│   │   ├── dot_luarc.json       o Neovim completa e valida a API hl (Lua 5.5, a do Hyprland 0.57)
 │   │   ├── stylua.toml          formato do código (tabs, 120 colunas), para o StyLua
+│   │   ├── dot_styluaignore     o StyLua pula o noctalia.lua (gerado)
 │   │   ├── create_noctalia.lua  cores das bordas (gerado pelo Noctalia)
 │   │   ├── hyprland/            um arquivo por seção: monitors, general, decoration,
 │   │   │                        animations, input, misc, execs, rules, tags, keybinds
@@ -724,6 +725,15 @@ chezmoi add ~/.local/bin/meu-script      # se ele já for executável, entra com
    ```
 4. Recarregue: **SUPER+CTRL+R** ou `hyprctl reload`. A TV ligada continua ligada (o `monitors.lua` mantém o modo de agora).
 5. Confira se não sobrou erro: `hyprctl configerrors`.
+
+#### Checar o código Lua do Hyprland
+Além do `--verify-config`, que roda a config, dá para checar o formato e os tipos sem rodar nada (o StyLua e o LuaLS vêm do Mason do Neovim):
+```sh
+cd ~/.config/hypr
+~/.local/share/nvim/mason/bin/stylua --check .
+~/.local/share/nvim/mason/bin/lua-language-server --check="$PWD" --configpath=.luarc.json --checklevel=Information
+```
+O LuaLS usa os stubs da API `hl` (`/usr/share/hypr/stubs`) e deve terminar em "no problems found".
 
 #### Fazer um app flutuar, ou abrir num especial
 Descubra a classe da janela com `hyprctl clients` (campo `class:`). As regras diferenciam maiúsculas de minúsculas.
