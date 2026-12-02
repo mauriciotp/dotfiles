@@ -73,7 +73,8 @@ for i, screen in ipairs(configured) do
 		})
 	end
 end
--- blocos das telas fora da lista (a VM): só o nome
+-- blocos de uma tela extra (um projetor) com as configuradas ligadas: só o
+-- nome. Na VM, sem nenhuma configurada ligada, a tela de fora usa o 1–10
 for id = #configured * SLOTS + 1, (#configured + 2) * SLOTS do
 	hl.workspace_rule({ workspace = tostring(id), default_name = tostring(slot_of(id)) })
 end
@@ -138,17 +139,24 @@ function W.id(slot, m, list)
 	return slot
 end
 
---- Bloco de um id (o 13 é do bloco que começa no 10), ou nil se é de sobra
+--- Bloco de um id (o 13 é do bloco que começa no 10), ou nil se é de sobra.
+--- Sem nenhuma tela configurada ligada (a VM), a tela de fora divide a base 0
+--- com o monitor desligado: vale a ligada, senão o 3 dela viraria "Monitor 3"
 ---@param id integer
 ---@param list WorkspaceBlock[]
 ---@return WorkspaceBlock?
 local function block_of(id, list)
 	local base = id - slot_of(id)
+	local found
 	for _, block in ipairs(list) do
 		if block.base == base then
-			return block
+			if block.monitor then
+				return block
+			end
+			found = found or block
 		end
 	end
+	return found
 end
 
 --- Tela dona de um id, ou nil se o bloco é de uma tela desligada
