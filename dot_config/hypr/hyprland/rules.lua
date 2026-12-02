@@ -143,7 +143,9 @@ tagged_rule("xwl_popup", {
 -- vem depois das de flutuar, e a última regra vence):
 -- navegadores Chromium (Chrome, Brave, Edge, Vivaldi), cujos web apps nascem
 -- flutuando (Omarchy). Q10
-tagged_rule("tile", { CHROMIUM }, "class")
+-- Menos o picture-in-picture, que tem a classe do navegador e flutua fixado
+-- (hyprland/apps/pip.lua, mesmo título): com a tag, ia para o tiling e perdia o pin.
+tagged_rule("tile", { { class = CHROMIUM, title = "negative:Picture.?in.?[Pp]icture" } })
 
 -- workspaces especiais: as classes vêm da tabela toggles do variables.lua.
 -- Tag <especial>_app, uma por especial (music_app, sysmon_app).
