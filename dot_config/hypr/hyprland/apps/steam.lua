@@ -1,7 +1,9 @@
 -- Steam: janelas extras flutuando, lista de amigos e Big Picture em tela
 -- cheia. O Big Picture fica no workspace onde abriu; pedido pelo
--- steam-bigpicture para outra tela, vai para o workspace que ela mostra.
+-- steam-bigpicture para outra tela, vai para o workspace que ela mostra. Se
+-- esse for o 10 (o dos jogos), vai para o 9.
 local F = require("utils.functions")
+local W = require("utils.workspaces")
 
 ---@param w HL.Window
 ---@return boolean
@@ -29,6 +31,25 @@ F.window("steam-friends", { class = "^steam$", title = "^Friends List$" }, { siz
 -- do Hyprland 0.57) e morre com ela.
 local BIG_PICTURE_TAG = "big_picture"
 
+-- O 10 de cada tela é só dos jogos (hyprland/apps/games.lua), e só cabe uma
+-- janela em tela cheia por workspace: com o Big Picture no 10, o jogo que
+-- chega lá tomava a tela cheia dele. Aberto no 10, ele vai para o 9 da mesma
+-- tela (decisão de 2026-12-02)
+local GAMES_SLOT = 10
+local BIG_PICTURE_SLOT = 9
+
+--- O workspace onde o Big Picture fica: o mesmo, ou o 9 se era o 10 da tela
+---@param id integer
+---@return integer
+local function outside_games_workspace(id)
+	local ws = hl.get_workspace(id)
+	local m = ws and ws.monitor
+	if m and id == W.id(GAMES_SLOT, m) then
+		return W.id(BIG_PICTURE_SLOT, m)
+	end
+	return id
+end
+
 --- Outra janela, que não w, já está em tela cheia no workspace?
 ---@param workspace_id integer
 ---@param w HL.Window
@@ -53,15 +74,17 @@ local function make_console(w)
 	if not now or before then
 		return
 	end
-	local id = w.workspace and w.workspace.id
+	local current = w.workspace and w.workspace.id
 	-- Workspace pedido pelo steam-bigpicture (recado "bigpicture"): o que a
 	-- tela pedida mostrava. A Steam reaproveita a própria janela, que pode
 	-- estar em outro workspace, e ao virar Big Picture pede foco, então o
-	-- workspace de agora já é o dela. Sem recado (o botão da Steam), nil: o
-	-- Big Picture fica onde está
-	local wanted = F.hint_take("bigpicture")
-	if wanted and wanted ~= id then
-		id = wanted
+	-- workspace de agora já é o dela. Sem recado (o botão da Steam), o Big
+	-- Picture fica onde está. Nos dois casos, fora do 10
+	local id = F.hint_take("bigpicture") or current
+	if id then
+		id = outside_games_workspace(id)
+	end
+	if id and id ~= current then
 		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(id), follow = true }))
 	end
 	if (w.fullscreen or 0) == 0 and not (id and other_fullscreen_on(id, w)) then

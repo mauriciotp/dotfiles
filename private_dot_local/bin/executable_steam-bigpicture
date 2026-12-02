@@ -21,8 +21,8 @@
 #   SUPER+CTRL+SHIFT+ALT+B   Big Picture no gamescope, na TV (com HDR)
 #
 # Sem gamescope, o Big Picture é a Steam que já está aberta: ele aparece no
-# workspace que a tela pedida mostra agora, em tela cheia
-# (hypr/hyprland/apps/steam.lua). O mesmo atalho com o Big Picture aberto
+# workspace que a tela pedida mostra agora (no 9, se ela mostra o 10, o dos
+# jogos), em tela cheia (hypr/hyprland/apps/steam.lua). O mesmo atalho com o Big Picture aberto
 # naquela tela o fecha; aberto em outra, o traz para ela. O botão de Big
 # Picture da própria Steam abre onde a Steam está.
 #
