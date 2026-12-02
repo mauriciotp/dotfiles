@@ -247,8 +247,8 @@ big_picture_in_gamescope() {
     # Big Picture: o controle não conta como movimento do mouse, e o Hyprland só
     # esconde o cursor ao digitar (hide_on_key_press). Só dentro do gamescope; no
     # desktop o cursor continua como está (gamescope --help, 3.17.0). Só vale para
-# o cursor que o próprio gamescope desenha; o que o jogo deixa visível é o do
-# Hyprland, escondido pelo hypr/hyprland/apps/games.lua
+    # o cursor que o próprio gamescope desenha; o que o jogo deixa visível é o do
+    # Hyprland, escondido pelo hypr/hyprland/apps/games.lua
     # Sem --force-grab-cursor (tirado em 2026-11-23): com ele o mouse ficava preso
     # no gamescope. O custo: num jogo que não esconde o cursor (o Zelda, Longshot),
     # o gamescope pode voltar a desenhar o cursor dele parado no canto superior

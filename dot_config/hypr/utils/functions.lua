@@ -288,7 +288,7 @@ end
 
 -- ===== Workspaces especiais =====
 
---- toggle(nome): ação da tecla de um especial (Caelestia, utils/functions.lua).
+--- toggle(nome): ação da tecla de um especial (do utils/functions.lua do Caelestia).
 ---   fechado, ou outro especial aberto  mostra este; abre os apps que não estão
 ---                                      rodando e traz os que estão em outro lugar
 ---   este já aberto                     esconde

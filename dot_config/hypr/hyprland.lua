@@ -8,6 +8,10 @@
 --   hyprland/tags.lua    o que cada tag faz; depois dos dois, porque a regra
 --                        de uma tag só enxerga as tags dadas antes dela
 --   utils/               funções (bind, run, window, tags) e os workspaces por monitor
+--
+-- Um código no fim de um comentário (R7, Q1, S3...) é o passo do plano que trouxe
+-- a mudança, nas notas de planejamento (fora deste repositório). O nome entre
+-- parênteses (Omarchy, Caelestia...) é a config de onde veio a ideia.
 
 -- App novo com regra própria: crie o arquivo em hyprland/apps/ e ponha o nome aqui
 local APPS = { "games", "steam", "bitwarden", "discord", "obsidian", "pip", "noctalia" }

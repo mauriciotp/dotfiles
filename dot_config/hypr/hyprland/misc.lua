@@ -16,10 +16,9 @@ hl.config({
 		-- o app que pede foco é focado: um link no Discord leva ao Firefox.
 		-- O Discord não pode pedir foco (hyprland/apps/discord.lua). H2, Q7
 		focus_on_activate = true,
-		-- sem som no "bip" do terminal. Opção nova da 0.57: com a guarda, um
-		-- Hyprland mais antigo ainda rodando (no meio de uma atualização) não dá
-		-- erro de config (Omarchy, 2026-11-08). S4, T9
-		bell_sound = hl.get_config("misc.bell_sound") ~= nil and "none" or nil,
+		-- sem som no "bip" do terminal (Omarchy). A guarda para um Hyprland
+		-- anterior à 0.57, que não tinha a opção, saiu em 2026-12-02. S4, T9
+		bell_sound = "none",
 	},
 
 	-- a barra vermelha de erro da config embaixo, sem cobrir a barra do Noctalia. H10

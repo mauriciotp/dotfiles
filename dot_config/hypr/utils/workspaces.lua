@@ -9,7 +9,7 @@
 -- primeiros (persistent_workspaces no variables.lua, 1–5) aparecem sempre,
 -- mesmo vazios.
 -- O SUPER+número vai ao número da tela em foco. As janelas abrem no workspace
--- atual; só os jogos têm número, o 10 da tela em foco (hyprland/apps/games.lua).
+-- atual; só os jogos e o ES-DE têm número, o 10 da tela (hyprland/apps/games.lua).
 --
 -- Quando uma tela desliga (a TV pelo SUPER+ALT+O), o Hyprland passa os
 -- workspaces dela para outra tela. Eles ficam com o mesmo id, aparecem como
@@ -477,8 +477,9 @@ function W.go(role, slot)
 end
 
 -- ===== Eventos =====
--- Mexer em monitores dentro do evento pode travar o Hyprland: as passadas
--- rodam logo depois dele (F.later)
+-- Mexer em monitores dentro do evento pode travar o Hyprland: as passadas dos
+-- eventos de tela e de workspace rodam logo depois dele (F.later). O reload é a
+-- exceção (abaixo)
 
 hl.on("hyprland.start", function()
 	-- sessão nova: o estado de uma sessão anterior não vale
