@@ -124,10 +124,11 @@ local function find_window(match)
 	end
 end
 
----@param o HL.Window
----@return boolean
-local function is_esde(o)
-	return o.class == "es-de"
+--- A janela do ES-DE, se ele está aberto (o filtro class do get_windows casa
+--- a classe exata; LuaBindingsQuery.cpp do Hyprland 0.57)
+---@return HL.Window?
+local function esde_window()
+	return (hl.get_windows({ class = "es-de" }) or {})[1]
 end
 
 --- A janela do Big Picture, mesmo com um jogo rodando: o título dele muda
@@ -146,16 +147,15 @@ end
 --- Senão, o 10 da tela da própria janela (a em foco). As regras r~10 (ES-DE e
 --- jogos da lista) não chamam Lua e continuam com a tela em foco
 ---@param w HL.Window
----@param launcher fun(o: HL.Window): boolean
+---@param from? HL.Window a janela de quem abriu, nil se ele não está aberto
 ---@return integer
-local function game_workspace(w, launcher)
-	local from = find_window(launcher)
+local function game_workspace(w, from)
 	return W.id(10, from and from.monitor or w.monitor)
 end
 
 --- Fim do jogo: o foco volta ao ES-DE, de novo em tela cheia (o jogo a tirou)
 local function back_to_esde()
-	local esde = find_window(is_esde)
+	local esde = esde_window()
 	if not esde then
 		return
 	end
@@ -175,7 +175,7 @@ hl.on("window.open", function(w)
 		return o.pid == pid and o.address ~= address and F.has_tag(o, LICHII_ESDE)
 	end)
 	tag_window(w, "+" .. LICHII_ESDE)
-	local target = game_workspace(w, is_esde)
+	local target = game_workspace(w, esde_window())
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = first }))
 	end
@@ -323,7 +323,7 @@ hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
 	end
-	local target = game_workspace(w, big_picture_window)
+	local target = game_workspace(w, find_window(big_picture_window))
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
