@@ -71,7 +71,10 @@ F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~10" })
 -- r~N pula os ids que uma regra de workspace prende a outra tela (Resolver.cpp
 -- do Hyprland 0.57), e o utils/workspaces.lua prende cada id do bloco à sua.
 -- Exceção: o r~N também pula os ids que estão agora em outra tela. Com um
--- workspace do monitor parado na TV, o r~10 do monitor daria 21.
+-- workspace do monitor parado na TV, o r~10 do monitor daria 21: o ES-DE
+-- (regra) iria para o 21 e o Lichii (W.id) para o 10, e a volta ao ES-DE
+-- puxaria o foco para outro workspace. Raro; limite aceito (revisão de
+-- 2026-12-02).
 --
 -- O estado fica nas próprias janelas, em tags dadas pelo dispatcher: elas
 -- sobrevivem ao reload da config, que zera o Lua (TagKeeper.cpp do Hyprland
