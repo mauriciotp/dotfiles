@@ -169,8 +169,9 @@ local function owner(id, list)
 end
 
 -- ===== Estado: bloco de cada tela na última passada =====
--- Num arquivo, porque o reload da config zera o Lua. Uma linha por tela:
--- "<chave> <primeiro id>". Serve para saber quando o bloco de uma tela mudou.
+-- Num arquivo, porque o reload da config zera o Lua. Uma linha por tela
+-- configurada: "<chave> <primeiro id>". Serve para saber quando o bloco de uma
+-- tela mudou (o QHD entrou no variables.lua).
 local STATE_FILE = F.runtime_file("hypr-workspace-blocks")
 
 ---@return table<string, integer>
@@ -297,9 +298,13 @@ function W.reconcile()
 		return
 	end
 	local old = load_state()
+	-- só as telas configuradas (os primeiros blocos, na mesma ordem): o bloco de
+	-- uma tela de fora muda quando outra sai ou quando as configuradas desligam
+	-- (o DP-2 pisca), e renumerar os workspaces dela juntaria as janelas com as
+	-- do workspace que já ocupa o número novo
 	local new = {}
-	for _, block in ipairs(list) do
-		new[block.key] = block.base
+	for i, screen in ipairs(configured) do
+		new[screen.key] = list[i].base
 	end
 
 	-- telas cujo bloco mudou (o QHD entrou no variables.lua): os workspaces delas
