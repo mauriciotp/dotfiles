@@ -1,7 +1,7 @@
 -- Steam: janelas extras flutuando, lista de amigos e Big Picture em tela
 -- cheia. O Big Picture fica no workspace onde abriu; pedido pelo
--- steam-bigpicture para outra tela, vai para o workspace que ela mostra. Se
--- esse for o 10 (o dos jogos), vai para o 9.
+-- steam-bigpicture para outra tela, vai para o workspace que ela mostra.
+-- Aberto ou movido para o 10 (o dos jogos), vai para o 9.
 local F = require("utils.functions")
 local W = require("utils.workspaces")
 
@@ -23,7 +23,8 @@ F.window("steam-friends", { class = "^steam$", title = "^Friends List$" }, { siz
 -- Big Picture: fica em tela cheia, como um console.
 -- Por evento, e não por regra: as regras só olham o título inicial (wiki,
 -- Window Rules), e a janela pode nascer só como "Steam".
--- Age só quando a janela vira Big Picture, e não a cada mudança de título.
+-- Age só quando a janela vira Big Picture, e não a cada mudança de título
+-- (depois, só quando ela é movida para o 10; mais abaixo).
 -- Com um jogo rodando, o título continua "Steam Big Picture Mode" e a tag fica
 -- (visto com o Onimusha, 2026-12-02). E nunca toma a tela cheia de outra
 -- janela do mesmo workspace: tirava a do jogo (lento).
@@ -32,7 +33,7 @@ F.window("steam-friends", { class = "^steam$", title = "^Friends List$" }, { siz
 -- do Hyprland 0.57) e morre com ela.
 local BIG_PICTURE_TAG = "big_picture"
 
--- O 10 de cada tela é só dos jogos (hyprland/apps/games.lua), e só cabe uma
+-- O 10 de cada tela (W.GAMES_SLOT) é só dos jogos, e só cabe uma
 -- janela em tela cheia por workspace: com o Big Picture no 10, o jogo que
 -- chega lá tomava a tela cheia dele. Aberto ou movido para o 10, ele vai para
 -- o 9 da mesma tela (decisão de 2026-12-02)
@@ -76,7 +77,9 @@ end
 
 ---@param w? HL.Window
 local function make_console(w)
-	if not w then
+	-- todo app passa por aqui (os títulos mudam o tempo todo); só a Steam
+	-- pode virar Big Picture ou ter a tag
+	if not w or w.class ~= "steam" then
 		return
 	end
 	local now = is_big_picture(w)
