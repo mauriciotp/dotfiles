@@ -401,8 +401,12 @@ end)
 -- splash e launcher de jogo da Steam (título vazio ao abrir): flutuam no centro (CachyOS)
 F.window("game-splash", { class = "^steam_app_.*$", initial_title = "^$" }, { float = true, center = true })
 
--- jogo em tela cheia: o mouse não escapa para a outra tela
-F.window("game-confine-pointer", { tag = "game", fullscreen = true }, { confine_pointer = true })
+-- jogo em tela cheia: o mouse não escapa para a outra tela. Menos o gamescope:
+-- ele tem a tag e abre em tela cheia (-f), e o mouse ficava preso nele (visto em
+-- 2026-12-02); ali o mouse fica livre, como diz o comentário do cursor, abaixo
+F.window("game-confine-pointer", { tag = "game", fullscreen = true, class = "negative:^gamescope$" }, {
+	confine_pointer = true,
+})
 
 -- Cursor escondido no gamescope: dentro do Hyprland, quem desenha o cursor é o
 -- Hyprland, com a imagem que o jogo pede (o gamescope aninhado só repassa a
