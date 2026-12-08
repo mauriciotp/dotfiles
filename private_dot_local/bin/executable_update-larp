@@ -155,7 +155,6 @@ main() {
     zip_url=$(jq -r --arg re "${LINUX_ZIP_RE}" '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' <<<"${release_json}")
     digest=$(jq -r --arg re "${LINUX_ZIP_RE}" '[.assets[] | select(.name | test($re))][0].digest // empty' <<<"${release_json}")
     [[ -n ${zip_url} ]] || die "Linux FULL zip not found in ${latest}."
-    [[ ${digest} == sha256:* ]] || die "GitHub gave no sha256 for the zip; check the release notes by hand."
     zip_name=${zip_url##*/}
 
     echo "Installed: ${installed:-unknown}   Latest for Linux (${channel}): ${latest}$(jq -r 'if .prerelease then " [Test]" else "" end' <<<"${release_json}")"
@@ -179,6 +178,8 @@ main() {
     grep -m1 -i -E 'shader(/pipeline)? cache|cache: (none|partial|full)' < <(jq -r '.name, .body' <<<"${release_json}") || true
     echo "Notes: $(jq -r '.html_url' <<<"${release_json}")"
     ((check)) && exit 0
+    # só para instalar: o --check não baixa nada e mostra as versões mesmo assim
+    [[ ${digest} == sha256:* ]] || die "GitHub gave no sha256 for the zip; check the release notes by hand."
 
     pgrep -f 'larp\.exe' >/dev/null && die "Close the game first."
     local old_dir=${LARP_DIR}-${installed}
@@ -207,13 +208,15 @@ main() {
     # Desde a v1.2.6-linux-rc.1 o BUILD.txt não traz mais o hash; aí vale a linha
     # do larp.exe nas notas, se for uma só (as Stable antigas listavam o de
     # Windows e o de Linux, mas essas têm o hash no BUILD.txt)
+    local exe_source=BUILD.txt
     exe_expected=$(build_exe_sha "${new}")
     if [[ -z ${exe_expected} ]]; then
+        exe_source="the release notes"
         exe_expected=$(jq -r '.body' <<<"${release_json}" | grep -i 'larp\.exe' | grep -o -i -E '\b[0-9a-f]{64}\b' | tr 'A-F' 'a-f' | sort -u || true)
         [[ $(wc -w <<<"${exe_expected}") == 1 ]] || die "No single larp.exe SHA-256 in BUILD.txt or the release notes; not installing."
     fi
     exe_actual=$(sha256sum "${new}/bin/larp.exe" | cut -d' ' -f1)
-    [[ ${exe_actual} == "${exe_expected}" ]] || die "bin/larp.exe does not match BUILD.txt."
+    [[ ${exe_actual} == "${exe_expected}" ]] || die "bin/larp.exe does not match the SHA-256 in ${exe_source}."
 
     prepare_dir "${new}"
     [[ -f ${LARP_DIR}/controls.ini ]] && cp "${LARP_DIR}/controls.ini" "${new}/"
