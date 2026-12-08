@@ -96,7 +96,8 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │   │   └── apps/            o que é de um app só, inclusive as listas de tag dele
 │   │   │                        (jogos, Steam, Discord, Bitwarden, Obsidian, PiP, Noctalia)
 │   │   └── utils/               functions.lua (bind, run, window, tags) e
-│   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20)
+│   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20) e
+│   │                            layouts.lua (dwindle ou scrolling por workspace, salvo)
 │   ├── uwsm/env, env-hyprland   variáveis de ambiente da sessão (NVIDIA, Qt, PATH...)
 │   ├── noctalia/config.toml     config do Noctalia (tema, templates, notificações, tela de
 │   │                            bloqueio, sync do greeter)
@@ -274,6 +275,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+ALT+Space | alterna o foco entre janelas em tiling e flutuantes (de novo nas flutuantes: a próxima) |
 | SUPER+Z / X (segurando) | mover / redimensionar a janela com o mouse, sem botão |
 | SUPER+hjkl ou setas | focar a janela vizinha; com SHIFT, mover; com CTRL, trocar de lugar; com ALT, redimensionar (hjkl e setas fazem sempre o mesmo) |
+| SUPER+\\ | layout do workspace em foco: dwindle (divide ao meio) ↔ scrolling (colunas lado a lado; as que não cabem ficam fora da tela, e o foco desliza até elas). A escolha fica salva por tela e número em `~/.local/state/hypr/workspace-layouts` e volta depois de reiniciar. SUPER+Y e a proporção (SUPER+; e SUPER+') são só do dwindle |
 | SUPER+G | grupo (abas numa área): liga/desliga; SUPER+ALT+Tab / SUPER+ALT+SHIFT+Tab troca de aba; SUPER+CTRL+SHIFT+hjkl põe a janela no grupo vizinho |
 | SUPER+1…0 | workspace; com SHIFT, leva a janela junto; com CTRL, manda a janela e fica |
 | SUPER+Tab ou Page_Down | próximo workspace do monitor |

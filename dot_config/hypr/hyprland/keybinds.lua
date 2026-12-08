@@ -258,6 +258,9 @@ bind(
 		hl.dispatch(hl.dsp.window.float({ window = sel, action = "toggle" }))
 	end)
 )
+-- layout do workspace em foco: dwindle ↔ scrolling, salvo entre reboots
+-- (utils/layouts.lua, do Omarchy). O SUPER+Y e a proporção abaixo são do dwindle
+bind("SUPER + backslash", "Workspace: layout dwindle/scrolling", require("utils.layouts").toggle)
 bind("SUPER + Y", "Window: split direction", hl.dsp.layout("togglesplit"))
 -- proporção da divisão em passos de 10% (dots-hyprland)
 bind("SUPER + semicolon", "Window: split ratio smaller", hl.dsp.layout("splitratio -0.1"), REPEATING)

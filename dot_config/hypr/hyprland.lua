@@ -34,6 +34,7 @@ require("hyprland.misc")
 require("hyprland.animations")
 require("hyprland.decoration")
 require("utils.workspaces")
+require("utils.layouts") -- devolve o scrolling salvo de cada workspace
 require("hyprland.execs")
 require("hyprland.rules")
 for _, app in ipairs(APPS) do
