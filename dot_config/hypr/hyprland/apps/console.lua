@@ -126,6 +126,8 @@ local function refit_later()
 end
 hl.on("monitor.added", refit_later)
 hl.on("monitor.removed", refit_later)
+-- com o console fechado, ele abre na tela em foco (console_monitor): a regra
+-- acompanha o foco para já ter as margens dessa tela quando ele aparecer
 hl.on("monitor.focused", refit_later)
 -- depois do evento, o console já está na tela nova (console_monitor)
 hl.on("workspace.move_to_monitor", function(ws)
