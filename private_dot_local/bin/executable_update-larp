@@ -71,7 +71,7 @@ free_f10_menu() {
     backup=$(mktemp)
     cp "${run_sh}" "${backup}"
     local re='^([[:space:]]*)export ('"${MENU_VARS}"')="\$\{\2:-([^}]*)\}"$'
-    sed -E -i "s/${re}/\1larp_menu_default \2 \3/" "${run_sh}"
+    sed -E -i "s/${re}/\1larp_menu_default \2 \"\3\"/" "${run_sh}"
     count=$(grep -c '^[[:space:]]*larp_menu_default ' "${run_sh}" || true)
     if ((count == 0)); then
         cp "${backup}" "${run_sh}"
