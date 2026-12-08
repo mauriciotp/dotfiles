@@ -35,3 +35,48 @@ function tdl() {
 	# o Omarchy seleciona "$opencode_pane", que não existe nessa função; aqui é o editor
 	tmux select-pane -t "$editor"
 }
+
+# ga <branch>: cria uma worktree da branch numa pasta irmã do repositório
+# principal (gobid → gobid--feat-login) e entra nela. Se a branch já existe,
+# abre ela; senão, cria a partir do HEAD atual. Ideia do Omarchy
+# (default/bash/fns/worktrees), com a pasta calculada a partir do repositório
+# principal, e não da pasta atual: funciona de uma subpasta ou de outra worktree.
+function ga() {
+	local branch="$1" main wt
+	[[ -z $branch ]] && { echo "Usage: ga <branch>" >&2; return 1; }
+	# a primeira worktree da lista é sempre a principal
+	main=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+	[[ -z $main ]] && { echo "ga: not inside a git repository." >&2; return 1; }
+	wt="${main:h}/${main:t}--${branch//\//-}"
+	if git show-ref --verify --quiet "refs/heads/$branch"; then
+		git worktree add "$wt" "$branch" || return 1
+	else
+		git worktree add -b "$branch" "$wt" || return 1
+	fi
+	# o mise só confia no mise.toml de uma pasta nova depois do trust
+	[[ -f $wt/mise.toml || -f $wt/.mise.toml ]] && mise trust "$wt"
+	builtin cd -- "$wt"
+}
+
+# gd [-f]: dentro de uma worktree, volta ao repositório principal, apaga a
+# worktree e a branch dela. Sem -f, o git recusa se houver mudanças não
+# commitadas (worktree remove) ou commits não mesclados (branch -d), e nada
+# se perde; com -f, força os dois. Recusa rodar no repositório principal.
+function gd() {
+	local force=0 wt main branch
+	[[ $1 == -f ]] && force=1
+	wt=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "gd: not inside a git repository." >&2; return 1; }
+	main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+	[[ $wt == "$main" ]] && { echo "gd: this is the main worktree, not a linked one." >&2; return 1; }
+	branch=$(git -C "$wt" branch --show-current)
+	read -q "?Remove worktree ${wt:t}${branch:+ and branch $branch}? [y/N] " || { echo; return 1; }
+	echo
+	builtin cd -- "$main" || return 1
+	if (( force )); then
+		git worktree remove --force "$wt" || return 1
+		[[ -n $branch ]] && git branch -D "$branch"
+	else
+		git worktree remove "$wt" || { echo "gd: use gd -f to discard the changes." >&2; return 1; }
+		[[ -n $branch ]] && { git branch -d "$branch" || echo "gd: branch kept (not merged); delete it with git branch -D $branch." >&2; }
+	fi
+}

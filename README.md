@@ -143,6 +143,8 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
 
+As funções **`ga`** e **`gd`** (também em `aliases.zsh`) cuidam de git worktrees: `ga feat/login` cria a branch numa pasta irmã do repositório (`gobid` → `gobid--feat-login`) e entra nela; `gd`, dentro dela, volta ao repositório e apaga a worktree e a branch. Sem `-f`, o `gd` não perde nada: recusa se houver mudanças não commitadas e mantém a branch se ela tiver commits não mesclados. `gd -f` força os dois.
+
 ### Temas: Catppuccin Mocha e Noctalia
 
 Esta é a parte menos óbvia do repositório.
