@@ -1,0 +1,149 @@
+-- Console do Claude (SUPER+crase, hyprland/keybinds.lua): o especial "console"
+-- vira um painel encostado no topo, com metade da altura da tela, por cima do
+-- workspace em que você está. O app (Ghostty com o claude no ~/SecondBrain) e a
+-- regra que o manda para cá vêm da tabela toggles do variables.lua, como o btop
+-- e o Spotify; o escurecido de fundo é o dim_special de sempre. A animação é a
+-- de especial do preset ativo (o Omarchy troca a de todos os especiais para
+-- descer do topo; aqui não).
+--
+-- Adaptado do Omarchy (default/hypr/qconsole.lua).
+
+local CONSOLE = "special:console"
+
+-- fração da altura útil da tela que o painel ocupa, a partir do topo
+local SHARE = 0.5
+-- com uma janela só, o painel é uma faixa centralizada BOX vezes mais larga que
+-- alta, e não a largura inteira; uma segunda janela devolve a largura toda
+-- (duas janelas dividindo meia largura ficam estreitas demais)
+local BOX = 2
+
+-- O tamanho vem das margens (gaps_out) do workspace, e não de uma regra de
+-- janela: a regra de janela é calculada uma vez, quando a janela abre, e o
+-- painel ficaria errado depois de trocar de tela (monitor ↔ TV). As margens são
+-- refeitas sempre que a tela do console muda. Esta regra vem depois da de
+-- todos os especiais (gaps_out = 30, hyprland/rules.lua) e vale por cima dela.
+local beside, below = nil, nil
+
+--- Grava a regra só quando as margens mudam: cada regra nova agenda uma
+--- atualização geral, e o monitor.focused dispara a cada troca de tela.
+---@param side integer margem de cada lado
+---@param bottom integer margem de baixo
+---@return boolean mudou
+local function cover(side, bottom)
+	if beside == side and below == bottom then
+		return false
+	end
+	beside, below = side, bottom
+	hl.workspace_rule({
+		workspace = CONSOLE,
+		gaps_in = 0,
+		gaps_out = { top = 0, right = side, bottom = bottom, left = side },
+		-- só tem foco quando está aberto, e o escurecido já o separa do resto
+		no_border = true,
+	})
+	return true
+end
+
+--- Uma janela lado a lado só (as flutuantes não contam: as margens não as
+--- posicionam).
+---@return boolean
+local function alone()
+	local tiled = 0
+	for _, w in ipairs(hl.get_workspace_windows(CONSOLE) or {}) do
+		if not w.floating then
+			tiled = tiled + 1
+		end
+	end
+	return tiled <= 1
+end
+
+--- Calcula as margens para a tela dada.
+---@param monitor? HL.Monitor
+---@return boolean mudou
+local function fit(monitor)
+	-- tela que acabou de sair responde nil a tudo (a TV desligada, por exemplo)
+	if not monitor or not monitor.scale or monitor.scale <= 0 then
+		return false
+	end
+	-- largura e altura são da tela física: girada 90°, elas trocam
+	local width, height = monitor.width, monitor.height
+	if monitor.transform % 2 == 1 then
+		width, height = height, width
+	end
+	-- pixels físicos → lógicos (as margens são lógicas), menos a área reservada
+	-- (a barra do Noctalia), que já vem em lógicos
+	local reserved = monitor.reserved
+	if type(reserved) ~= "table" then
+		local r = tonumber(reserved) or 0
+		reserved = { top = r, bottom = r, left = r, right = r }
+	end
+	height = height / monitor.scale - (reserved.top or 0) - (reserved.bottom or 0)
+	width = width / monitor.scale - (reserved.left or 0) - (reserved.right or 0)
+
+	local tall = math.floor(height * SHARE)
+	local wide = width
+	if alone() then
+		wide = math.min(width, tall * BOX)
+	end
+	return cover(math.floor((width - wide) / 2), math.floor(height - tall))
+end
+
+--- A tela em que o console está aberto; fechado, a que vai mostrá-lo.
+---@return HL.Monitor?
+local function console_monitor()
+	local ws = hl.get_workspace(CONSOLE)
+	local mon = ws and ws.visible and ws.monitor
+	if mon and mon.scale and mon.scale > 0 then
+		return mon
+	end
+	return hl.get_active_monitor()
+end
+
+---@param monitor? HL.Monitor
+local function refit(monitor)
+	if fit(monitor or console_monitor()) then
+		-- aplica as margens já, para o painel não mudar de tamanho depois de
+		-- aparecer
+		hl.exec_scheduled_prop_refresh_immediately()
+	end
+end
+
+-- Até ler uma tela, cobre a área toda, para o console nunca abrir sem regra.
+-- No reload, começa pela tela em que ele já está.
+cover(0, 0)
+fit(console_monitor())
+
+hl.on("monitor.layout_changed", function()
+	refit()
+end)
+hl.on("monitor.focused", function()
+	refit()
+end)
+
+-- o especial abre na tela em que a tecla foi apertada: usa a tela recebida
+hl.on("workspace.special_active", function(ws, mon)
+	if ws and ws.name == CONSOLE then
+		refit(mon)
+	end
+end)
+hl.on("workspace.move_to_monitor", function(ws, mon)
+	if ws and ws.name == CONSOLE then
+		refit(mon)
+	end
+end)
+
+-- A faixa centralizada depende de quantas janelas há no console, então a conta
+-- é refeita quando janelas abrem, fecham, entram, saem ou flutuam. Só com o
+-- console visível: fechado, ele é ajustado ao abrir (special_active), e cada
+-- janela aberta em qualquer lugar regravaria a regra à toa.
+local function recount()
+	local ws = hl.get_workspace(CONSOLE)
+	if ws and ws.visible then
+		refit()
+	end
+end
+
+hl.on("window.open", recount)
+hl.on("window.destroy", recount)
+hl.on("window.move_to_workspace", recount)
+hl.on("window.update_rules", recount)

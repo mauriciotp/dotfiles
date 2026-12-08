@@ -229,6 +229,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
   | SUPER+S | `scratch` | o que você mandar (SUPER+ALT+S); com outro especial aberto, a tecla fecha esse |
   | SUPER+M | `music` | Spotify |
   | CTRL+SHIFT+Escape | `sysmon` | btop |
+  | SUPER+\` (crase) | `console` | Claude no `~/SecondBrain`, num painel de meia tela encostado no topo (uma janela: faixa 2:1 centralizada; duas: largura toda). Para perguntas rápidas e notas de estudo sem sair do que está fazendo; SUPER+SHIFT+\` manda outra janela para ele. `hypr/hyprland/apps/console.lua`, do Omarchy |
 
   Para tirar uma janela do especial e pô-la no workspace normal: **SUPER+CTRL+SHIFT+↓**.
 - **Discord (SUPER+SHIFT+D) e Obsidian (SUPER+SHIFT+O)** são janelas normais: a tecla abre o app ou vai até a janela dele, onde ela estiver (`launch-or-focus`).
@@ -260,6 +261,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+S / M | especiais: scratchpad / Spotify (veja Workspaces) |
 | SUPER+SHIFT+D / O | Discord / Obsidian (abre ou vai até a janela) |
 | CTRL+SHIFT+Escape | especial do btop |
+| SUPER+\` (crase) | console do Claude (meia tela, do topo) |
 | SUPER+SHIFT+G, SUPER+SHIFT+ALT+G | Steam (também sai do gamescope), Heroic |
 | SUPER+CTRL+SHIFT+G | Big Picture no workspace atual do monitor; de novo, fecha; aberto em outro lugar, traz para cá |
 | SUPER+CTRL+SHIFT+ALT+G | Big Picture no workspace que a TV mostra (liga a TV se preciso) |

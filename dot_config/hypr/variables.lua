@@ -91,6 +91,14 @@ local vars = {
 		sysmon = {
 			btop = { classes = { "com.mauricio.btop" }, command = "ghostty --class=com.mauricio.btop -e btop" },
 		},
+		-- console do Claude, no ~/SecondBrain: perguntas rápidas e notas de estudo
+		-- (o CLAUDE.md e os hooks do vault valem). Painel em hyprland/apps/console.lua
+		console = {
+			claude = {
+				classes = { "com.mauricio.console" },
+				command = "ghostty --class=com.mauricio.console --working-directory=" .. os.getenv("HOME") .. "/SecondBrain -e claude",
+			},
+		},
 	},
 }
 

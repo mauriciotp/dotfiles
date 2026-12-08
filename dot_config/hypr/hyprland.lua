@@ -14,7 +14,7 @@
 -- parênteses (Omarchy, Caelestia...) é a config de onde veio a ideia.
 
 -- App novo com regra própria: crie o arquivo em hyprland/apps/ e ponha o nome aqui
-local APPS = { "games", "steam", "bitwarden", "discord", "obsidian", "pip", "noctalia" }
+local APPS = { "games", "steam", "bitwarden", "discord", "obsidian", "pip", "noctalia", "console" }
 
 --- Carrega um arquivo que pode faltar. Erro dentro dele o Hyprland já isola
 --- (cada require é um escopo); arquivo que não existe derrubaria o resto deste
