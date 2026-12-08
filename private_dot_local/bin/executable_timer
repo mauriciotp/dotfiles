@@ -34,6 +34,18 @@ usage() {
 	EOF
 }
 
+# Erro: no terminal, a mensagem e o uso; pelo atalho (SUPER+CTRL+P, sem
+# terminal), uma notificação, senão a falha passaria em silêncio
+fail() {
+	if [[ -t 2 ]]; then
+		echo "timer: $1" >&2
+		usage >&2
+	else
+		notify "Timer not set" "$1"
+	fi
+	exit 1
+}
+
 # unidade<TAB>epoch do disparo<TAB>mensagem, de cada timer ainda pendente
 pending() {
 	local unit next desc
@@ -48,18 +60,19 @@ pending() {
 
 schedule() {
 	local minutes=$1 message=${2:-} unit at
-	if [[ ! $minutes =~ ^[0-9]+$ ]] || ((minutes == 0)); then
-		usage >&2
-		exit 1
-	fi
+	[[ $minutes =~ ^[0-9]+$ ]] || fail "Minutes must be a whole number (got: ${minutes:-nothing})."
+	# base 10: "08" seria lido como octal inválido
+	minutes=$((10#$minutes))
+	((minutes > 0)) || fail "Minutes must be more than 0."
 	[[ -n $message ]] || message="$minutes min are up"
-	unit="${PREFIX}${minutes}m-$(date +%s)"
+	# o PID desempata dois timers iguais criados no mesmo segundo
+	unit="${PREFIX}${minutes}m-$(date +%s)-$$"
 	at=$(date -d "+$minutes minutes" +%H:%M)
 	# AccuracySec=1s: o padrão do systemd (1 min) atrasaria o aviso
 	systemd-run --user --quiet --collect --unit="$unit" \
 		--description="$message" \
 		--on-active="${minutes}m" --timer-property=AccuracySec=1s \
-		-- "$SELF" --fire "$message"
+		-- "$SELF" --fire "$message" || fail "systemd-run could not create the timer."
 	notify "Timer set: $minutes min" "$message, at $at."
 }
 
