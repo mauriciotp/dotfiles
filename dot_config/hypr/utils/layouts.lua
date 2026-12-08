@@ -68,8 +68,13 @@ end
 
 ---@param saved table<string, string>
 local function save(saved)
-	os.execute("mkdir -p '" .. STATE_DIR .. "'")
+	-- a pasta só falta na primeira vez: o mkdir (que abre um shell, dentro do
+	-- atalho) fica para quando o arquivo não abre
 	local file = io.open(STATE_FILE, "w")
+	if not file then
+		os.execute("mkdir -p '" .. STATE_DIR .. "'")
+		file = io.open(STATE_FILE, "w")
+	end
 	if not file then
 		return
 	end
