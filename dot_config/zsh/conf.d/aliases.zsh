@@ -55,7 +55,8 @@ function tdw() {
 	open=(${(f)"$(tmux list-panes -s -F '#{pane_id} #{pane_current_path}' | sed -n "/^${TMUX_PANE} /!s/^[^ ]* //p")"})
 	for wt in $wts; do
 		[[ -d $wt ]] || continue
-		(( ${open[(Ie)$wt]} )) && continue
+		# aberta: um painel na worktree ou numa subpasta dela
+		[[ -n ${(M)open:#${(b)wt}(|/*)} ]] && continue
 		if [[ $wt == "$main" && $(tmux display -p -t "$TMUX_PANE" '#{window_panes}') == 1 ]]; then
 			here=1
 			continue
@@ -82,6 +83,9 @@ function ga() {
 	wt="${main:h}/${main:t}--${branch//\//-}"
 	if git show-ref --verify --quiet "refs/heads/$branch"; then
 		git worktree add "$wt" "$branch" || return 1
+	elif git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+		# só no remoto: segue a origin/<branch>, em vez de criar do HEAD atual
+		git worktree add --track -b "$branch" "$wt" "origin/$branch" || return 1
 	else
 		git worktree add -b "$branch" "$wt" || return 1
 	fi
