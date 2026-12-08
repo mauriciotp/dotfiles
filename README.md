@@ -103,6 +103,8 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   ├── noctalia/templates/      templates próprios do Noctalia (nvim.lua: modo e cores para o Neovim;
 │   │                            tmux.conf: cores da barra do tmux)
 │   ├── ghostty/                 config do terminal + tema + glass.css (pede o blur ao Hyprland)
+│   ├── systemd/user/            drop-in das unidades do Ghostty: OOMPolicy=continue (um build que estoura
+│   │                            não derruba o servidor do tmux; depois do apply, systemctl --user daemon-reload)
 │   ├── tmux/tmux.conf           tmux (atalhos, barra, plugins)
 │   ├── tmux/theme.conf          cores e estilos do tmux (Mocha, ou o tema do Noctalia)
 │   ├── zsh/                     .zshrc, .zprofile e conf.d/ (um arquivo por assunto)
