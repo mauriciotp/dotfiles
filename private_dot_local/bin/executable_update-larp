@@ -164,6 +164,15 @@ main() {
         echo "Larp is up to date."
         exit 0
     fi
+    # Instalada mais nova que a escolhida (uma [Test], e agora o canal stable):
+    # a lista vem da mais nova para a mais antiga, então a instalada aparece
+    # antes. Sem isto, o "diferente" virava downgrade
+    if jq -e --arg inst "${installed}" --arg latest "${latest}" \
+        'map(.tag_name) as $t | ($t | index($inst)) as $i | ($t | index($latest)) as $l
+         | $i != null and $l != null and $i < $l' <<<"${releases_json}" >/dev/null; then
+        echo "The installed build is newer than the latest ${channel} release; nothing to do."
+        exit 0
+    fi
     # O rótulo do cache: NONE, PARTIAL ou FULL (recompila todos os pipelines)
     # O texto varia entre as notas ("Shader/pipeline cache", "Shader Cache Impact",
     # "Shader Cache Compatibility"); o título também traz "(Cache: NONE)"
