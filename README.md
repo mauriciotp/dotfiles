@@ -149,6 +149,8 @@ A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no 
 
 As funções **`ga`** e **`gd`** (também em `aliases.zsh`) cuidam de git worktrees: `ga feat/login` cria a branch numa pasta irmã do repositório (`gobid` → `gobid--feat-login`) e entra nela; `gd`, dentro dela, volta ao repositório e apaga a worktree e a branch. Sem `-f`, o `gd` não perde nada: recusa se houver mudanças não commitadas e mantém a branch se ela tiver commits não mesclados. `gd -f` força os dois.
 
+Para vários agentes em paralelo, **`tdw`** (dentro do tmux, de qualquer worktree do repositório) abre o `tdl` em cada worktree, uma janela do tmux para cada: a atual fica com a principal, e as criadas pelo `ga` ganham janelas próprias. Cada agente trabalha na sua pasta, sem mexer nos arquivos dos outros. Rodar de novo só abre as worktrees que ainda não têm janela. Uso: `tdw` ou `tdw claude`.
+
 ### Temas: Catppuccin Mocha e Noctalia
 
 Esta é a parte menos óbvia do repositório.

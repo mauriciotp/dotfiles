@@ -36,6 +36,38 @@ function tdl() {
 	tmux select-pane -t "$editor"
 }
 
+# tdw [ia] [ia2]: o tdl em todas as worktrees do repositório (as do ga), cada
+# uma na sua janela do tmux, para vários agentes trabalharem em paralelo sem
+# mexer nos arquivos uns dos outros. A janela atual fica com a worktree
+# principal (se ela ainda for um painel só; senão, a principal ganha janela
+# nova). Worktree que já tem um painel aberto na sessão é pulada: rodar de novo
+# só abre as novas. Adaptação do tdlm do Omarchy (default/bash/fns/tmux), que
+# faz o mesmo por subpasta.
+function tdw() {
+	[[ -z $TMUX ]] && { echo "tdw: run it inside tmux." >&2; return 1; }
+	local -a wts open
+	local main wt pane here=0 cmd="tdl ${(j: :)${(q)@}}"
+	# a primeira worktree da lista é sempre a principal
+	wts=(${(f)"$(git worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p')"})
+	(( ${#wts} )) || { echo "tdw: not inside a git repository." >&2; return 1; }
+	main=$wts[1]
+	# pastas abertas nos outros painéis da sessão (este painel vai mudar de pasta)
+	open=(${(f)"$(tmux list-panes -s -F '#{pane_id} #{pane_current_path}' | sed -n "/^${TMUX_PANE} /!s/^[^ ]* //p")"})
+	for wt in $wts; do
+		[[ -d $wt ]] || continue
+		(( ${open[(Ie)$wt]} )) && continue
+		if [[ $wt == "$main" && $(tmux display -p -t "$TMUX_PANE" '#{window_panes}') == 1 ]]; then
+			here=1
+			continue
+		fi
+		# -d: cria a janela sem trocar para ela
+		pane=$(tmux new-window -d -c "$wt" -P -F '#{pane_id}')
+		tmux send-keys -t "$pane" "$cmd" C-m
+	done
+	(( here )) && builtin cd -- "$main" && tdl "$@"
+	return 0
+}
+
 # ga <branch>: cria uma worktree da branch numa pasta irmã do repositório
 # principal (gobid → gobid--feat-login) e entra nela. Se a branch já existe,
 # abre ela; senão, cria a partir do HEAD atual. Ideia do Omarchy
