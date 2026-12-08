@@ -71,7 +71,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── .chezmoitemplates/
 │   └── starship-palette.toml    paleta Catppuccin Mocha padrão do Starship
 ├── run_onchange_after_bat-cache.sh.tmpl   monta o cache de temas do bat
-├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty)
+├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty; vídeos: mpv)
 ├── run_onchange_after_es-de-theme.sh.tmpl  monta o tema Linear do ES-DE com os extras (Switch 2)
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
@@ -343,7 +343,7 @@ sudo pacman -S --needed \
   firefox spotify-launcher discord obsidian obs-studio \
   hyprland uwsm xdg-desktop-portal-hyprland noctalia wl-clipboard \
   ttf-jetbrains-mono-nerd mise 7zip fuse2 \
-  tesseract tesseract-data-por tesseract-data-eng zbar gpu-screen-recorder slurp \
+  tesseract tesseract-data-por tesseract-data-eng zbar gpu-screen-recorder slurp mpv \
   steam lib32-nvidia-utils gamescope gamemode mangohud
 ```
 
