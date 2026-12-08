@@ -53,7 +53,7 @@ transparency_mode = "solid"
 position = "top"
 start    = ["launcher", "media", "weather"]
 center   = ["clock", "workspaces"]
-end      = ["tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
+end      = ["recorder", "tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
 
 # fundo: nenhum (só as ilhas aparecem)
 background_opacity = 0.0
@@ -142,6 +142,14 @@ browser_position  = "top_center"
 video_source   = "focused"
 # libera o replay buffer; ele só começa pelo atalho SUPER+CTRL+SHIFT+ALT+V
 replay_enabled = true
+# o ícone da barra (widget "recorder") só aparece gravando ou com o replay
+# ligado, como o indicador do Omarchy; clique esquerdo para, direito liga ou
+# salva o replay
+hide_inactive  = true
+
+# widget do plugin na barra (lista "end" do [bar.default])
+[widget.recorder]
+type = "noctalia/screen_recorder:recorder"
 
 # Noctalia Greeter (tela de login): copia o papel de parede e as cores para o
 # greeter a cada troca de tema (theme-set). Ignorado sem o greeter instalado;
