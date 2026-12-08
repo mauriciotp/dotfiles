@@ -72,15 +72,18 @@ function M.apply()
   vim.cmd.colorscheme("catppuccin-mocha") -- Noctalia nunca rodou: o tema de antes
 end
 
-local signal ---@type uv.uv_signal_t?
-
---- Aplica o tema e passa a reaplicá-lo a cada SIGUSR1 (um handler só)
+--- Aplica o tema e passa a reaplicá-lo a cada SIGUSR1, pelo autocmd Signal do
+--- Neovim (:h Signal). O augroup com clear deixa um autocmd só, mesmo se o
+--- setup rodar de novo
 function M.setup()
   M.apply()
-  if not signal then
-    signal = assert(vim.uv.new_signal())
-    signal:start("sigusr1", vim.schedule_wrap(M.apply))
-  end
+  vim.api.nvim_create_autocmd("Signal", {
+    group = vim.api.nvim_create_augroup("noctalia_theme", { clear = true }),
+    pattern = "SIGUSR1",
+    callback = function()
+      M.apply()
+    end,
+  })
 end
 
 return M
