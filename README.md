@@ -110,6 +110,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   ├── zsh/                     .zshrc, .zprofile e conf.d/ (um arquivo por assunto)
 │   ├── nvim/                    LazyVim (com lazy-lock.json); lua/config/theme.lua segue o tema do sistema
 │   ├── modify_starship.toml     prompt (template de modificação, veja Temas)
+│   ├── btop/modify_btop.conf    só o vim_keys; o resto do btop.conf é do btop e do Noctalia
 │   ├── lazygit/                 config + tema
 │   ├── yazi/, bat/, fzf/, eza/  temas e config das ferramentas
 │   ├── mise/config.toml         versões de Go e Node
@@ -155,7 +156,7 @@ Para vários agentes em paralelo, **`tdw`** (dentro do tmux, de qualquer worktre
 
 Esta é a parte menos óbvia do repositório.
 
-O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, btop, fzf, bat, yazi, lazygit e Starship. O do btop (template embutido `btop`) fica fora do repositório: o Noctalia gera `~/.config/btop/themes/noctalia.theme` e põe `color_theme = "noctalia"` no `btop.conf`, que também não é versionado. O tema padrão é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
+O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, btop, fzf, bat, yazi, lazygit e Starship. O do btop (template embutido `btop`) fica fora do repositório: o Noctalia gera `~/.config/btop/themes/noctalia.theme` e põe `color_theme = "noctalia"` no `btop.conf`. Esse arquivo não é versionado inteiro: o `modify_btop.conf` só garante `vim_keys = true` (h j k l, g e G nas listas; ajuda e kill em Shift+H e Shift+K) e mantém o resto, tema incluído. O tema padrão é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
 
 **Trocar de tema** (**SUPER+CTRL+T**): seletor do plugin local `mauriciotp/themes` (`~/.local/share/noctalia/plugins/themes`, painel `themes.luau`; inspiração: um print de outro setup).
 - Uma linha por tema, com a cor e a paleta. A selecionada vira um cartão com o nome grande e a prévia do papel de parede que o tema usaria, com degradê na borda esquerda (`theme-set --themes` e `--fades`, em `~/.cache/theme-set/thumbs`). ↑/↓ ou a roda navegam, Enter aplica.
@@ -175,13 +176,13 @@ Quero que os dotfiles funcionem **com e sem** o Noctalia. Por isso cada arquivo 
 | Tipo | Arquivos | Comportamento |
 |---|---|---|
 | `create_` | `ghostty/themes/noctalia`, `hypr/noctalia.lua`, `fzf/themes/noctalia.sh`, `bat/themes/noctalia.tmTheme`, `yazi/flavors/noctalia.yazi/`, `lazygit/themes/noctalia.yml` | o chezmoi cria o arquivo **só se ele não existir**. Depois disso, nunca mais mexe nele: o Noctalia pode reescrever à vontade |
-| `modify_` | `starship.toml`, `lazygit/config.yml` | o Noctalia escreve o tema **dentro** desses arquivos. O chezmoi monta o arquivo com a config do repositório e **mantém o bloco de tema que já estiver no arquivo**. Se não houver bloco (instalação nova), usa o Mocha |
+| `modify_` | `starship.toml`, `lazygit/config.yml`, `btop/btop.conf` | o Noctalia escreve o tema **dentro** desses arquivos. O chezmoi monta o arquivo com a config do repositório e **mantém o bloco de tema que já estiver no arquivo**. Se não houver bloco (instalação nova), usa o Mocha. O do btop é o contrário: mantém o arquivo inteiro e só troca a linha `vim_keys` |
 
 Na prática:
 - **Instalação nova sem o Noctalia:** tudo sai em Catppuccin Mocha.
 - **Com o Noctalia:** ele troca os temas quando você muda o tema dele, e o `chezmoi diff` continua limpo, sem nada para "re-adicionar".
 - **Os arquivos se chamam `noctalia`** mesmo com o Mocha dentro, porque são os nomes que o Noctalia sobrescreve e que as configs (`theme = noctalia`) procuram.
-- **Atenção:** os dois arquivos `modify_` (`starship.toml` e `lazygit/config.yml`) só se editam pelo repositório, com `chezmoi edit`. O `chezmoi re-add` **não funciona** neles. Veja [Editar um arquivo modify_](#editar-um-arquivo-modify_).
+- **Atenção:** os arquivos `modify_` (`starship.toml`, `lazygit/config.yml` e `btop/btop.conf`) só se editam pelo repositório, com `chezmoi edit`. O `chezmoi re-add` **não funciona** neles. Veja [Editar um arquivo modify_](#editar-um-arquivo-modify_).
 
 **tmux:** segue o tema por um template próprio, e não pelo comunitário "tmux" (que reescreve o `tmux.conf` em `~` e troca o visual da barra).
 - O `noctalia/templates/tmux.conf` (entrada `[theme.templates.user.tmux]`) gera `~/.local/state/noctalia/tmux.conf`, só com as cores (`@thm_bg`, `@thm_accent`...): as do terminal e o `secondary` como destaque (o peach, no Catppuccin).
