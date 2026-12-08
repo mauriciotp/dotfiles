@@ -8,6 +8,7 @@
 --
 -- Adaptado do Omarchy (default/hypr/qconsole.lua).
 
+local F = require("utils.functions")
 local vars = require("variables")
 
 local CONSOLE = "special:console"
@@ -55,13 +56,7 @@ end
 --- posicionam).
 ---@return boolean
 local function alone()
-	local tiled = 0
-	for _, w in ipairs(hl.get_workspace_windows(CONSOLE) or {}) do
-		if not w.floating then
-			tiled = tiled + 1
-		end
-	end
-	return tiled <= 1
+	return F.tiled_count(CONSOLE) <= 1
 end
 
 --- Calcula as margens para a tela dada.
@@ -72,20 +67,13 @@ local function fit(monitor)
 	if not monitor or not monitor.scale or monitor.scale <= 0 then
 		return false
 	end
-	-- largura e altura são da tela física: girada 90°, elas trocam
-	local width, height = monitor.width, monitor.height
-	if monitor.transform % 2 == 1 then
-		width, height = height, width
-	end
-	-- pixels físicos → lógicos (as margens são lógicas), menos a área reservada
-	-- (a barra do Noctalia), que já vem em lógicos
-	local reserved = monitor.reserved
-	if type(reserved) ~= "table" then
-		local r = tonumber(reserved) or 0
-		reserved = { top = r, bottom = r, left = r, right = r }
-	end
-	height = height / monitor.scale - (reserved.top or 0) - (reserved.bottom or 0)
-	width = width / monitor.scale - (reserved.left or 0) - (reserved.right or 0)
+	-- tamanho lógico (as margens são lógicas), já com a tela girada, menos a
+	-- área reservada (a barra do Noctalia), que já vem em lógicos. O stub diz
+	-- number|table, mas o LuaMonitor.cpp do 0.57 sempre entrega a tabela
+	local width, height = F.screen_size(monitor)
+	local reserved = monitor.reserved --[[@as { top?: number, right?: number, bottom?: number, left?: number }]]
+	height = height - (reserved.top or 0) - (reserved.bottom or 0)
+	width = width - (reserved.left or 0) - (reserved.right or 0)
 
 	local tall = math.floor(height * SHARE)
 	local wide = width

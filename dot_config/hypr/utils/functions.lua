@@ -48,6 +48,21 @@ function F.on_active_window(fn)
 	end
 end
 
+--- Quantas janelas lado a lado há no workspace. As flutuantes não contam: o
+--- layout não as divide nem as margens as posicionam (utils/layouts.lua e
+--- hyprland/apps/console.lua)
+---@param workspace string seletor do workspace ("3", "special:console")
+---@return integer
+function F.tiled_count(workspace)
+	local tiled = 0
+	for _, w in ipairs(hl.get_workspace_windows(workspace) or {}) do
+		if not w.floating then
+			tiled = tiled + 1
+		end
+	end
+	return tiled
+end
+
 --- Roda logo depois do evento atual: dentro dele, o Hyprland ainda não aplicou
 --- a mudança, e mexer em monitores ali pode travá-lo
 ---@param fn function
@@ -232,12 +247,17 @@ end
 
 --- Tamanho lógico da tela, o das coordenadas das janelas: width e height do
 --- monitor são os pixels do modo (LuaMonitor.cpp do Hyprland 0.57), e a TV em
---- 4K com escala 2 mede 1920 × 1080
+--- 4K com escala 2 mede 1920 × 1080. São da tela física: girada 90° (transform
+--- ímpar), largura e altura trocam (Monitor.cpp)
 ---@param m HL.Monitor
 ---@return number width
 ---@return number height
 function F.screen_size(m)
-	return m.width / m.scale, m.height / m.scale
+	local width, height = m.width, m.height
+	if m.transform % 2 == 1 then
+		width, height = height, width
+	end
+	return width / m.scale, height / m.scale
 end
 
 --- Tamanho em % da tela em foco, para window.resize (Caelestia)

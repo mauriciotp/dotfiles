@@ -11,6 +11,7 @@
 --
 -- Adaptado do Omarchy (bin/omarchy-hyprland-workspace-layout-toggle e
 -- default/hypr/workspace-modes.lua), sem o modo flutuante.
+local F = require("utils.functions")
 local W = require("utils.workspaces")
 
 local L = {}
@@ -121,13 +122,7 @@ function L.split(dwindle_msg, scrolling_msg)
 		if not active or active.floating then
 			return
 		end
-		local tiled = 0
-		for _, w in ipairs(hl.get_workspace_windows(tostring(ws.id)) or {}) do
-			if not w.floating then
-				tiled = tiled + 1
-			end
-		end
-		if tiled >= 2 then
+		if F.tiled_count(tostring(ws.id)) >= 2 then
 			hl.dispatch(hl.dsp.layout(dwindle_msg))
 		end
 	end
