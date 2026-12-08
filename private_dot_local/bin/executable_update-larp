@@ -1,0 +1,232 @@
+#!/bin/bash
+# Atualiza o Larp (pacote Linux/Proton) para a última release do GitHub.
+# Canal (LARP_UPDATE_CHANNEL no linux.env, ou no ambiente):
+#   stable  (padrão) a Stable mais nova que traga o zip de Linux
+#   test    o build de Linux mais novo, Stable ou [Test] (vX.Y.Z-linux, RCs)
+# Uso: update-larp            atualiza, se houver versão nova
+#      update-larp --check    só compara a versão instalada com a nova e mostra
+#                             o rótulo do cache das notas, sem mudar nada
+#      update-larp --prepare  só os ajustes abaixo (chmod, F10 livre) na pasta
+#                             atual, para a primeira instalação feita à mão
+#
+# Segue o mantenedor (docs/releases.md): o zip FULL extraído numa pasta nova. Os
+# dados (prefixo, cache, saves, settings.ini) ficam em $LARP_HOME, fora da pasta
+# do programa, então só a pasta do programa é trocada. A anterior fica ao lado
+# (larp-vX.Y.Z) para voltar atrás; apague-a à mão quando não precisar mais.
+# Depois da troca:
+#   - o controls.ini (teclas do F10 → Controls) vem da pasta anterior;
+#   - o run.sh volta a deixar o F10 livre, se LARP_LINUX_MENU_FREE=1 estiver no
+#     linux.env (o run.sh do pacote exporta padrões que travam o menu);
+#   - as cópias do DLSS em $LARP_HOME/dlss são trocadas se o pacote as mudou.
+# Só roda o setup.sh com --check: o setup.sh completo chama o winetricks, que
+# usa o Wine do sistema dentro do prefixo do Proton e o estraga.
+set -euo pipefail
+
+readonly LARP_DIR="${LARP_DIR:-/mnt/games/recomps/larp}"
+readonly CONFIG="${LARP_LINUX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/larp/linux.env}"
+# O projeto virou LarpCity e mudou de gamingwithhomie/larp para larpcity/larp
+# (2026-12-07). A "latest" deixou de servir: desde a v1.2.4 ela é só Windows
+# NVIDIA, e o Linux sai em releases [Test] à parte. Por isso a lista, filtrada
+# pelo canal.
+readonly RELEASES_API="https://api.github.com/repos/larpcity/larp/releases?per_page=50"
+# Zip FULL de Linux: "-linux-proton-FULL.zip" (Stable até a 1.1.12) ou
+# "-linux-FULL.zip" (releases [Test] desde a v1.2.3-linux.1)
+readonly LINUX_ZIP_RE='-linux(-proton)?-FULL\.zip$'
+# Opções que o F10 tem e que o run.sh do pacote exporta com ${VAR:-padrão}
+readonly MENU_VARS="LARP_FRAME_RATE|LARP_UPSCALER|LARP_UPSCALER_SCALE|LARP_REFLEX|LARP_FRAME_GENERATION|LARP_FRAME_GENERATOR"
+
+die() {
+    echo "$*" >&2
+    exit 1
+}
+
+# Versão de um pacote extraído, da 1ª linha do BUILD.txt, igual à tag da
+# release. O formato muda entre versões: "larp v1.1.8 [Linux / Proton] ..." (até
+# a 1.1.11), "Larp Community Enhanced Fork v1.1.12 (Linux / SteamOS / Proton)" e
+# "LarpCity v1.2.6-linux-rc.1 - Linux/Proton [Test] (FULL)"
+build_version() {
+    head -n1 "$1/BUILD.txt" | grep -o -E 'v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)*' | head -n1 || true
+}
+
+# SHA-256 do larp.exe publicado no BUILD.txt: "SHA-256 58FF..." (até a 1.1.11) ou
+# "larp.exe SHA-256: D9F8..." (1.1.12). Vazio se não achar (quem chama decide)
+build_exe_sha() {
+    grep -o -i -E 'SHA-256:? *[0-9a-f]{64}' "$1/BUILD.txt" | head -n1 | grep -o -i -E '[0-9a-f]{64}' | tr 'A-F' 'a-f' || true
+}
+
+# Variável do linux.env, lida como o common.sh do pacote lê (source com set -a)
+config_var() {
+    [[ -f ${CONFIG} ]] || return 0
+    # shellcheck disable=SC2016 # $1 e $2 são do bash -c, não deste shell
+    bash -c 'set -a; source "$1"; printf "%s" "${!2:-}"' _ "${CONFIG}" "$1"
+}
+
+# Troca os "export VAR="${VAR:-padrão}"" das opções do F10 por
+# larp_menu_default, que não exporta nada com LARP_LINUX_MENU_FREE=1. Procura as
+# linhas pelo formato, e não pela posição, para sobreviver a mudanças em volta
+# (um patch de diff quebrou na 1.1.8). Se algo falhar, o run.sh fica como estava.
+free_f10_menu() {
+    local run_sh=$1/linux/run.sh count backup
+    grep -q '^larp_menu_default()' "${run_sh}" && return 0
+    backup=$(mktemp)
+    cp "${run_sh}" "${backup}"
+    local re='^([[:space:]]*)export ('"${MENU_VARS}"')="\$\{\2:-([^}]*)\}"$'
+    sed -E -i "s/${re}/\1larp_menu_default \2 \3/" "${run_sh}"
+    count=$(grep -c '^[[:space:]]*larp_menu_default ' "${run_sh}" || true)
+    if ((count == 0)); then
+        cp "${backup}" "${run_sh}"
+        rm -f "${backup}"
+        echo "warning: run.sh changed upstream; F10 options stay locked. Check linux/run.sh by hand." >&2
+        return 0
+    fi
+    # A função vai logo depois do shebang: existe antes de qualquer chamada
+    sed -i '1a\
+# [update-larp] LARP_LINUX_MENU_FREE=1 (linux.env): as opções que o F10 tem não\
+# viram variáveis de ambiente, que travariam o menu; quem decide é o settings.ini.\
+larp_menu_default() {\
+  [[ -n "${!1:-}" || "${LARP_LINUX_MENU_FREE:-0}" == 1 ]] \&\& return 0\
+  export "$1=$2"\
+}' "${run_sh}"
+    bash -n "${run_sh}" || {
+        cp "${backup}" "${run_sh}"
+        rm -f "${backup}"
+        die "Patched run.sh has a syntax error; restored the original."
+    }
+    rm -f "${backup}"
+    echo "F10 menu freed: ${count} defaults in run.sh no longer exported."
+}
+
+# Ajustes de uma pasta do programa recém-extraída (idempotente)
+prepare_dir() {
+    local dir=$1
+    chmod +x "${dir}"/linux/*.sh # o zip guarda os .sh como 644
+    # O run.sh do pacote, antes das mudanças abaixo
+    [[ -f ${dir}/linux/run.sh.orig ]] || cp -p "${dir}/linux/run.sh" "${dir}/linux/run.sh.orig"
+    # Defeito da v1.1.8: o run.sh deixou de definir LARP_PRELOAD_THREADS (#456),
+    # mas o --print-env ainda o imprime e morre no set -u. Não muda nada se o
+    # upstream corrigir
+    # shellcheck disable=SC2016 # o $ é texto do run.sh, não deste shell
+    sed -i 's/^\(LARP_PRELOAD_THREADS: *\)\$LARP_PRELOAD_THREADS$/\1${LARP_PRELOAD_THREADS:-auto}/' "${dir}/linux/run.sh"
+    if [[ $(config_var LARP_LINUX_MENU_FREE) == 1 ]]; then
+        free_f10_menu "${dir}"
+    fi
+}
+
+main() {
+    local check=0
+    case ${1:-} in
+    --check) check=1 ;;
+    --prepare)
+        # Primeira instalação feita à mão (zip extraído em LARP_DIR)
+        [[ -f ${LARP_DIR}/linux/run.sh ]] || die "Larp not found in ${LARP_DIR} (set LARP_DIR)."
+        prepare_dir "${LARP_DIR}"
+        exit 0
+        ;;
+    "") ;;
+    *) die "Usage: update-larp [--check | --prepare]" ;;
+    esac
+
+    local cmd
+    for cmd in curl jq sha256sum unzip; do
+        command -v "${cmd}" >/dev/null || die "Missing dependency: ${cmd}"
+    done
+    [[ -f ${LARP_DIR}/BUILD.txt ]] || die "Larp not found in ${LARP_DIR} (set LARP_DIR)."
+
+    # Canal: stable (pre-release fica de fora) ou test (qualquer release com zip de
+    # Linux; a [Test] da AMD não tem esse zip, então não entra)
+    local channel
+    channel=${LARP_UPDATE_CHANNEL:-$(config_var LARP_UPDATE_CHANNEL)}
+    channel=${channel:-stable}
+    [[ ${channel} == stable || ${channel} == test ]] || die "LARP_UPDATE_CHANNEL must be stable or test (got: ${channel})."
+
+    # -L: o GitHub responde 301 quando o repositório muda de dono. A lista vem da
+    # mais nova para a mais antiga
+    local releases_json release_json installed latest zip_url zip_name digest test_tag
+    releases_json=$(curl -fsSL --max-time 20 "${RELEASES_API}") || die "Failed to query GitHub."
+    release_json=$(jq -c --arg re "${LINUX_ZIP_RE}" --arg ch "${channel}" \
+        '[.[] | select(($ch == "test" or .prerelease == false) and any(.assets[]; .name | test($re)))][0] // empty' <<<"${releases_json}")
+    [[ -n ${release_json} ]] || die "No ${channel} release with a Linux zip found; check the releases page by hand."
+    # No canal stable, só avisar da [Test] de Linux mais nova
+    if [[ ${channel} == stable ]]; then
+        test_tag=$(jq -r --arg re "${LINUX_ZIP_RE}" '[.[] | select(.prerelease and any(.assets[]; .name | test($re)))][0].tag_name // empty' <<<"${releases_json}")
+    fi
+    installed=$(build_version "${LARP_DIR}")
+    latest=$(jq -r '.tag_name' <<<"${release_json}")
+    zip_url=$(jq -r --arg re "${LINUX_ZIP_RE}" '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' <<<"${release_json}")
+    digest=$(jq -r --arg re "${LINUX_ZIP_RE}" '[.assets[] | select(.name | test($re))][0].digest // empty' <<<"${release_json}")
+    [[ -n ${zip_url} ]] || die "Linux FULL zip not found in ${latest}."
+    [[ ${digest} == sha256:* ]] || die "GitHub gave no sha256 for the zip; check the release notes by hand."
+    zip_name=${zip_url##*/}
+
+    echo "Installed: ${installed:-unknown}   Latest for Linux (${channel}): ${latest}$(jq -r 'if .prerelease then " [Test]" else "" end' <<<"${release_json}")"
+    [[ -n ${test_tag:-} && ${test_tag} != "${latest}" ]] && echo "Newest Linux [Test] build (set LARP_UPDATE_CHANNEL=test to install): ${test_tag}"
+    if [[ ${installed} == "${latest}" ]]; then
+        echo "Larp is up to date."
+        exit 0
+    fi
+    # O rótulo do cache: NONE, PARTIAL ou FULL (recompila todos os pipelines)
+    # O texto varia entre as notas ("Shader/pipeline cache", "Shader Cache Impact",
+    # "Shader Cache Compatibility"); o título também traz "(Cache: NONE)"
+    grep -m1 -i -E 'shader(/pipeline)? cache|cache: (none|partial|full)' < <(jq -r '.name, .body' <<<"${release_json}") || true
+    echo "Notes: $(jq -r '.html_url' <<<"${release_json}")"
+    ((check)) && exit 0
+
+    pgrep -f 'larp\.exe' >/dev/null && die "Close the game first."
+    local old_dir=${LARP_DIR}-${installed}
+    [[ -e ${old_dir} ]] && die "${old_dir} already exists; move it away first."
+
+    local larp_home
+    larp_home=$(config_var LARP_HOME)
+    larp_home=${larp_home:-${XDG_DATA_HOME:-$HOME/.local/share}/larp}
+
+    # Baixar, conferir e extrair ao lado da pasta do programa (mesmo disco: o mv
+    # é instantâneo) e só então trocar: uma extração interrompida não deixa
+    # versão pela metade
+    local tmp
+    tmp=$(mktemp -d "$(dirname "${LARP_DIR}")/.update-larp.XXXXXX")
+    # shellcheck disable=SC2064 # expande agora: tmp é local e não existe na saída
+    trap "rm -rf '${tmp}'" EXIT
+    echo "Downloading ${zip_name}..."
+    curl -fL "${zip_url}" -o "${tmp}/${zip_name}" --progress-bar
+    echo "${digest#sha256:}  ${tmp}/${zip_name}" | sha256sum -c -
+    unzip -q "${tmp}/${zip_name}" -d "${tmp}/x"
+    local new=${tmp}/x/Larp
+    [[ -f ${new}/bin/larp.exe ]] || die "Unexpected zip layout (no Larp/bin/larp.exe)."
+
+    # O BUILD.txt publica o SHA-256 do larp.exe de dentro do zip
+    local exe_expected exe_actual
+    # Desde a v1.2.6-linux-rc.1 o BUILD.txt não traz mais o hash; aí vale a linha
+    # do larp.exe nas notas, se for uma só (as Stable antigas listavam o de
+    # Windows e o de Linux, mas essas têm o hash no BUILD.txt)
+    exe_expected=$(build_exe_sha "${new}")
+    if [[ -z ${exe_expected} ]]; then
+        exe_expected=$(jq -r '.body' <<<"${release_json}" | grep -i 'larp\.exe' | grep -o -i -E '\b[0-9a-f]{64}\b' | tr 'A-F' 'a-f' | sort -u || true)
+        [[ $(wc -w <<<"${exe_expected}") == 1 ]] || die "No single larp.exe SHA-256 in BUILD.txt or the release notes; not installing."
+    fi
+    exe_actual=$(sha256sum "${new}/bin/larp.exe" | cut -d' ' -f1)
+    [[ ${exe_actual} == "${exe_expected}" ]] || die "bin/larp.exe does not match BUILD.txt."
+
+    prepare_dir "${new}"
+    [[ -f ${LARP_DIR}/controls.ini ]] && cp "${LARP_DIR}/controls.ini" "${new}/"
+
+    mv "${LARP_DIR}" "${old_dir}"
+    mv "${new}" "${LARP_DIR}"
+    echo "Installed ${latest} in ${LARP_DIR} (previous: ${old_dir})."
+
+    # Cópias do DLSS (não links: o contêiner da Steam não vê /usr)
+    local dll name
+    for dll in "${LARP_DIR}"/bin/dlss/*.dll; do
+        [[ -f ${dll} ]] || continue
+        name=${dll##*/}
+        if ! cmp -s "${dll}" "${larp_home}/dlss/${name}"; then
+            mkdir -p "${larp_home}/dlss"
+            cp "${dll}" "${larp_home}/dlss/${name}"
+            echo "DLSS updated: ${name}"
+        fi
+    done
+
+    "${LARP_DIR}/linux/setup.sh" --check || echo "warning: setup.sh --check reported problems (see above)." >&2
+    echo "Rollback: mv '${LARP_DIR}' '${LARP_DIR}-${latest}' && mv '${old_dir}' '${LARP_DIR}'"
+}
+
+main "$@"

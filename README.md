@@ -112,6 +112,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   ├── yazi/, bat/, fzf/, eza/  temas e config das ferramentas
 │   ├── mise/config.toml         versões de Go e Node
 │   ├── paru/paru.conf           helper do AUR (substitui o /etc/paru.conf: repete as opções dele)
+│   ├── larp/linux.env           Larp: dados, Proton, F10 livre e canal; o jogo fica no local.env, fora do repo (veja Recomps)
 │   └── MangoHud/                HUD de FPS nos jogos
 └── private_dot_local/
     ├── bin/                     ~/.local/bin: scripts próprios (abaixo)
@@ -137,6 +138,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `steam-bigpicture` | Steam Big Picture no workspace atual da tela pedida, em tela cheia, sem gamescope; com `--gamescope`, a Steam inteira dentro do gamescope (na TV, com HDR) | **SUPER+CTRL+SHIFT+G** no monitor, **+ALT** na TV; **SUPER+CTRL+SHIFT+B** e **+ALT** com gamescope (na TV, com HDR); `--here` na tela em foco; `--sdr`, `--itm` (HDR "falso" para jogos SDR), `--sdr-nits N` para o HDR do gamescope; `--desktop` abre a Steam normal (**SUPER+SHIFT+G**). O mesmo atalho fecha o Big Picture (ou sai do gamescope). O HUD do gamescope é o mangoapp, oculto até o **SUPER+F12** |
 | `hdr` | roda um jogo com HDR quando ele abre na TV (Wine Wayland do GE-Proton); em outra tela ou dentro do gamescope (que já faz o HDR), normal. O mesmo `hdr` serve pelo desktop e pelo Big Picture no gamescope | opção de inicialização: `hdr gamemoderun %command%`; terminal: `hdr ./jogo`; Heroic: `hdr` no wrapper |
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
+| `update-larp` | atualiza o Larp para o build de Linux mais novo do canal do `linux.env` (`stable` ou `test`, com as RCs): zip Linux FULL conferido pelo sha256, pasta nova no lugar da antiga (guardada como `larp-vX.Y.Z`), `controls.ini` copiado, F10 liberado de novo, cópias do DLSS em dia ([Recomps](#8-recomps-opcional)) | `update-larp --check` (só compara e mostra o rótulo do cache), depois `update-larp` |
 | `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e volta o último papel de parede usado com ele (na primeira vez, um sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/`: `catppuccin`, `nord`, `rose-pine`...); aponta o seletor de papel de parede para essa pasta; remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
@@ -452,6 +454,7 @@ Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder d
   emulation/          emuladores e jogos por sistema (veja a seção 6)
   recomps/
     launchers/        AppImages dos builders, com o nome original (o launcher usa o arquivo para atualizar)
+    larp/             Larp: o programa (a versão anterior fica em larp-vX.Y.Z)
     longshot/         Zelda: Ocarina of Time
     mkw-recomp/       Mario Kart World
     <project>/        um por recomp, em minúsculas
@@ -487,6 +490,30 @@ Saves em `~/.local/share/longshot/save`, fora da pasta do jogo: copie antes de c
 O nome do AppImage leva a versão: se ela mudar, troque o `$builder` no `mkw-recomp.desktop.tmpl`. O mesmo vale para o Longshot (`dev.magicbean.Longshot.desktop.tmpl`).
 
 **Na Steam** (jogo não-Steam adicionado pela entrada do menu): a Steam copia o comando e o ícone do `.desktop` só ao adicionar e nunca mais o lê. Se o caminho ou a versão do AppImage mudar, remova o jogo da biblioteca e adicione de novo pela entrada do menu (ou corrija o ícone e as opções de inicialização em Propriedades). O ID do atalho vem do comando e do nome, que não mudam (`gamemoderun` e o nome da entrada), então a capa, o fundo e o logo continuam.
+
+**Larp (jogo de Xbox Series):** uma camada de compatibilidade (LarpCity, github.com/larpcity/larp, GPL-3.0; até 2026-12-07 era gamingwithhomie/larp) que roda a sua extração do jogo. O "pacote Linux" é um `larp.exe` de Windows que os scripts de `linux/` rodam pelo Proton Experimental via `umu-run`. São três lugares:
+
+| Onde | O quê |
+|---|---|
+| `/mnt/games/recomps/larp/` | o programa (zip FULL de Linux da release: `-linux-proton-FULL.zip` até a v1.1.12, `-linux-FULL.zip` depois); trocado inteiro a cada versão |
+| `/mnt/games/larp/` (`LARP_HOME`) | os dados: prefixo do Proton (`pfx/`), cache de shaders e pipelines (`cache/`, sem compressão do btrfs), saves e `settings.ini` do F10 (`data/7952987A/`), cópias do DLSS (`dlss/`) e o `play.log`. Nunca muda ao atualizar |
+| `~/.config/larp/linux.env` | deste repositório: `LARP_HOME`, `PROTONPATH`, `LARP_LINUX_MENU_FREE=1`, o canal do `update-larp` (`LARP_UPDATE_CHANNEL`) e a leitura do `local.env` |
+| `~/.config/larp/local.env` | **fora** do repositório (que é público): `LARP_GAME_EXE`, o caminho da sua extração do jogo |
+
+1. Pacotes: `sudo pacman -S umu-launcher winetricks cabextract`.
+2. Crie o `~/.config/larp/local.env` com `LARP_GAME_EXE="/caminho/do/game_scarlett_master.exe"`. Baixe da [página de releases](https://github.com/larpcity/larp/releases) o zip FULL de Linux (`larp-vX.Y.Z-linux-FULL.zip`), confira o `sha256` com as notas e extraia a pasta `Larp/` como `/mnt/games/recomps/larp` (o `update-larp --prepare` do passo 5 dá o `chmod +x` nos scripts, que o zip guarda como 644).
+3. Dados: `mkdir -p /mnt/games/larp/cache /mnt/games/larp/dlss`, `btrfs property set /mnt/games/larp/cache compression none` (antes da primeira abertura) e `cp bin/dlss/*.dll /mnt/games/larp/dlss/` (cópias: links para `/usr` somem dentro do contêiner da Steam).
+4. Prefixo: **não** rode o `setup.sh` completo. Ele chama o winetricks, que usa o Wine do sistema e estraga o prefixo do Proton. Rode `./linux/setup.sh --skip-d3dcompiler`, copie o `d3dcompiler_47.dll` da Microsoft (de `~/.cache/winetricks/d3dcompiler_47/`) para `system32` e `syswow64` do prefixo e grave o override com o `reg` do próprio Proton (`umu-run reg add 'HKCU\Software\Wine\DllOverrides' /v d3dcompiler_47 /d native /f`, com `WINEPREFIX` e `PROTONPATH`). Confira com `./linux/setup.sh --check`.
+5. F10 livre: o `run.sh` do pacote exporta padrões (DLSS, frame gen, Reflex, 60 fps) como variáveis de ambiente, que **travam** essas opções no F10. O `update-larp` troca essas linhas por uma função que não exporta nada com `LARP_LINUX_MENU_FREE=1` (do `linux.env`), e guarda o original em `linux/run.sh.orig`. Na primeira instalação, rode `update-larp --prepare`, que faz isso (e o `chmod`) na pasta atual sem baixar nada. Nas atualizações, o `update-larp` faz sozinho.
+
+| Para quê | Como |
+|---|---|
+| jogar | `cd /mnt/games/recomps/larp && ./linux/run.sh` (F10 configurações, F9 desempenho). Na primeira abertura compila cerca de 83 mil pipelines; espere a barra sumir |
+| atualizar | `update-larp --check`, ler as notas, `update-larp` |
+| voltar uma versão | o `update-larp` imprime o `mv` de volta; dados e configurações não mudam |
+| conferir o F10 livre | `./linux/run.sh --print-env \| grep LARP_UPSCALER` vazio; no `play.log`, nada de `fixed by the environment` |
+
+**Antes de atualizar**, leia nas notas da release o rótulo do cache: **NONE** abre normal; **PARTIAL** cria só pipelines novos; **FULL** recompila tudo (o cache antigo é invalidado sozinho). Pulando versões, o rótulo que vale é o pior entre elas. Saem várias por dia: não precisa pegar todas. Desde a v1.2.4, a release marcada *Latest* é só Windows NVIDIA; o Linux sai em Stable com zip de Linux e em *Pre-release* `vX.Y.Z-linux` e RCs [Test]. O `update-larp` escolhe pelo canal do `linux.env`: `LARP_UPDATE_CHANNEL="stable"` pega a Stable mais nova com zip de Linux; `"test"` (o atual) pega o build de Linux mais novo, inclusive as [Test], que os mantenedores **não** rodam no Linux antes de publicar (a versão anterior fica guardada para voltar). No canal stable, o script avisa quando há uma [Test] mais nova. As [Test] costumam trazer cache **FULL**: a v1.2.6-linux-rc.1 recompila tudo uma vez e, depois, abre em segundos. Depois de atualizar o driver NVIDIA, o guia oficial manda apagar `/mnt/games/larp/cache/*` se aparecerem engasgos ou crashes (os saves ficam em `data/`).
 
 **Um recomp novo:**
 1. Baixe o builder só da página de releases do projeto e confira o `sha256`.
@@ -826,6 +853,7 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | Plugins do tmux | **Ctrl+Space U** | nada: os plugins não ficam no repositório |
 | TPM | sozinho a cada 4 semanas no `chezmoi apply`, ou `chezmoi apply -R` | — |
 | GE-Proton | `update-ge-proton` | reinicie a Steam e escolha a versão nova no jogo |
+| Larp | `update-larp --check`, ler as notas, `update-larp` | abrir o jogo; apagar a pasta `larp-vX.Y.Z` antiga quando a nova estiver boa |
 | Go / Node | `mise upgrade` | — |
 | Tema | **SUPER+CTRL+T** (ou `theme-set <Tema>`) | nada: os arquivos de tema não geram diff |
 
@@ -860,4 +888,5 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | temas do GTK, OBS, Heroic e Obsidian | gerados pelo Noctalia e nunca estiveram no repositório |
 | plugins do tmux e do Neovim | baixados pelo TPM e pelo lazy.nvim |
 | `/etc`, boot, lista de pacotes | fora do `~`; a lista de pacotes está documentada na [Instalação](#1-pacotes) |
+| `~/.config/larp/local.env` | o caminho da sua extração do jogo (`LARP_GAME_EXE`), lido pelo `linux.env` do Larp ([veja](#8-recomps-opcional)) |
 | AppImages e jogos | grandes e binários; veja a [instalação do Lichii](#6-emulador-lichii-opcional), a dos [recomps](#8-recomps-opcional) e a do [Bruno](#9-bruno-opcional). Os jogos dos recomps são gerados da sua cópia e nunca podem ir para um repositório público |
