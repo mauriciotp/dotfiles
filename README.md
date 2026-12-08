@@ -76,7 +76,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
 ├── ES-DE/theme-extras/          ~/ES-DE: logo, arte e metadados que faltam no tema Linear (Switch 2)
-├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh)
+├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh, ajustes do Omarchy)
 ├── dot_zshenv                   ~/.zshenv: só aponta o ZDOTDIR para ~/.config/zsh
 ├── dot_config/                  ~/.config/
 │   ├── hypr/                    Hyprland (Lua)

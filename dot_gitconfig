@@ -3,6 +3,34 @@
 	email = 82242064+mauriciotp@users.noreply.github.com
 [init]
 	defaultBranch = main
+
+# Ajustes vindos do Omarchy (config/git/config), decididos em 2026-12-08.
+
+# git pull reaplica meus commits em cima dos do remoto, sem commit de merge à toa
+[pull]
+	rebase = true
+# primeiro push de uma branch nova cria a branch no remoto (sem --set-upstream)
+[push]
+	autoSetupRemote = true
+# diffs mais legíveis: histogram, código movido em outra cor, prefixos i/ e w/
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+# o editor do git commit mostra o diff embaixo da mensagem (não entra no commit)
+[commit]
+	verbose = true
+# git branch em colunas, a mais recente primeiro; tags em ordem de versão
+[column]
+	ui = auto
+[branch]
+	sort = -committerdate
+[tag]
+	sort = -version:refname
+# grava a resolução de um conflito e a reaplica se ele voltar. Sem o
+# autoUpdate: a resolução reaplicada espera revisão e git add
+[rerere]
+	enabled = true
 [credential "https://github.com"]
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
