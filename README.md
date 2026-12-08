@@ -275,7 +275,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+ALT+Space | alterna o foco entre janelas em tiling e flutuantes (de novo nas flutuantes: a próxima) |
 | SUPER+Z / X (segurando) | mover / redimensionar a janela com o mouse, sem botão |
 | SUPER+hjkl ou setas | focar a janela vizinha; com SHIFT, mover; com CTRL, trocar de lugar; com ALT, redimensionar (hjkl e setas fazem sempre o mesmo) |
-| SUPER+\\ | layout do workspace em foco: dwindle (divide ao meio) ↔ scrolling (colunas lado a lado; as que não cabem ficam fora da tela, e o foco desliza até elas). A escolha fica salva por tela e número em `~/.local/state/hypr/workspace-layouts` e volta depois de reiniciar. SUPER+Y e a proporção (SUPER+; e SUPER+') são só do dwindle |
+| SUPER+\\ | layout do workspace em foco: dwindle (divide ao meio) ↔ scrolling (colunas lado a lado; as que não cabem ficam fora da tela, e o foco desliza até elas). A escolha fica salva por tela e número em `~/.local/state/hypr/workspace-layouts` e volta depois de reiniciar. No scrolling, SUPER+; e SUPER+' estreitam e alargam a coluna em 10%, e SUPER+Y alterna a largura entre 1/3, 1/2, 2/3 e a tela inteira; no dwindle, são a proporção e a direção da divisão, e não fazem nada com uma janela só (antes davam erro) |
 | SUPER+G | grupo (abas numa área): liga/desliga; SUPER+ALT+Tab / SUPER+ALT+SHIFT+Tab troca de aba; SUPER+CTRL+SHIFT+hjkl põe a janela no grupo vizinho |
 | SUPER+1…0 | workspace; com SHIFT, leva a janela junto; com CTRL, manda a janela e fica |
 | SUPER+Tab ou Page_Down | próximo workspace do monitor |

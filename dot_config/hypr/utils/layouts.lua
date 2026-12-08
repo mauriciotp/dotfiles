@@ -99,6 +99,40 @@ function L.toggle()
 	hl.exec_cmd("notify-send -a Hyprland -i view-grid-symbolic -t 1500 'Workspace layout: " .. layout .. "'")
 end
 
+--- Ação de um atalho de divisão que entende o layout do workspace em foco:
+---   scrolling                  manda scrolling_msg (largura da coluna)
+---   dwindle com 2+ lado a lado manda dwindle_msg (como antes)
+---   dwindle com 1 janela, ou   nada: o Hyprland avisaria com erro ("cannot
+---   janela em foco flutuante   alter split ratio on no / single node")
+---@param dwindle_msg string
+---@param scrolling_msg string
+---@return function
+function L.split(dwindle_msg, scrolling_msg)
+	return function()
+		local ws = hl.get_active_workspace()
+		if not ws then
+			return
+		end
+		if ws.tiled_layout == "scrolling" then
+			hl.dispatch(hl.dsp.layout(scrolling_msg))
+			return
+		end
+		local active = hl.get_active_window()
+		if not active or active.floating then
+			return
+		end
+		local tiled = 0
+		for _, w in ipairs(hl.get_workspace_windows(tostring(ws.id)) or {}) do
+			if not w.floating then
+				tiled = tiled + 1
+			end
+		end
+		if tiled >= 2 then
+			hl.dispatch(hl.dsp.layout(dwindle_msg))
+		end
+	end
+end
+
 -- na carga da config, devolve o scrolling aos workspaces salvos
 for key, layout in pairs(load()) do
 	local id = id_of(key)

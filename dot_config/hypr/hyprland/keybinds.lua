@@ -259,12 +259,26 @@ bind(
 	end)
 )
 -- layout do workspace em foco: dwindle ↔ scrolling, salvo entre reboots
--- (utils/layouts.lua, do Omarchy). O SUPER+Y e a proporção abaixo são do dwindle
-bind("SUPER + backslash", "Workspace: layout dwindle/scrolling", require("utils.layouts").toggle)
-bind("SUPER + Y", "Window: split direction", hl.dsp.layout("togglesplit"))
--- proporção da divisão em passos de 10% (dots-hyprland)
-bind("SUPER + semicolon", "Window: split ratio smaller", hl.dsp.layout("splitratio -0.1"), REPEATING)
-bind("SUPER + apostrophe", "Window: split ratio larger", hl.dsp.layout("splitratio +0.1"), REPEATING)
+-- (utils/layouts.lua, do Omarchy)
+local layouts = require("utils.layouts")
+bind("SUPER + backslash", "Workspace: layout dwindle/scrolling", layouts.toggle)
+-- Divisão e largura, conforme o layout (layouts.split): no dwindle, direção e
+-- proporção da divisão em passos de 10% (dots-hyprland), só com 2+ janelas lado
+-- a lado; no scrolling, a largura da coluna: o Y alterna 1/3, 1/2, 2/3 e a tela
+-- inteira (explicit_column_widths, padrão do Hyprland)
+bind("SUPER + Y", "Window: split direction / column width presets", layouts.split("togglesplit", "colresize +conf"))
+bind(
+	"SUPER + semicolon",
+	"Window: split ratio / column width smaller",
+	layouts.split("splitratio -0.1", "colresize -0.1"),
+	REPEATING
+)
+bind(
+	"SUPER + apostrophe",
+	"Window: split ratio / column width larger",
+	layouts.split("splitratio +0.1", "colresize +0.1"),
+	REPEATING
+)
 
 -- Pop-out que vai e volta (Omarchy): flutua, centraliza, fixa em todos os
 -- workspaces e ganha a tag "pop"; de novo, volta ao tiling. Também desfaz o
