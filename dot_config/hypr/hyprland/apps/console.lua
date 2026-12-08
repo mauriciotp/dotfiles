@@ -21,8 +21,9 @@ local TOP = vars.window_gaps_out
 -- fração da altura útil da tela que o painel ocupa, logo abaixo da barra
 local SHARE = 0.5
 -- com uma janela só, o painel é uma faixa centralizada BOX vezes mais larga que
--- alta, e não a largura inteira; uma segunda janela devolve a largura toda
--- (duas janelas dividindo meia largura ficam estreitas demais)
+-- alta, e não a largura inteira; uma segunda janela devolve a largura toda,
+-- menos a margem das janelas (duas janelas dividindo meia largura ficam
+-- estreitas demais)
 local BOX = 2
 
 -- O tamanho vem das margens (gaps_out) do workspace, e não de uma regra de
@@ -44,7 +45,8 @@ local function cover(side, bottom)
 	beside, below = side, bottom
 	hl.workspace_rule({
 		workspace = CONSOLE,
-		gaps_in = 0,
+		-- sem gaps_in: entre as janelas vale o de todas (general.gaps_in). O
+		-- Omarchy zera, mas lá o console costuma ter uma janela só
 		gaps_out = { top = TOP, right = side, bottom = bottom, left = side },
 		-- só tem foco quando está aberto, e o escurecido já o separa do resto
 		no_border = true,
@@ -80,8 +82,11 @@ local function fit(monitor)
 	if alone() then
 		wide = math.min(width, tall * BOX)
 	end
-	-- a altura do painel continua sendo SHARE da área útil; o TOP sai de baixo
-	return cover(math.floor((width - wide) / 2), math.max(0, math.floor(height - tall - TOP)))
+	-- a altura do painel continua sendo SHARE da área útil; o TOP sai de baixo.
+	-- Dos lados, pelo menos o TOP: com duas janelas, o painel não encosta nas
+	-- bordas da tela, como as janelas normais
+	local side = math.max(TOP, math.floor((width - wide) / 2))
+	return cover(side, math.max(0, math.floor(height - tall - TOP)))
 end
 
 --- A tela em que o console está aberto; fechado, a que vai mostrá-lo.
