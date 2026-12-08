@@ -114,20 +114,29 @@ end
 cover(0, 0)
 fit(console_monitor())
 
-hl.on("monitor.layout_changed", function()
-	refit()
-end)
-hl.on("monitor.focused", function()
-	refit()
-end)
-
--- o especial abre na tela em que a tecla foi apertada: usa a tela recebida
-hl.on("workspace.special_active", function(ws, mon)
+-- Eventos de tela: a conta roda logo depois do evento (F.later), como as
+-- passadas do utils/workspaces.lua. Dentro dele, a tela que liga ou desliga
+-- pode estar pela metade, e mexer ali pode travar o Hyprland. Telas que entram
+-- e saem pelo monitor.added/removed, e não pelo layout_changed, que sai duas ou
+-- três vezes por troca de tela.
+local function refit_later()
+	F.later(function()
+		refit()
+	end)
+end
+hl.on("monitor.added", refit_later)
+hl.on("monitor.removed", refit_later)
+hl.on("monitor.focused", refit_later)
+-- depois do evento, o console já está na tela nova (console_monitor)
+hl.on("workspace.move_to_monitor", function(ws)
 	if ws and ws.name == CONSOLE then
-		refit(mon)
+		refit_later()
 	end
 end)
-hl.on("workspace.move_to_monitor", function(ws, mon)
+
+-- o especial abre na tela em que a tecla foi apertada: usa a tela recebida, e
+-- já, para o painel não mudar de tamanho depois de aparecer
+hl.on("workspace.special_active", function(ws, mon)
 	if ws and ws.name == CONSOLE then
 		refit(mon)
 	end
