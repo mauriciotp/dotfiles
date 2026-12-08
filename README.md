@@ -250,7 +250,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 
 | Atalho | Ação |
 |---|---|
-| SUPER+Return | terminal (Ghostty) |
+| SUPER+Return | terminal (Ghostty) na pasta pessoal. Para abrir na pasta do terminal em foco: **Ctrl+Shift+N** dentro do Ghostty (no tmux, os splits e o `c` já herdam a pasta do painel). Um script como o do Omarchy no SUPER+Return erraria a pasta aqui: todas as janelas do Ghostty são um único processo |
 | SUPER+ALT+Return | terminal já no tmux (sessão `main`) |
 | SUPER+Space | launcher do Noctalia |
 | SUPER+SHIFT+B / F / N | navegador (sempre janela nova) / yazi / Neovim |
