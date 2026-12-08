@@ -229,7 +229,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
   | SUPER+S | `scratch` | o que você mandar (SUPER+ALT+S); com outro especial aberto, a tecla fecha esse |
   | SUPER+M | `music` | Spotify |
   | CTRL+SHIFT+Escape | `sysmon` | btop |
-  | SUPER+\` (crase) | `console` | Claude no `~/SecondBrain`, num painel de meia tela encostado no topo (uma janela: faixa 2:1 centralizada; duas: largura toda). Para perguntas rápidas e notas de estudo sem sair do que está fazendo; SUPER+SHIFT+\` manda outra janela para ele. `hypr/hyprland/apps/console.lua`, do Omarchy |
+  | SUPER+\` (crase) | `console` | Claude no `~/SecondBrain`, num painel de meia tela logo abaixo da barra (a mesma margem das janelas) (uma janela: faixa 2:1 centralizada; duas: largura toda). Para perguntas rápidas e notas de estudo sem sair do que está fazendo; SUPER+SHIFT+\` manda outra janela para ele. `hypr/hyprland/apps/console.lua`, do Omarchy |
 
   Para tirar uma janela do especial e pô-la no workspace normal: **SUPER+CTRL+SHIFT+↓**.
 - **Discord (SUPER+SHIFT+D) e Obsidian (SUPER+SHIFT+O)** são janelas normais: a tecla abre o app ou vai até a janela dele, onde ela estiver (`launch-or-focus`).

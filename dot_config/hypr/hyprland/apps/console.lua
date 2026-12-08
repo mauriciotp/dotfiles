@@ -1,5 +1,5 @@
 -- Console do Claude (SUPER+crase, hyprland/keybinds.lua): o especial "console"
--- vira um painel encostado no topo, com metade da altura da tela, por cima do
+-- vira um painel logo abaixo da barra, com metade da altura da tela, por cima do
 -- workspace em que você está. O app (Ghostty com o claude no ~/SecondBrain) e a
 -- regra que o manda para cá vêm da tabela toggles do variables.lua, como o btop
 -- e o Spotify; o escurecido de fundo é o dim_special de sempre. A animação é a
@@ -8,9 +8,16 @@
 --
 -- Adaptado do Omarchy (default/hypr/qconsole.lua).
 
+local vars = require("variables")
+
 local CONSOLE = "special:console"
 
--- fração da altura útil da tela que o painel ocupa, a partir do topo
+-- espaço entre a barra do Noctalia e o painel: o mesmo das janelas normais.
+-- O Omarchy encosta o painel na barra (0), que lá é uma faixa inteira; com as
+-- ilhas flutuantes do Noctalia, ele parecia colado
+local TOP = vars.window_gaps_out
+
+-- fração da altura útil da tela que o painel ocupa, logo abaixo da barra
 local SHARE = 0.5
 -- com uma janela só, o painel é uma faixa centralizada BOX vezes mais larga que
 -- alta, e não a largura inteira; uma segunda janela devolve a largura toda
@@ -26,7 +33,7 @@ local beside, below = nil, nil
 
 --- Grava a regra só quando as margens mudam: cada regra nova agenda uma
 --- atualização geral, e o monitor.focused dispara a cada troca de tela.
----@param side integer margem de cada lado
+---@param side integer margem de cada lado (a de cima é TOP)
 ---@param bottom integer margem de baixo
 ---@return boolean mudou
 local function cover(side, bottom)
@@ -37,7 +44,7 @@ local function cover(side, bottom)
 	hl.workspace_rule({
 		workspace = CONSOLE,
 		gaps_in = 0,
-		gaps_out = { top = 0, right = side, bottom = bottom, left = side },
+		gaps_out = { top = TOP, right = side, bottom = bottom, left = side },
 		-- só tem foco quando está aberto, e o escurecido já o separa do resto
 		no_border = true,
 	})
@@ -85,7 +92,8 @@ local function fit(monitor)
 	if alone() then
 		wide = math.min(width, tall * BOX)
 	end
-	return cover(math.floor((width - wide) / 2), math.floor(height - tall))
+	-- a altura do painel continua sendo SHARE da área útil; o TOP sai de baixo
+	return cover(math.floor((width - wide) / 2), math.max(0, math.floor(height - tall - TOP)))
 end
 
 --- A tela em que o console está aberto; fechado, a que vai mostrá-lo.
