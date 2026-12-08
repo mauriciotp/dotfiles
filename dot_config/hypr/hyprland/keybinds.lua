@@ -203,6 +203,18 @@ end
 bind("SUPER + CTRL + X", "Capture: copy the text of a region (OCR)", extract(""))
 bind("SUPER + CTRL + SHIFT + X", "Capture: copy a QR code from a region", extract(" --qr"))
 
+-- V de vídeo: plugin Screen Recorder do Noctalia (gpu-screen-recorder; config
+-- em noctalia/config.toml). A mesma tecla começa e para; o replay grava em
+-- memória e o SHIFT salva os últimos 30 s, para jogos
+---@param event string comando do serviço do plugin
+local function recorder(event)
+	return ipc("plugin noctalia/screen_recorder:service all " .. event)
+end
+bind("SUPER + CTRL + V", "Capture: record the screen (again to stop)", recorder("toggle focused"))
+bind("SUPER + CTRL + ALT + V", "Capture: record a region (again to stop)", recorder("toggle region"))
+bind("SUPER + CTRL + SHIFT + V", "Capture: save the replay (last seconds)", recorder("replay-save"))
+bind("SUPER + CTRL + SHIFT + ALT + V", "Capture: replay buffer on/off", recorder("replay-toggle focused"))
+
 -- ===== Timer (estudo/pomodoro) =====
 -- P de pomodoro: presets 25/5/50 min numa janela do zenity (flutua pela regra
 -- do rules.lua); SHIFT mostra os pendentes; ALT cancela todos (Omarchy, reminder)

@@ -120,7 +120,7 @@ directory = "~/Pictures/Wallpapers"
 # wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
 # "enabled" aqui é para ele voltar sozinho numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "mauriciotp/themes", "mauriciotp/keybinds"]
+enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds"]
 
 # Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
 # padrão do plugin), herdaria o fundo transparente da barra
@@ -130,6 +130,18 @@ browser_placement = "floating"
 # Vazio, seguiria a pasta do seletor, que o theme-set troca para a do tema atual
 download_dir      = "~/Pictures/Wallpapers"
 browser_position  = "top_center"
+
+# Plugin Screen Recorder (oficial): grava a tela pelo gpu-screen-recorder (NVENC)
+# e mantém um replay buffer. Atalhos SUPER+CTRL+V (hypr/hyprland/keybinds.lua).
+# Pacotes: gpu-screen-recorder e slurp (a seleção de região). Do resto, o padrão
+# do plugin: ~/Videos/Recordings, h264 na GPU, 60 fps, som do sistema, 30 s de
+# replay na RAM
+[plugin_settings."noctalia/screen_recorder"]
+# a tela em foco, sem o seletor de janela do portal (o padrão); os atalhos de
+# região pedem "region" na hora
+video_source   = "focused"
+# libera o replay buffer; ele só começa pelo atalho SUPER+CTRL+SHIFT+ALT+V
+replay_enabled = true
 
 # Noctalia Greeter (tela de login): copia o papel de parede e as cores para o
 # greeter a cada troca de tema (theme-set). Ignorado sem o greeter instalado;
