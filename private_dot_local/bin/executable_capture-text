@@ -1,0 +1,70 @@
+#!/bin/bash
+# Texto (OCR) ou QR code de uma região da tela, copiado para o clipboard.
+# Uso: capture-text [--qr]   (lê um PNG na entrada padrão)
+#
+# Quem chama é o seletor de região do Noctalia, que congela a tela e entrega a
+# imagem pela entrada padrão (screenshot-region --pipe-to-command; atalhos
+# SUPER+CTRL+X e SUPER+CTRL+SHIFT+X em hypr/hyprland/keybinds.lua). Também
+# funciona com um arquivo: capture-text < print.png
+#
+#   texto: tesseract em português e inglês; o texto vai para o clipboard e o
+#          começo dele aparece na notificação
+#   --qr : só QR code (zbarimg). Um QR pode trazer um segredo (otpauth:// do
+#          2FA), então ele vai para o clipboard marcado como sensível e não
+#          aparece na notificação (Omarchy, bin/omarchy-capture-qr)
+#
+# Ideia do Omarchy (bin/omarchy-capture-text e omarchy-capture-qr), com o
+# seletor do Noctalia no lugar do grim + slurp.
+# Pacotes: tesseract, tesseract-data-por, tesseract-data-eng e zbar.
+set -euo pipefail
+
+readonly OCR_LANGS="por+eng"
+readonly PREVIEW_CHARS=120
+
+mode=text
+if [[ ${1:-} == "--qr" ]]; then
+	mode=qr
+fi
+
+notify() {
+	notify-send -a "Capture" -i "${3:-edit-copy}" "$1" "${2:-}"
+}
+
+need() {
+	if ! command -v "$1" >/dev/null; then
+		notify "Missing $1" "Install it with: sudo pacman -S $2" dialog-error
+		exit 1
+	fi
+}
+
+img=$(mktemp --suffix=.png)
+trap 'rm -f "$img"' EXIT
+cat >"$img"
+if [[ ! -s $img ]]; then
+	notify "Nothing captured" "" dialog-warning
+	exit 1
+fi
+
+if [[ $mode == "qr" ]]; then
+	need zbarimg zbar
+	# só QR: com os outros formatos ligados, texto denso na tela vira um
+	# código de barras falso (Omarchy)
+	if ! code=$(zbarimg --quiet --raw -Sdisable -Sqrcode.enable "$img" 2>/dev/null) || [[ -z $code ]]; then
+		notify "No QR code found" "Select a region with the whole code." dialog-warning
+		exit 1
+	fi
+	printf '%s' "$code" | wl-copy --sensitive
+	notify "QR code copied" "Paste it with Ctrl+V."
+else
+	need tesseract "tesseract tesseract-data-por tesseract-data-eng"
+	text=$(tesseract "$img" - -l "$OCR_LANGS" 2>/dev/null || true)
+	# tira as linhas em branco do começo e do fim
+	text=$(printf '%s' "$text" | sed -e '/./,$!d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+	if [[ -z ${text//[[:space:]]/} ]]; then
+		notify "No text found" "Try a larger region or sharper text." dialog-warning
+		exit 1
+	fi
+	printf '%s' "$text" | wl-copy
+	preview=$(printf '%s' "$text" | tr '\n' ' ' | cut -c1-"$PREVIEW_CHARS")
+	notify "Text copied" "$preview"
+fi

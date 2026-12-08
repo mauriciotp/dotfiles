@@ -179,6 +179,21 @@ bind("SUPER + CTRL + ALT + S", "Capture: screenshot of a window", ipc("screensho
 bind("SUPER + CTRL + E", "Capture: screenshot with annotations", ipc("screenshot-annotate"))
 -- a segunda vez cancela o seletor aberto (Omarchy)
 bind("SUPER + CTRL + C", "Capture: color picker", "pkill hyprpicker || hyprpicker -a")
+-- X de eXtrair: o seletor de região do Noctalia entrega a imagem ao
+-- capture-text, sem salvar arquivo nem pôr a imagem no clipboard; só o texto
+-- (ou o QR) vai para o clipboard (Omarchy, capture-text e capture-qr)
+---@param args string opções do capture-text
+local function extract(args)
+	return ipc(
+		"screenshot-region --no-save-to-file --no-copy-to-clipboard --no-annotate --pipe-to-command --pipe-command '"
+			.. F.bin
+			.. "capture-text"
+			.. args
+			.. "'"
+	)
+end
+bind("SUPER + CTRL + X", "Capture: copy the text of a region (OCR)", extract(""))
+bind("SUPER + CTRL + SHIFT + X", "Capture: copy a QR code from a region", extract(" --qr"))
 
 -- ===== Janelas =====
 bind({ "SUPER + Q", "SUPER + W" }, "Window: close", hl.dsp.window.close())
