@@ -1,0 +1,125 @@
+#!/bin/bash
+# Timer de estudo (pomodoro) e lembretes: uma notificação daqui a N minutos.
+# Uso:
+#   timer <minutos> [mensagem]   agenda (ex.: timer 25 "Pausa")
+#   timer pick                   janela com os presets (atalho SUPER+CTRL+P)
+#   timer show [--notify]        timers pendentes (no terminal ou numa notificação)
+#   timer clear                  cancela todos
+#
+# Cada timer é uma unidade transitória do systemd (systemd-run --on-active), e
+# não um sleep: continua se o terminal fechar e aparece no
+# systemctl --user list-timers. A mensagem fica na descrição da unidade. Na
+# hora, a notificação é crítica (fica na tela até ser fechada, por cima até de
+# tela cheia) e toca o alarme do tema de sons freedesktop.
+#
+# Ideia do Omarchy (bin/omarchy-reminder), com presets de pomodoro no lugar do
+# painel do shell deles. Usa jq (o JSON do systemctl) e zenity (o pick).
+set -euo pipefail
+
+readonly PREFIX="timer-"
+readonly SOUND="/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
+readonly SELF="$HOME/.local/bin/timer"
+readonly TIMES_UP="Time's up"
+
+notify() {
+	notify-send -a "Timer" -i alarm-symbolic "$@"
+}
+
+usage() {
+	cat <<-'EOF'
+		Usage: timer <minutes> [message]
+		       timer pick
+		       timer show [--notify]
+		       timer clear
+	EOF
+}
+
+# unidade<TAB>epoch do disparo<TAB>mensagem, de cada timer ainda pendente
+pending() {
+	local unit next desc
+	systemctl --user list-timers --all --output=json "${PREFIX}*.timer" 2>/dev/null |
+		jq -r '.[] | select(.next != null) | [.unit, (.next / 1000000 | floor)] | @tsv' |
+		while IFS=$'\t' read -r unit next; do
+			((next > $(date +%s))) || continue
+			desc=$(systemctl --user show -p Description --value "${unit%.timer}.service" 2>/dev/null)
+			printf '%s\t%s\t%s\n' "$unit" "$next" "$desc"
+		done
+}
+
+schedule() {
+	local minutes=$1 message=${2:-} unit at
+	if [[ ! $minutes =~ ^[0-9]+$ ]] || ((minutes == 0)); then
+		usage >&2
+		exit 1
+	fi
+	[[ -n $message ]] || message="$minutes min are up"
+	unit="${PREFIX}${minutes}m-$(date +%s)"
+	at=$(date -d "+$minutes minutes" +%H:%M)
+	# AccuracySec=1s: o padrão do systemd (1 min) atrasaria o aviso
+	systemd-run --user --quiet --collect --unit="$unit" \
+		--description="$message" \
+		--on-active="${minutes}m" --timer-property=AccuracySec=1s \
+		-- "$SELF" --fire "$message"
+	notify "Timer set: $minutes min" "$message, at $at."
+}
+
+fire() {
+	notify -u critical "$TIMES_UP" "$1"
+	if [[ -f $SOUND ]] && command -v pw-play >/dev/null; then
+		pw-play "$SOUND" || true
+	fi
+}
+
+show() {
+	local list="" unit next desc left
+	while IFS=$'\t' read -r unit next desc; do
+		left=$(((next - $(date +%s) + 59) / 60))
+		list+="$desc: $left min left (at $(date -d "@$next" +%H:%M))"$'\n'
+	done < <(pending)
+	list=${list%$'\n'}
+	[[ -n $list ]] || list="No pending timers."
+	if [[ ${1:-} == "--notify" ]]; then
+		notify "Timers" "$list"
+	else
+		printf '%s\n' "$list"
+	fi
+}
+
+clear_all() {
+	local unit count=0
+	while IFS=$'\t' read -r unit _ _; do
+		systemctl --user stop "$unit" && count=$((count + 1))
+	done < <(pending)
+	notify "Timers cleared" "$count canceled."
+}
+
+pick() {
+	local choice minutes message
+	choice=$(zenity --list --title="Timer" --text="Start a timer" \
+		--column="Minutes" --column="What" --print-column=1 --hide-header \
+		--width=320 --height=260 \
+		25 "Focus (pomodoro)" \
+		5 "Break" \
+		50 "Long focus" \
+		"Other" "Choose minutes and message") || exit 0
+	case $choice in
+	25) schedule 25 "Focus done: take a 5 min break" ;;
+	5) schedule 5 "Break over: back to focus" ;;
+	50) schedule 50 "Long focus done: take a 10 min break" ;;
+	Other)
+		minutes=$(zenity --entry --title="Timer" --text="Minutes:") || exit 0
+		message=$(zenity --entry --title="Timer" --text="Message (optional):") || exit 0
+		schedule "$minutes" "$message"
+		;;
+	*) exit 0 ;;
+	esac
+}
+
+case ${1:-} in
+--fire) fire "${2:-$TIMES_UP}" ;;
+pick) pick ;;
+show | list) show "${2:-}" ;;
+clear) clear_all ;;
+"" | -h | --help) usage ;;
+*) schedule "$1" "${*:2}" ;;
+esac

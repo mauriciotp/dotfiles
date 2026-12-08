@@ -142,6 +142,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
 | `update-larp` | atualiza o Larp para o build de Linux mais novo do canal do `linux.env` (`stable` ou `test`, com as RCs): zip Linux FULL conferido pelo sha256, pasta nova no lugar da antiga (guardada como `larp-vX.Y.Z`), `controls.ini` copiado, F10 liberado de novo, cópias do DLSS em dia ([Recomps](#8-recomps-opcional)) | `update-larp --check` (só compara e mostra o rótulo do cache), depois `update-larp` |
 | `capture-text` | texto (OCR, `tesseract` em português e inglês) ou QR code (`zbarimg`, com `--qr`) de uma região, para o clipboard; recebe a imagem do seletor de região do Noctalia | **SUPER+CTRL+X** (texto), **SUPER+CTRL+SHIFT+X** (QR); `capture-text < print.png`. Pacotes: `tesseract tesseract-data-por tesseract-data-eng zbar` |
+| `timer` | timer/lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal fechar) | `timer 25 "Pausa"`, `timer show`, `timer clear`; **SUPER+CTRL+P** abre os presets de pomodoro |
 | `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e volta o último papel de parede usado com ele (na primeira vez, um sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/`: `catppuccin`, `nord`, `rose-pine`...); aponta o seletor de papel de parede para essa pasta; remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
@@ -276,6 +277,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+N | central de controle do Noctalia (SUPER+CTRL+A: áudio; SUPER+CTRL+B: bluetooth) |
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+CTRL+X, +SHIFT | copiar o **texto** de uma região (OCR, português e inglês) / um **QR code** (marcado como sensível, fora da notificação). Script `capture-text` |
+| SUPER+CTRL+P | timer de estudo: presets de 25 min (foco), 5 (pausa), 50 (foco longo) ou outro valor; no fim, notificação que fica na tela e um alarme. +SHIFT mostra os pendentes, +ALT cancela todos. Script `timer` |
 | SUPER+V | histórico da área de transferência |
 | SUPER+CTRL+W / SUPER+CTRL+ALT+W / SUPER+CTRL+SHIFT+W | trocar entre os papéis de parede do tema atual (carrossel) / o mesmo no seletor do Noctalia (grade) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
 | SUPER+CTRL+T | trocar o tema (cores de tudo + papel de parede da pasta do tema) |

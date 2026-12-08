@@ -195,6 +195,13 @@ end
 bind("SUPER + CTRL + X", "Capture: copy the text of a region (OCR)", extract(""))
 bind("SUPER + CTRL + SHIFT + X", "Capture: copy a QR code from a region", extract(" --qr"))
 
+-- ===== Timer (estudo/pomodoro) =====
+-- P de pomodoro: presets 25/5/50 min numa janela do zenity (flutua pela regra
+-- do rules.lua); SHIFT mostra os pendentes; ALT cancela todos (Omarchy, reminder)
+bind("SUPER + CTRL + P", "Timer: start (pomodoro presets)", run(F.bin .. "timer pick"))
+bind("SUPER + CTRL + SHIFT + P", "Timer: show pending", F.bin .. "timer show --notify")
+bind("SUPER + CTRL + ALT + P", "Timer: cancel all", F.bin .. "timer clear")
+
 -- ===== Janelas =====
 bind({ "SUPER + Q", "SUPER + W" }, "Window: close", hl.dsp.window.close())
 -- mata o processo da janela que você clicar, para app travado (dots-hyprland)
