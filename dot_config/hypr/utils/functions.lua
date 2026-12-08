@@ -51,7 +51,7 @@ end
 --- Quantas janelas lado a lado há no workspace. As flutuantes não contam: o
 --- layout não as divide nem as margens as posicionam (utils/layouts.lua e
 --- hyprland/apps/console.lua)
----@param workspace string seletor do workspace ("3", "special:console")
+---@param workspace HL.WorkspaceSelector o workspace, ou um seletor ("3", "special:console")
 ---@return integer
 function F.tiled_count(workspace)
 	local tiled = 0

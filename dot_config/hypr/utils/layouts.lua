@@ -84,10 +84,19 @@ local function save(saved)
 	file:close()
 end
 
+--- O workspace em foco: o especial aberto na tela em foco (ele fica por cima e
+--- tem o foco), senão o normal. O hl.get_active_workspace devolve sempre o
+--- normal, mesmo com um especial aberto (LuaBindingsQuery.cpp do 0.57)
+---@return HL.Workspace?
+local function focused_workspace()
+	return hl.get_active_special_workspace() or hl.get_active_workspace()
+end
+
 --- Alterna o workspace em foco entre dwindle e scrolling e grava a escolha.
---- Especiais e nomeados ficam de fora (o id deles é negativo).
+--- Especiais e nomeados ficam de fora (o id deles é negativo): com um especial
+--- aberto, nada acontece, em vez de alternar o workspace de baixo.
 function L.toggle()
-	local ws = hl.get_active_workspace()
+	local ws = focused_workspace()
 	if not ws or not ws.id or ws.id <= 0 or ws.special then
 		return
 	end
@@ -115,7 +124,7 @@ end
 ---@return function
 function L.split(dwindle_msg, scrolling_msg)
 	return function()
-		local ws = hl.get_active_workspace()
+		local ws = focused_workspace()
 		if not ws then
 			return
 		end
@@ -127,7 +136,7 @@ function L.split(dwindle_msg, scrolling_msg)
 		if not active or active.floating then
 			return
 		end
-		if F.tiled_count(tostring(ws.id)) >= 2 then
+		if F.tiled_count(ws) >= 2 then
 			hl.dispatch(hl.dsp.layout(dwindle_msg))
 		end
 	end
