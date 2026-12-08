@@ -31,12 +31,17 @@ local function svg(p)
   return table.concat(parts, "\n")
 end
 
+-- "Rosé Pine" → "rose-pine": o mesmo apelido do label() do themes.luau
+local function slug(name)
+  return (name:lower():gsub("é", "e"):gsub(" ", "-"))
+end
+
 -- Os SVG vão para a pasta de dados do plugin a cada carga (são pequenos)
 local icons = {}
 local dir = noctalia.pluginDataDir()
 if dir then
   for name, p in pairs(PALETTES) do
-    local path = dir .. "/" .. name:gsub("[^%w]", "-"):lower() .. ".svg"
+    local path = dir .. "/" .. slug(name) .. ".svg"
     if noctalia.writeFile(path, svg(p)) then icons[name] = path end
   end
 end

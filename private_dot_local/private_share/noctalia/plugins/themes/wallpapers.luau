@@ -26,9 +26,12 @@ local SIZES = {
 local RADIUS = 14
 
 -- Animação ao trocar de imagem: o carrossel começa onde estava (deslocado de
--- uma posição) e desliza para o lugar, e cada imagem cresce ou encolhe do
--- tamanho antigo para o novo. Saída suave (exponencial), cerca de 200 ms
-local STEP = SIZES[0].w / 2 + SPACE + SIZES[1].w / 2 -- centro a centro
+-- uma ou duas posições, conforme o salto) e desliza para o lugar, e cada
+-- imagem cresce ou encolhe do tamanho antigo para o novo. Saída suave
+-- (exponencial), cerca de 200 ms
+-- Distância do centro até o centro da vizinha a 1 e a 2 posições
+local CENTER = { [1] = SIZES[0].w / 2 + SPACE + SIZES[1].w / 2 }
+CENTER[2] = CENTER[1] + SIZES[1].w / 2 + SPACE + SIZES[2].w / 2
 local TAU_MS = 55
 
 local theme = ""
@@ -44,6 +47,7 @@ local opened = 0
 local thumbsReady = false
 local loading = true
 local anim = 0 -- 1 → 0: quanto falta da animação; o sinal diz o lado
+local jump = 1 -- posições do último salto: 1, ou 2 no clique na imagem da ponta
 
 local render
 
@@ -106,9 +110,11 @@ local function choose(i)
   if #shown == 0 then return end
   local new = ((i - 1) % #shown) + 1 -- dá a volta nas pontas
   if new == index then return end
-  -- o lado da animação: para a direita (+1) ou para a esquerda (-1); dar a
-  -- volta conta como um passo
+  -- o lado da animação: para a direita (+1) ou para a esquerda (-1), e de
+  -- quantas posições (o clique na imagem da ponta pula duas); dar a volta
+  -- conta como um passo
   local dir = if i > index then 1 else -1
+  jump = math.min(math.abs(i - index), 2)
   index = new
   anim = dir
   panel.setNeedsFrameTick(true)
@@ -128,7 +134,7 @@ local function lerp(a, b, t)
 end
 
 -- Tamanho e opacidade antes da troca, para a imagem crescer ou encolher a
--- partir deles. Quem vinha de fora (distância 3) começa como as das pontas, apagada
+-- partir deles. Quem vinha de fora (distância 3 ou 4) começa como as das pontas, apagada
 local function sizeAt(distance)
   return SIZES[distance] or { w = SIZES[2].w, h = SIZES[2].h, opacity = 0 }
 end
@@ -145,7 +151,7 @@ local function tile(offset)
 
   -- durante a animação: escala e opacidade saem da posição antiga
   local t = math.abs(anim) -- 1 no começo, 0 no fim
-  local before = sizeAt(math.abs(offset + (if anim > 0 then 1 elseif anim < 0 then -1 else 0)))
+  local before = sizeAt(math.abs(offset + (if anim > 0 then jump elseif anim < 0 then -jump else 0)))
   local scale = lerp(1, before.w / size.w, t)
   local opacity = lerp(size.opacity, before.opacity, t)
 
@@ -204,7 +210,7 @@ render = function()
       justify = "center",
       gap = SPACE,
       -- desliza a fileira inteira: começa uma posição deslocada
-      translateX = anim * STEP,
+      translateX = anim * CENTER[jump],
     }, {
       tile(-2), tile(-1), tile(0), tile(1), tile(2),
     })
