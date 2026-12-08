@@ -96,7 +96,9 @@ local vars = {
 		console = {
 			claude = {
 				classes = { "com.mauricio.console" },
-				command = "ghostty --class=com.mauricio.console --working-directory=" .. os.getenv("HOME") .. "/SecondBrain -e claude",
+				command = "ghostty --class=com.mauricio.console --working-directory="
+					.. os.getenv("HOME")
+					.. "/SecondBrain -e claude",
 			},
 		},
 	},

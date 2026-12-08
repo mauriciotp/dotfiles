@@ -68,7 +68,7 @@ bind({ "SUPER + F1", "SUPER + slash" }, "Apps: keybinds cheatsheet", ipc("panel-
 -- se está em outro workspace, traz (utils/functions.lua, toggle). Apps em variables.lua.
 bind("SUPER + M", "Special: music (Spotify)", toggle("music"))
 bind("CTRL + SHIFT + escape", "Special: system monitor (btop)", toggle("sysmon"))
--- console do Claude: meia tela descendo do topo (hyprland/apps/console.lua).
+-- console do Claude: meia tela logo abaixo da barra (hyprland/apps/console.lua).
 -- code:49 é a tecla da crase pela posição, sem depender do layout (Omarchy)
 bind("SUPER + code:49", "Special: Claude console", toggle("console"))
 bind(

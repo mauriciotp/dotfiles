@@ -262,7 +262,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+S / M | especiais: scratchpad / Spotify (veja Workspaces) |
 | SUPER+SHIFT+D / O | Discord / Obsidian (abre ou vai até a janela) |
 | CTRL+SHIFT+Escape | especial do btop |
-| SUPER+\` (crase) | console do Claude (meia tela, do topo) |
+| SUPER+\` (crase) | console do Claude (meia tela, logo abaixo da barra) |
 | SUPER+SHIFT+G, SUPER+SHIFT+ALT+G | Steam (também sai do gamescope), Heroic |
 | SUPER+CTRL+SHIFT+G | Big Picture no workspace atual do monitor; de novo, fecha; aberto em outro lugar, traz para cá |
 | SUPER+CTRL+SHIFT+ALT+G | Big Picture no workspace que a TV mostra (liga a TV se preciso) |

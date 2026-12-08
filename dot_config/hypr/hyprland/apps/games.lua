@@ -476,12 +476,7 @@ local GAME_CURSOR_TIMEOUT = 3
 ---@return boolean
 local function hides_cursor(w)
 	return w ~= nil
-		and (
-			w.class == "gamescope"
-			or w.class == "es-de"
-			or F.has_tag(w, "game")
-			or F.has_tag(w, "big_picture")
-		)
+		and (w.class == "gamescope" or w.class == "es-de" or F.has_tag(w, "game") or F.has_tag(w, "big_picture"))
 end
 
 -- Muda a opção só quando o foco entra numa dessas janelas ou sai delas, e na
