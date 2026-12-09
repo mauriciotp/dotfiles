@@ -28,6 +28,8 @@ entry           = "panel.luau"
 width           = 380
 # cabeçalho, campo, 4 lembretes e o botão, com os vãos e o padding
 height          = 440
-placement       = "attached"
-open_near_click = true
+# solto da barra, no meio da tela, como o cartão do Omarchy: preso a ela
+# ("attached"), herdaria o fundo transparente da barra
+placement       = "floating"
+position        = "center"
 keyboard_focus  = "exclusive"
