@@ -94,7 +94,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │   │   │                    spring, macos, snappy); o ativo se escolhe em
 │   │   │   │                    `animations` no variables.lua
 │   │   │   └── apps/            o que é de um app só, inclusive as listas de tag dele
-│   │   │                        (jogos, Steam, Discord, Bitwarden, Obsidian, PiP, Noctalia)
+│   │   │                        (jogos, Steam, Discord, Bitwarden, Obsidian, PiP, Noctalia, console)
 │   │   └── utils/               functions.lua (bind, run, window, tags) e
 │   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20) e
 │   │                            layouts.lua (dwindle ou scrolling por workspace, salvo)
@@ -127,7 +127,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
             └── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
 ```
 
-**zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `aliases`, `tools` (starship, zoxide, fzf, mise, bat como `man`) e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
+**zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `tools` (starship, zoxide, fzf, mise, bat como `man`), `aliases` e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
 
 O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-noctalia-greeter-opcional)). Sem ele, o `.zprofile` abre o Hyprland sozinho ao fazer login no **tty1** (continua valendo como reserva).
 
@@ -151,7 +151,7 @@ A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no 
 
 As funções **`ga`** e **`gd`** (também em `aliases.zsh`) cuidam de git worktrees: `ga feat/login` cria a branch numa pasta irmã do repositório (`gobid` → `gobid--feat-login`) e entra nela; `gd`, dentro dela, volta ao repositório e apaga a worktree e a branch. Sem `-f`, o `gd` não perde nada: recusa se houver mudanças não commitadas e mantém a branch se ela tiver commits não mesclados. `gd -f` força os dois.
 
-Para vários agentes em paralelo, **`tdw`** (dentro do tmux, de qualquer worktree do repositório) abre o `tdl` em cada worktree, uma janela do tmux para cada: a atual fica com a principal, e as criadas pelo `ga` ganham janelas próprias. Cada agente trabalha na sua pasta, sem mexer nos arquivos dos outros. Rodar de novo só abre as worktrees que ainda não têm janela. Uso: `tdw` ou `tdw claude`.
+Para vários agentes em paralelo, **`tdw`** (dentro do tmux, de qualquer worktree do repositório) abre o `tdl` em cada worktree, uma janela do tmux para cada: a atual fica com a principal (se ela tiver um painel só; senão, a principal ganha janela nova), e as criadas pelo `ga` ganham janelas próprias. Cada agente trabalha na sua pasta, sem mexer nos arquivos dos outros. Rodar de novo só abre as worktrees que ainda não têm janela. Uso: `tdw` ou `tdw claude`.
 
 ### Temas: Catppuccin Mocha e Noctalia
 
@@ -341,7 +341,7 @@ sudo pacman -S --needed \
   zsh zsh-autosuggestions zsh-syntax-highlighting starship zoxide \
   fzf fd ripgrep bat eza yazi lazygit neovim tmux ghostty btop \
   firefox spotify-launcher discord obsidian obs-studio \
-  hyprland uwsm xdg-desktop-portal-hyprland noctalia wl-clipboard \
+  hyprland uwsm xdg-desktop-portal-hyprland noctalia wl-clipboard hyprpicker \
   ttf-jetbrains-mono-nerd mise 7zip fuse2 \
   tesseract tesseract-data-por tesseract-data-eng zbar gpu-screen-recorder slurp mpv \
   steam lib32-nvidia-utils gamescope gamemode mangohud
@@ -373,7 +373,7 @@ O que esse comando faz:
 1. clona `github.com/mauriciotp/dotfiles` em `~/.local/share/chezmoi`, a **fonte**;
 2. copia cada arquivo para o lugar certo em `~`, o **destino**;
 3. clona o TPM em `~/.config/tmux/plugins/tpm` (pelo `.chezmoiexternal.toml`);
-4. roda os scripts `run_onchange_`: o cache de temas do bat e os apps padrão do `xdg-open` (pastas no yazi).
+4. roda os scripts `run_onchange_`: o cache de temas do bat, os apps padrão do `xdg-open` (pastas no yazi, vídeos no mpv) e o tema do ES-DE com os sistemas a mais (`~/ES-DE/themes/linear-es-de`).
 
 Quer ver antes o que ele vai fazer? Rode em dois passos:
 
@@ -394,7 +394,7 @@ Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland 
 ### 4. Ajustes desta máquina
 
 - **Telas:** confira os nomes em `hyprctl monitors all`, ponha-os em `screens` no `variables.lua` (`chezmoi edit ~/.config/hypr/variables.lua`) e ajuste os modos em `chezmoi edit ~/.config/hypr/hyprland/monitors.lua`.
-- **Sem NVIDIA, ou numa VM:** comente as três linhas da NVIDIA em `~/.config/uwsm/env`.
+- **Sem NVIDIA, ou numa VM:** comente as três linhas da NVIDIA com `chezmoi edit ~/.config/uwsm/env` (editado direto em `~`, o próximo `apply` as traria de volta).
 
 ### 5. Primeira abertura de cada programa
 
@@ -509,7 +509,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `$builder` no `mkw-rec
 
 **Na Steam** (jogo não-Steam adicionado pela entrada do menu): a Steam copia o comando e o ícone do `.desktop` só ao adicionar e nunca mais o lê. Se o caminho ou a versão do AppImage mudar, remova o jogo da biblioteca e adicione de novo pela entrada do menu (ou corrija o ícone e as opções de inicialização em Propriedades). O ID do atalho vem do comando e do nome, que não mudam (`gamemoderun` e o nome da entrada), então a capa, o fundo e o logo continuam.
 
-**Larp (jogo de Xbox Series):** uma camada de compatibilidade (LarpCity, github.com/larpcity/larp, GPL-3.0; até 2026-12-07 era gamingwithhomie/larp) que roda a sua extração do jogo. O "pacote Linux" é um `larp.exe` de Windows que os scripts de `linux/` rodam pelo Proton Experimental via `umu-run`. São três lugares:
+**Larp (jogo de Xbox Series):** uma camada de compatibilidade (LarpCity, github.com/larpcity/larp, GPL-3.0; até 2026-12-07 era gamingwithhomie/larp) que roda a sua extração do jogo. O "pacote Linux" é um `larp.exe` de Windows que os scripts de `linux/` rodam pelo Proton Experimental via `umu-run`. São quatro lugares:
 
 | Onde | O quê |
 |---|---|
@@ -520,7 +520,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `$builder` no `mkw-rec
 
 1. Pacotes: `sudo pacman -S umu-launcher winetricks cabextract`.
 2. Crie o `~/.config/larp/local.env` com `LARP_GAME_EXE="/caminho/do/game_scarlett_master.exe"`. Baixe da [página de releases](https://github.com/larpcity/larp/releases) o zip FULL de Linux (`larp-vX.Y.Z-linux-FULL.zip`), confira o `sha256` com as notas e extraia a pasta `Larp/` como `/mnt/games/recomps/larp` (o `update-larp --prepare` do passo 5 dá o `chmod +x` nos scripts, que o zip guarda como 644).
-3. Dados: `mkdir -p /mnt/games/larp/cache /mnt/games/larp/dlss`, `btrfs property set /mnt/games/larp/cache compression none` (antes da primeira abertura) e `cp bin/dlss/*.dll /mnt/games/larp/dlss/` (cópias: links para `/usr` somem dentro do contêiner da Steam).
+3. Dados (os passos 3 e 4 rodam de dentro do programa: `cd /mnt/games/recomps/larp`): `mkdir -p /mnt/games/larp/cache /mnt/games/larp/dlss`, `btrfs property set /mnt/games/larp/cache compression none` (antes da primeira abertura) e `cp bin/dlss/*.dll /mnt/games/larp/dlss/` (cópias: links para `/usr` somem dentro do contêiner da Steam).
 4. Prefixo: **não** rode o `setup.sh` completo. Ele chama o winetricks, que usa o Wine do sistema e estraga o prefixo do Proton. Rode `./linux/setup.sh --skip-d3dcompiler`, copie o `d3dcompiler_47.dll` da Microsoft (de `~/.cache/winetricks/d3dcompiler_47/`) para `system32` e `syswow64` do prefixo e grave o override com o `reg` do próprio Proton (`umu-run reg add 'HKCU\Software\Wine\DllOverrides' /v d3dcompiler_47 /d native /f`, com `WINEPREFIX` e `PROTONPATH`). Confira com `./linux/setup.sh --check`.
 5. F10 livre: o `run.sh` do pacote exporta padrões (DLSS, frame gen, Reflex, 60 fps) como variáveis de ambiente, que **travam** essas opções no F10. O `update-larp` troca essas linhas por uma função que não exporta nada com `LARP_LINUX_MENU_FREE=1` (do `linux.env`), e guarda o original em `linux/run.sh.orig`. Na primeira instalação, rode `update-larp --prepare`, que faz isso (e o `chmod`) na pasta atual sem baixar nada. Nas atualizações, o `update-larp` faz sozinho.
 
@@ -736,7 +736,7 @@ chezmoi diff                 # agora vazio
 ```
 
 #### Editar um arquivo `modify_`
-Vale para `~/.config/starship.toml` e `~/.config/lazygit/config.yml`.
+Vale para `~/.config/starship.toml`, `~/.config/lazygit/config.yml` e `~/.config/btop/btop.conf`. O do btop é diferente: mantém o arquivo inteiro como está (o Noctalia e o próprio btop o regravam) e só força `vim_keys = true`; outra opção do btop se muda pelo próprio btop, e uma que deva ficar fixa entra no modify.
 
 ```sh
 chezmoi edit --apply ~/.config/starship.toml
@@ -747,7 +747,7 @@ chezmoi edit --apply ~/.config/starship.toml
   - **Ícones como `\uXXXX`** (`symbol = " "`): são caracteres de uso privado do Nerd Font, que editores e ferramentas apagam sem avisar. Ache o código em nerdfonts.com/cheat-sheet; para ver o ícone, `printf '\n'`. Acima de `FFFF`, use `\U` com 8 dígitos (`\U000f1617`).
   - **Cores só com nomes da paleta** (`sky`, `pink`, `peach`, `red`…): o Noctalia liga cada nome a uma cor do tema, e o prompt muda junto. Um número fixo (`208`) não muda.
   - **O que não está no arquivo vem do padrão** (as palavras `on`, `via`, `is`, `took` estão no `format` padrão de cada módulo): `starship print-config git_branch` mostra o que vale de fato, `starship print-config --default git_branch` só o padrão.
-- **Não use `chezmoi re-add`** nesses dois. Na fonte, eles não são uma cópia do arquivo, e sim uma receita que monta o arquivo a cada `apply`. Copiar o arquivo por cima destruiria a receita, então o `re-add` os **pula sem avisar**. Uma edição feita direto em `~` some no próximo `apply`.
+- **Não use `chezmoi re-add`** nesses três. Na fonte, eles não são uma cópia do arquivo, e sim uma receita que monta o arquivo a cada `apply`. Copiar o arquivo por cima destruiria a receita, então o `re-add` os **pula sem avisar**. Uma edição feita direto em `~` some no próximo `apply`.
 
 #### Começar a controlar um programa novo
 ```sh
@@ -797,7 +797,7 @@ xdg-mime query default image/png           # quem abre hoje
 chezmoi apply                              # o script roda de novo porque mudou
 ```
 
-Hoje ele define só as pastas (`inode/directory`): o `yazi-ghostty.desktop` abre o yazi dentro do Ghostty. Apps de terminal (`Terminal=true`, como o `yazi.desktop` do pacote) não funcionam direto no `xdg-open`: ele os roda sem terminal. O launcher do Noctalia não tem esse problema, porque põe esses apps no `$TERMINAL` sozinho.
+Hoje ele define as pastas e os vídeos. Pastas (`inode/directory`): o `yazi-ghostty.desktop` abre o yazi dentro do Ghostty. Vídeos: o `mpv.desktop` em todos os tipos `video/*` que ele declara (gravações e replays do Screen Recorder incluídos), se o mpv estiver instalado; para trocar de player, mude o script, e não o `xdg-mime` à mão, que o próximo `apply` do script desfaz. Apps de terminal (`Terminal=true`, como o `yazi.desktop` do pacote) não funcionam direto no `xdg-open`: ele os roda sem terminal. O launcher do Noctalia não tem esse problema, porque põe esses apps no `$TERMINAL` sozinho.
 
 #### Parar de controlar um arquivo
 ```sh
