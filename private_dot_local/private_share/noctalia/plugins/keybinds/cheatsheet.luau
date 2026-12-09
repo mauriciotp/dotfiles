@@ -434,7 +434,12 @@ render = function()
         onChange = "onSearchChange",
       }),
     }),
-    ui.label({ text = count, color = "on_surface_variant", fontSize = TYPE.meta.fontSize, width = 104, textAlign = "end" }),
+    -- a contagem muda de largura ao digitar ("130 shortcuts" → "12 of 130"):
+    -- numa caixa de largura fixa, com o texto à direita, ela não empurra a
+    -- busca (o width no próprio label não segurava, e o spacer compensava)
+    ui.row({ width = 104, justify = "end", align = "center" }, {
+      ui.label({ text = count, color = "on_surface_variant", fontSize = TYPE.meta.fontSize }),
+    }),
   })
 
   local body
