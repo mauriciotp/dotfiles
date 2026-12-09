@@ -24,7 +24,7 @@ window(
 -- ===== Janelas do sistema =====
 -- O Hyprland já flutua sozinho janelas com janela-pai ou de tamanho fixo
 -- (e diálogos X11). Aqui ficam só as que deveriam flutuar mas não avisam.
--- Para saber se uma regra sobra: comente, recarregue (SUPER+CTRL+R), abra a janela.
+-- Para saber se uma regra sobra: comente, recarregue (hyprctl reload), abra a janela.
 
 -- senha do GPG/SSH (pinentry-gtk): flutua, não perde o foco e sai preta em
 -- gravações e compartilhamentos de tela (no_screen_share, Omarchy). Q1

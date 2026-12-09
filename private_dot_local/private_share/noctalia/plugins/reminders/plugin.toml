@@ -1,4 +1,4 @@
-# Lembretes (SUPER+CTRL+P): o fluxo do Omarchy (bin/omarchy-reminder e o painel
+# Lembretes (SUPER+CTRL+R): o fluxo do Omarchy (bin/omarchy-reminder e o painel
 # shell/plugins/reminders), um campo para os minutos e depois a mensagem, com o
 # visual dos painéis do Noctalia (como o do thepunkoff/pomodoro). Quem agenda é
 # o ~/.local/bin/timer (unidades do systemd, que sobrevivem a um reinício do

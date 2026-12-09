@@ -125,7 +125,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
         └── noctalia/plugins/
             ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
             ├── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
-            └── reminders/       plugin próprio: lembretes (painel no SUPER+CTRL+P e indicador na barra), pelo script timer
+            └── reminders/       plugin próprio: lembretes (painel no SUPER+CTRL+R e indicador na barra), pelo script timer
 ```
 
 **zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `tools` (starship, zoxide, fzf, mise, bat como `man`), `aliases` e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
@@ -145,7 +145,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
 | `update-larp` | atualiza o Larp para o build de Linux mais novo do canal do `linux.env` (`stable` ou `test`, com as RCs): zip Linux FULL conferido pelo sha256, pasta nova no lugar da antiga (guardada como `larp-vX.Y.Z`), `controls.ini` copiado, F10 liberado de novo, cópias do DLSS em dia ([Recomps](#8-recomps-opcional)) | `update-larp --check` (só compara e mostra o rótulo do cache), depois `update-larp` |
 | `capture-text` | texto (OCR, `tesseract` em português e inglês) ou QR code (`zbarimg`, com `--qr`) de uma região, para o clipboard; recebe a imagem do seletor de região do Noctalia | **SUPER+CTRL+X** (texto), **SUPER+CTRL+SHIFT+X** (QR); `capture-text < print.png`. Pacotes: `tesseract tesseract-data-por tesseract-data-eng zbar` |
-| `timer` | lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal ou o Noctalia fecharem) | `timer 25 "Pausa"`, `timer show`, `timer cancel <unidade>`, `timer clear`; **SUPER+CTRL+P** abre o painel do plugin `mauriciotp/reminders` |
+| `timer` | lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal ou o Noctalia fecharem) | `timer 25 "Pausa"`, `timer show`, `timer cancel <unidade>`, `timer clear`; **SUPER+CTRL+R** abre o painel do plugin `mauriciotp/reminders` |
 | `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e volta o último papel de parede usado com ele (na primeira vez, um sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/`: `catppuccin`, `nord`, `rose-pine`...); aponta o seletor de papel de parede para essa pasta; remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
@@ -286,7 +286,8 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+CTRL+X, +SHIFT | copiar o **texto** de uma região (OCR, português e inglês) / um **QR code** (marcado como sensível, fora da notificação). Script `capture-text` |
 | SUPER+CTRL+V | **gravar a tela** em foco (de novo, para); +ALT, uma região. **Replay**: SUPER+CTRL+SHIFT+ALT+V liga/desliga a gravação contínua em memória, e SUPER+CTRL+SHIFT+V salva os últimos 30 s (para jogos). Plugin Screen Recorder do Noctalia (`gpu-screen-recorder` na GPU), vídeos em `~/Videos/Recordings`. Enquanto grava (ou com o replay ligado), um ícone aparece no início do lado direito da barra; ao parar, a notificação traz Abrir e Mostrar na pasta; ajustes em Configurações → Plugins |
-| SUPER+CTRL+P | **lembrete**: painel do plugin local `mauriciotp/reminders`, com o fluxo do Omarchy: digite os minutos, Enter, a mensagem, Enter (vazia: "N min are up"). Embaixo, os pendentes, cada um com um X para cancelar, e Clear all. Na hora, notificação que fica na tela e um alarme. Com lembrete pendente, um indicador na barra (início do lado direito) mostra o tempo até o próximo; clique abre o painel. +SHIFT mostra os pendentes numa notificação, +ALT cancela todos. Quem agenda é o script `timer` (unidades do systemd), que avisa o plugin a cada mudança |
+| SUPER+CTRL+R | **lembrete**: painel do plugin local `mauriciotp/reminders`, com o fluxo do Omarchy: digite os minutos, Enter, a mensagem, Enter (vazia: "N min are up"). Embaixo, os pendentes, cada um com um X para cancelar, e Clear all. Na hora, notificação que fica na tela e um alarme. Com lembrete pendente, um indicador na barra (início do lado direito) mostra o tempo até o próximo; clique abre o painel. Quem agenda é o script `timer` (unidades do systemd), que avisa o plugin a cada mudança |
+| SUPER+CTRL+P | **pomodoro**: painel do plugin da comunidade `thepunkoff/pomodoro` (foco de 25 min, pausa de 5 e, a cada 4 sessões, pausa longa de 15; iniciar, pular e reiniciar). +SHIFT inicia/pausa sem abrir o painel, +ALT volta à primeira sessão. O widget da barra mostra o tempo que falta; os tempos se mudam em Configurações → Plugins |
 | SUPER+V | histórico da área de transferência |
 | SUPER+CTRL+W / SUPER+CTRL+ALT+W / SUPER+CTRL+SHIFT+W | trocar entre os papéis de parede do tema atual (carrossel) / o mesmo no seletor do Noctalia (grade) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
 | SUPER+CTRL+T | trocar o tema (cores de tudo + papel de parede da pasta do tema) |
@@ -294,7 +295,6 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+Escape | bloquear a tela (SUPER+ALT+Escape: volta o bloqueio se o Noctalia cair) |
 | SUPER+SHIFT+Escape ou CTRL+ALT+Delete | menu de sessão |
 | SUPER+ALT+F1 | desliga todos os atalhos (VM, área de trabalho remota); de novo, liga |
-| SUPER+CTRL+R | recarregar a config do Hyprland |
 | SUPER+F1 ou SUPER+/ | cola de atalhos, agrupada por categoria |
 
 **tmux** (prefixo **Ctrl+Space**: aperte, solte, depois a tecla)
@@ -769,7 +769,7 @@ chezmoi add ~/.local/bin/meu-script      # se ele já for executável, entra com
    ```sh
    Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
    ```
-4. Recarregue: **SUPER+CTRL+R** ou `hyprctl reload`. A TV ligada continua ligada (o `monitors.lua` mantém o modo de agora).
+4. O Hyprland recarrega sozinho ao gravar a config; à força, `hyprctl reload`. A TV ligada continua ligada (o `monitors.lua` mantém o modo de agora).
 5. Confira se não sobrou erro: `hyprctl configerrors`.
 
 #### Checar o código Lua do Hyprland
@@ -881,6 +881,7 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | Sintoma | O que fazer |
 |---|---|
 | O Hyprland não abre depois do login | vá para o tty2 (**Ctrl+Alt+F2**), entre e rode `journalctl --user -b -u 'wayland-wm*'` |
+| Barra e painéis do Noctalia travados ou sumidos | num terminal (SUPER+Enter, que é do Hyprland), `pkill -x noctalia` (travado, `pkill -9 -x noctalia`) e `uwsm app -t service -- noctalia`, que o abre como serviço e ele não fecha junto com o terminal |
 | Erro de config do Hyprland (aviso vermelho no topo) | `hyprctl configerrors`; corrija com `chezmoi edit` e valide com `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua` |
 | `chezmoi status` mostra algo inesperado | `chezmoi diff ARQUIVO` para ver o quê. Se a versão boa é a de `~`, `chezmoi re-add`; se é a do repositório, `chezmoi apply ARQUIVO` |
 | "Abrir pasta" de um app não faz nada | `xdg-mime query default inode/directory` tem que responder `yazi-ghostty.desktop`. Se não, rode `chezmoi apply` (o script `run_onchange_after_mime-defaults.sh` define o padrão); para ver o que o `xdg-open` escolhe: `XDG_UTILS_DEBUG_LEVEL=2 xdg-open ~` |
@@ -889,7 +890,7 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | O tmux abre sem cores e sem plugins | o TPM não instalou os plugins: **Ctrl+Space I**. Se nem o TPM existir: `chezmoi apply -R` |
 | O bat ignora o tema | `bat cache --build` |
 | Um app não vai para o workspace certo | `hyprctl clients`, compare a `class:` com a regra em `hypr/hyprland/rules.lua` ou `hypr/hyprland/apps/` |
-| A TV ficou com os workspaces depois de acordar o PC | `hyprctl reload` (SUPER+CTRL+R), que leva tudo de volta ao monitor |
+| A TV ficou com os workspaces depois de acordar o PC | `hyprctl reload`, que leva tudo de volta ao monitor |
 | A TV liga em 4K@60 com um aviso, ou fica sem sinal | o PC ligou com a TV desligada, e o driver da NVIDIA só ofereceu até 4K@60. Com a TV ligada, tire e recoloque o cabo HDMI e aperte SUPER+ALT+O de novo. Reler a porta pelo kernel (`echo detect \| sudo tee /sys/class/drm/card1-HDMI-A-1/status`) não resolve (testado em 2026-11-10). Para conferir: `hyprctl monitors all -j \| jq -r '.[] \| select(.name=="HDMI-A-1") \| .availableModes[]' \| grep 3840x2160` deve listar o 143.98 ou 143.99 |
 | Uma sessão do tmux que você matou voltou | o retrato salvo era anterior ao kill: mate de novo e aperte **Ctrl+Space Ctrl+s** |
 | O `chezmoi diff` está vazio, mas há mudanças | o `diff` só compara o repositório com os arquivos em `~`. Commits sem push aparecem em `chezmoi git -- status` (`ahead N`) |

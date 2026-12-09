@@ -53,7 +53,7 @@ transparency_mode = "solid"
 position = "top"
 start    = ["launcher", "media", "weather"]
 center   = ["clock", "workspaces"]
-end      = ["reminders", "recorder", "tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
+end      = ["pomodoro", "reminders", "recorder", "tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
 
 # fundo: nenhum (só as ilhas aparecem)
 background_opacity = 0.0
@@ -120,7 +120,7 @@ directory = "~/Pictures/Wallpapers"
 # wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
 # "enabled" aqui é para ele voltar sozinho numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders"]
+enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "thepunkoff/pomodoro"]
 
 # Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
 # padrão do plugin), herdaria o fundo transparente da barra
@@ -152,9 +152,21 @@ hide_inactive  = true
 type = "noctalia/screen_recorder:recorder"
 
 # indicador dos lembretes (plugin mauriciotp/reminders): o tempo até o
-# próximo; some quando não há nenhum. Clique abre o painel (SUPER+CTRL+P)
+# próximo; some quando não há nenhum. Clique abre o painel (SUPER+CTRL+R)
 [widget.reminders]
 type = "mauriciotp/reminders:indicator"
+
+# Plugin Pomodoro (comunidade, thepunkoff/pomodoro): foco, pausa curta e, a
+# cada 4 sessões, pausa longa (os padrões: 25, 5 e 15 min). SUPER+CTRL+P
+# abre o painel; +SHIFT inicia/pausa, +ALT volta à primeira sessão
+# (hypr/hyprland/keybinds.lua). O painel solto da barra: preso a ela
+# ("attached", o padrão do plugin), herdaria o fundo transparente dela
+[plugin_settings."thepunkoff/pomodoro"]
+panel_placement = "floating"
+
+# widget do pomodoro na barra: o cérebro parado; o tempo que falta rodando
+[widget.pomodoro]
+type = "thepunkoff/pomodoro:widget"
 
 # Noctalia Greeter (tela de login): copia o papel de parede e as cores para o
 # greeter a cada troca de tema (theme-set). Ignorado sem o greeter instalado;

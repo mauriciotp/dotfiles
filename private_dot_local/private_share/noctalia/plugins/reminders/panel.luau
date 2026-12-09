@@ -1,5 +1,5 @@
 --!nonstrict
--- Painel dos lembretes (SUPER+CTRL+P, ou clique no indicador da barra).
+-- Painel dos lembretes (SUPER+CTRL+R, ou clique no indicador da barra).
 --
 -- O fluxo é o do Omarchy (shell/plugins/reminders/ReminderFlow.qml): um campo
 -- só, primeiro os minutos, Enter, depois a mensagem, Enter, e o painel fecha.

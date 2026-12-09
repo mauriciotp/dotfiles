@@ -150,14 +150,6 @@ bind("SUPER + CTRL + T", "Shell: theme picker", ipc("panel-toggle mauriciotp/the
 bind("SUPER + CTRL + SHIFT + D", "Shell: dark/light theme", ipc("theme-mode-toggle"))
 bind("SUPER + CTRL + N", "Shell: night light", ipc("nightlight-toggle"))
 bind("SUPER + CTRL + I", "Shell: keep awake (caffeine)", ipc("caffeine-toggle"))
--- reinicia o Noctalia (Caelestia): espera o antigo sair e abre de novo pelo uwsm.
--- A espera tem limite (5 s): travado, ele ignora o SIGTERM e leva um SIGKILL,
--- senão o laço não acabava e cada novo toque deixava outro rodando
-bind(
-	"SUPER + CTRL + ALT + R",
-	"Shell: restart Noctalia",
-	"pkill -x noctalia; i=0; while pgrep -x noctalia >/dev/null && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done; pkill -9 -x noctalia && sleep 0.2; exec uwsm app -- noctalia"
-)
 
 -- Notificações: SUPER + vírgula e variantes
 bind("SUPER + SHIFT + comma", "Notifications: clear", ipc("notification-clear-active"))
@@ -215,13 +207,19 @@ bind("SUPER + CTRL + ALT + V", "Capture: record a region (again to stop)", recor
 bind("SUPER + CTRL + SHIFT + V", "Capture: save the replay (last seconds)", recorder("replay-save"))
 bind("SUPER + CTRL + SHIFT + ALT + V", "Capture: replay buffer on/off", recorder("replay-toggle focused"))
 
--- ===== Lembretes =====
--- Painel do plugin mauriciotp/reminders: minutos, Enter, mensagem, Enter, e os
--- pendentes com o X para cancelar (Omarchy, reminder). SHIFT mostra os
--- pendentes numa notificação; ALT cancela todos. Quem agenda é o script timer
-bind("SUPER + CTRL + P", "Reminders: set a reminder", ipc("panel-toggle mauriciotp/reminders:panel"))
-bind("SUPER + CTRL + SHIFT + P", "Reminders: show pending", F.bin .. "timer show --notify")
-bind("SUPER + CTRL + ALT + P", "Reminders: cancel all", F.bin .. "timer clear")
+-- ===== Lembretes e pomodoro =====
+-- R de reminder, como no Omarchy: painel do plugin mauriciotp/reminders
+-- (minutos, Enter, mensagem, Enter), que também lista e cancela os
+-- pendentes. Quem agenda é o script timer
+bind("SUPER + CTRL + R", "Reminders: set a reminder", ipc("panel-toggle mauriciotp/reminders:panel"))
+-- P de pomodoro: plugin da comunidade thepunkoff/pomodoro. SHIFT inicia ou
+-- pausa sem abrir o painel; ALT volta à primeira sessão
+local function pomodoro(event)
+	return ipc("plugin thepunkoff/pomodoro:pomodoro all " .. event)
+end
+bind("SUPER + CTRL + P", "Pomodoro: open", ipc("panel-toggle thepunkoff/pomodoro:panel"))
+bind("SUPER + CTRL + SHIFT + P", "Pomodoro: start/pause", pomodoro("toggle"))
+bind("SUPER + CTRL + ALT + P", "Pomodoro: reset the cycle", pomodoro("reset-all"))
 
 -- ===== Janelas =====
 bind({ "SUPER + Q", "SUPER + W" }, "Window: close", hl.dsp.window.close())
@@ -532,9 +530,6 @@ bind({ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" }, "Media: play
 bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
 bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
 bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
-
--- ===== Sistema =====
-bind("SUPER + CTRL + R", "System: reload Hyprland config", hl.dsp.reload_config())
 
 -- Desliga todos os atalhos até apertar SUPER+ALT+F1 de novo: para VM, área de
 -- trabalho remota e jogo que usa a tecla SUPER (dots-hyprland)

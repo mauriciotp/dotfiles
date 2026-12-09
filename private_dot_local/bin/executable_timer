@@ -8,7 +8,7 @@
 #   timer show --tsv             pendentes em TSV, para o plugin do Noctalia:
 #                                unidade, epoch do disparo, HH:MM, mensagem
 #
-# A interface é o plugin mauriciotp/reminders do Noctalia (SUPER+CTRL+P): ele
+# A interface é o plugin mauriciotp/reminders do Noctalia (SUPER+CTRL+R): ele
 # lê o show --tsv e chama este script; a cada mudança, o script avisa o plugin
 # (IPC refresh), que atualiza o painel e o indicador da barra.
 #
