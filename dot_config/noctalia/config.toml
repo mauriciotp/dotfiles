@@ -43,6 +43,10 @@ session_placement        = "floating"
 # de parede, que não tem widget na barra
 open_near_click_control_center = true   # relógio, clima, mídia, notificações, bluetooth, volume
 open_near_click_clipboard      = true
+# o padrão da área de transferência é "center", que a prende no meio da tela
+# e faz o open_near_click ser ignorado; com "auto", o SUPER+V a abre abaixo
+# da barra, no meio
+clipboard_position             = "auto"
 open_near_click_session        = true
 # launcher no meio da tela (o padrão); papel de parede no topo, no centro,
 # como nas capturas
