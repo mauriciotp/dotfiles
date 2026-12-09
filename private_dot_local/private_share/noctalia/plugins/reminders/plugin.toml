@@ -1,0 +1,33 @@
+# Lembretes (SUPER+CTRL+P): o fluxo do Omarchy (bin/omarchy-reminder e o painel
+# shell/plugins/reminders), um campo para os minutos e depois a mensagem, com o
+# visual dos painéis do Noctalia (como o do thepunkoff/pomodoro). Quem agenda é
+# o ~/.local/bin/timer (unidades do systemd, que sobrevivem a um reinício do
+# Noctalia); o plugin só desenha e chama o script, e o script avisa o serviço
+# (IPC refresh) quando a lista muda
+id          = "mauriciotp/reminders"
+name        = "Reminders"
+version     = "1.0.0"
+plugin_api  = 43
+author      = "mauriciotp"
+icon        = "alarm"
+description = "Set, list and cancel reminders (backed by the timer script and systemd timers)."
+
+# Lê a lista do timer e a publica para o painel e o indicador
+[[service]]
+id    = "reminders"
+entry = "service.luau"
+
+# Indicador da barra: o tempo até o próximo lembrete; some sem nenhum
+[[widget]]
+id    = "indicator"
+entry = "indicator.luau"
+
+[[panel]]
+id              = "panel"
+entry           = "panel.luau"
+width           = 380
+# cabeçalho, campo, 4 lembretes e o botão, com os vãos e o padding
+height          = 440
+placement       = "attached"
+open_near_click = true
+keyboard_focus  = "exclusive"

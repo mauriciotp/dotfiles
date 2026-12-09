@@ -215,12 +215,13 @@ bind("SUPER + CTRL + ALT + V", "Capture: record a region (again to stop)", recor
 bind("SUPER + CTRL + SHIFT + V", "Capture: save the replay (last seconds)", recorder("replay-save"))
 bind("SUPER + CTRL + SHIFT + ALT + V", "Capture: replay buffer on/off", recorder("replay-toggle focused"))
 
--- ===== Timer (estudo/pomodoro) =====
--- P de pomodoro: presets 25/5/50 min numa janela do zenity (flutua pela regra
--- do rules.lua); SHIFT mostra os pendentes; ALT cancela todos (Omarchy, reminder)
-bind("SUPER + CTRL + P", "Timer: start (pomodoro presets)", run(F.bin .. "timer pick"))
-bind("SUPER + CTRL + SHIFT + P", "Timer: show pending", F.bin .. "timer show --notify")
-bind("SUPER + CTRL + ALT + P", "Timer: cancel all", F.bin .. "timer clear")
+-- ===== Lembretes =====
+-- Painel do plugin mauriciotp/reminders: minutos, Enter, mensagem, Enter, e os
+-- pendentes com o X para cancelar (Omarchy, reminder). SHIFT mostra os
+-- pendentes numa notificação; ALT cancela todos. Quem agenda é o script timer
+bind("SUPER + CTRL + P", "Reminders: set a reminder", ipc("panel-toggle mauriciotp/reminders:panel"))
+bind("SUPER + CTRL + SHIFT + P", "Reminders: show pending", F.bin .. "timer show --notify")
+bind("SUPER + CTRL + ALT + P", "Reminders: cancel all", F.bin .. "timer clear")
 
 -- ===== Janelas =====
 bind({ "SUPER + Q", "SUPER + W" }, "Window: close", hl.dsp.window.close())

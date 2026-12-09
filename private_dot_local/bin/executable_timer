@@ -2,9 +2,15 @@
 # Timer de estudo (pomodoro) e lembretes: uma notificação daqui a N minutos.
 # Uso:
 #   timer <minutos> [mensagem]   agenda (ex.: timer 25 "Pausa")
-#   timer pick                   janela com os presets (atalho SUPER+CTRL+P)
 #   timer show [--notify]        timers pendentes (no terminal ou numa notificação)
 #   timer clear                  cancela todos
+#   timer cancel <unidade>       cancela um (a unidade vem do show --tsv)
+#   timer show --tsv             pendentes em TSV, para o plugin do Noctalia:
+#                                unidade, epoch do disparo, HH:MM, mensagem
+#
+# A interface é o plugin mauriciotp/reminders do Noctalia (SUPER+CTRL+P): ele
+# lê o show --tsv e chama este script; a cada mudança, o script avisa o plugin
+# (IPC refresh), que atualiza o painel e o indicador da barra.
 #
 # Cada timer é uma unidade transitória do systemd (systemd-run --on-active), e
 # não um sleep: continua se o terminal fechar e aparece no
@@ -12,14 +18,14 @@
 # hora, a notificação é crítica (fica na tela até ser fechada, por cima até de
 # tela cheia) e toca o alarme do tema de sons freedesktop.
 #
-# Ideia do Omarchy (bin/omarchy-reminder), com presets de pomodoro no lugar do
-# painel do shell deles. Usa jq (o JSON do systemctl) e zenity (o pick).
+# Ideia do Omarchy (bin/omarchy-reminder). Usa jq (o JSON do systemctl).
 set -euo pipefail
 
 readonly PREFIX="timer-"
 readonly SOUND="/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
 readonly SELF="$HOME/.local/bin/timer"
 readonly TIMES_UP="Time's up"
+readonly PLUGIN="mauriciotp/reminders:reminders"
 
 notify() {
 	notify-send -a "Timer" -i alarm-symbolic "$@"
@@ -28,22 +34,27 @@ notify() {
 usage() {
 	cat <<-'EOF'
 		Usage: timer <minutes> [message]
-		       timer pick
-		       timer show [--notify]
+		       timer show [--notify | --tsv]
 		       timer clear
+		       timer cancel <unit>
 	EOF
 }
 
-# Erro: no terminal, a mensagem e o uso; pelo atalho (SUPER+CTRL+P, sem
-# terminal), uma notificação, senão a falha passaria em silêncio
+# Erro: no terminal, a mensagem e o uso; sem terminal (chamado pelo plugin),
+# uma notificação, senão a falha passaria em silêncio
 fail() {
 	if [[ -t 2 ]]; then
 		echo "timer: $1" >&2
 		usage >&2
 	else
-		notify "Timer not set" "$1"
+		notify "${FAIL_TITLE:-Timer not set}" "$1"
 	fi
 	exit 1
+}
+
+# Avisa o plugin do Noctalia que a lista mudou. Sem o Noctalia, nada
+refresh_shell() {
+	noctalia msg plugin "$PLUGIN" all refresh >/dev/null 2>&1 || true
 }
 
 # unidade<TAB>epoch do disparo<TAB>mensagem, de cada timer ainda pendente
@@ -64,6 +75,8 @@ schedule() {
 	# base 10: "08" seria lido como octal inválido
 	minutes=$((10#$minutes))
 	((minutes > 0)) || fail "Minutes must be more than 0."
+	# tab e quebra de linha viram espaço: o show --tsv é uma linha por timer, em TSV
+	message=${message//[$'\t\n']/ }
 	[[ -n $message ]] || message="$minutes min are up"
 	# o PID desempata dois timers iguais criados no mesmo segundo
 	unit="${PREFIX}${minutes}m-$(date +%s)-$$"
@@ -73,10 +86,13 @@ schedule() {
 		--description="$message" \
 		--on-active="${minutes}m" --timer-property=AccuracySec=1s \
 		-- "$SELF" --fire "$message" || fail "systemd-run could not create the timer."
+	refresh_shell
 	notify "Timer set: $minutes min" "$message, at $at."
 }
 
 fire() {
+	# o timer já disparou e saiu da lista: o indicador da barra atualiza
+	refresh_shell
 	notify -u critical "$TIMES_UP" "$1"
 	if [[ -f $SOUND ]] && command -v pw-play >/dev/null; then
 		pw-play "$SOUND" || true
@@ -85,6 +101,10 @@ fire() {
 
 show() {
 	local list="" unit next desc left
+	if [[ ${1:-} == "--tsv" ]]; then
+		tsv
+		return
+	fi
 	while IFS=$'\t' read -r unit next desc; do
 		left=$(((next - $(date +%s) + 59) / 60))
 		list+="$desc: $left min left (at $(date -d "@$next" +%H:%M))"$'\n'
@@ -103,34 +123,28 @@ clear_all() {
 	while IFS=$'\t' read -r unit _ _; do
 		systemctl --user stop "$unit" && count=$((count + 1))
 	done < <(pending)
+	refresh_shell
 	notify "Timers cleared" "$count canceled."
 }
 
-pick() {
-	local choice minutes message
-	choice=$(zenity --list --title="Timer" --text="Start a timer" \
-		--column="Minutes" --column="What" --print-column=1 --hide-header \
-		--width=320 --height=260 \
-		25 "Focus (pomodoro)" \
-		5 "Break" \
-		50 "Long focus" \
-		"Other" "Choose minutes and message") || exit 0
-	case $choice in
-	25) schedule 25 "Focus done: take a 5 min break" ;;
-	5) schedule 5 "Break over: back to focus" ;;
-	50) schedule 50 "Long focus done: take a 10 min break" ;;
-	Other)
-		minutes=$(zenity --entry --title="Timer" --text="Minutes:") || exit 0
-		message=$(zenity --entry --title="Timer" --text="Message (optional):") || exit 0
-		schedule "$minutes" "$message"
-		;;
-	*) exit 0 ;;
-	esac
+cancel() {
+	local unit=${1:-} FAIL_TITLE="Timer not canceled"
+	# só as unidades deste script
+	[[ $unit == "$PREFIX"*.timer ]] || fail "Not a timer unit: ${unit:-nothing}."
+	systemctl --user stop "$unit" || fail "Could not cancel $unit."
+	refresh_shell
+}
+
+tsv() {
+	local unit next desc
+	while IFS=$'\t' read -r unit next desc; do
+		printf '%s\t%s\t%s\t%s\n' "$unit" "$next" "$(date -d "@$next" +%H:%M)" "$desc"
+	done < <(pending)
 }
 
 case ${1:-} in
 --fire) fire "${2:-$TIMES_UP}" ;;
-pick) pick ;;
+cancel) cancel "${2:-}" ;;
 show | list) show "${2:-}" ;;
 clear) clear_all ;;
 "" | -h | --help) usage ;;

@@ -53,7 +53,7 @@ transparency_mode = "solid"
 position = "top"
 start    = ["launcher", "media", "weather"]
 center   = ["clock", "workspaces"]
-end      = ["recorder", "tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
+end      = ["reminders", "recorder", "tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
 
 # fundo: nenhum (só as ilhas aparecem)
 background_opacity = 0.0
@@ -120,7 +120,7 @@ directory = "~/Pictures/Wallpapers"
 # wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
 # "enabled" aqui é para ele voltar sozinho numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds"]
+enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders"]
 
 # Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
 # padrão do plugin), herdaria o fundo transparente da barra
@@ -150,6 +150,11 @@ hide_inactive  = true
 # widget do plugin na barra (lista "end" do [bar.default])
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"
+
+# indicador dos lembretes (plugin mauriciotp/reminders): o tempo até o
+# próximo; some quando não há nenhum. Clique abre o painel (SUPER+CTRL+P)
+[widget.reminders]
+type = "mauriciotp/reminders:indicator"
 
 # Noctalia Greeter (tela de login): copia o papel de parede e as cores para o
 # greeter a cada troca de tema (theme-set). Ignorado sem o greeter instalado;

@@ -124,7 +124,8 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
         ├── applications/        atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty
         └── noctalia/plugins/
             ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
-            └── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
+            ├── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
+            └── reminders/       plugin próprio: lembretes (painel no SUPER+CTRL+P e indicador na barra), pelo script timer
 ```
 
 **zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `tools` (starship, zoxide, fzf, mise, bat como `man`), `aliases` e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.
@@ -144,7 +145,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
 | `update-larp` | atualiza o Larp para o build de Linux mais novo do canal do `linux.env` (`stable` ou `test`, com as RCs): zip Linux FULL conferido pelo sha256, pasta nova no lugar da antiga (guardada como `larp-vX.Y.Z`), `controls.ini` copiado, F10 liberado de novo, cópias do DLSS em dia ([Recomps](#8-recomps-opcional)) | `update-larp --check` (só compara e mostra o rótulo do cache), depois `update-larp` |
 | `capture-text` | texto (OCR, `tesseract` em português e inglês) ou QR code (`zbarimg`, com `--qr`) de uma região, para o clipboard; recebe a imagem do seletor de região do Noctalia | **SUPER+CTRL+X** (texto), **SUPER+CTRL+SHIFT+X** (QR); `capture-text < print.png`. Pacotes: `tesseract tesseract-data-por tesseract-data-eng zbar` |
-| `timer` | timer/lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal fechar) | `timer 25 "Pausa"`, `timer show`, `timer clear`; **SUPER+CTRL+P** abre os presets de pomodoro |
+| `timer` | lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal ou o Noctalia fecharem) | `timer 25 "Pausa"`, `timer show`, `timer cancel <unidade>`, `timer clear`; **SUPER+CTRL+P** abre o painel do plugin `mauriciotp/reminders` |
 | `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e volta o último papel de parede usado com ele (na primeira vez, um sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/`: `catppuccin`, `nord`, `rose-pine`...); aponta o seletor de papel de parede para essa pasta; remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
@@ -285,7 +286,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+CTRL+X, +SHIFT | copiar o **texto** de uma região (OCR, português e inglês) / um **QR code** (marcado como sensível, fora da notificação). Script `capture-text` |
 | SUPER+CTRL+V | **gravar a tela** em foco (de novo, para); +ALT, uma região. **Replay**: SUPER+CTRL+SHIFT+ALT+V liga/desliga a gravação contínua em memória, e SUPER+CTRL+SHIFT+V salva os últimos 30 s (para jogos). Plugin Screen Recorder do Noctalia (`gpu-screen-recorder` na GPU), vídeos em `~/Videos/Recordings`. Enquanto grava (ou com o replay ligado), um ícone aparece no início do lado direito da barra; ao parar, a notificação traz Abrir e Mostrar na pasta; ajustes em Configurações → Plugins |
-| SUPER+CTRL+P | timer de estudo: presets de 25 min (foco), 5 (pausa), 50 (foco longo) ou outro valor; no fim, notificação que fica na tela e um alarme. +SHIFT mostra os pendentes, +ALT cancela todos. Script `timer` |
+| SUPER+CTRL+P | **lembrete**: painel do plugin local `mauriciotp/reminders`, com o fluxo do Omarchy: digite os minutos, Enter, a mensagem, Enter (vazia: "N min are up"). Embaixo, os pendentes, cada um com um X para cancelar, e Clear all. Na hora, notificação que fica na tela e um alarme. Com lembrete pendente, um indicador na barra (início do lado direito) mostra o tempo até o próximo; clique abre o painel. +SHIFT mostra os pendentes numa notificação, +ALT cancela todos. Quem agenda é o script `timer` (unidades do systemd), que avisa o plugin a cada mudança |
 | SUPER+V | histórico da área de transferência |
 | SUPER+CTRL+W / SUPER+CTRL+ALT+W / SUPER+CTRL+SHIFT+W | trocar entre os papéis de parede do tema atual (carrossel) / o mesmo no seletor do Noctalia (grade) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
 | SUPER+CTRL+T | trocar o tema (cores de tudo + papel de parede da pasta do tema) |
