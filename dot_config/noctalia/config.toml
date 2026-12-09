@@ -39,14 +39,11 @@ session_placement        = "floating"
 # do próprio widget (o pomodoro faz assim): quem clica no relógio vê o
 # calendário ali, no volume vê o áudio ali. Pelo atalho, cada um continua na
 # posição de sempre (o open_near_click só vale para o clique). Ficam de fora
-# o launcher, que é de digitar e tem o lugar fixo no meio da tela, e o papel
-# de parede, que não tem widget na barra
+# os seletores de digitar, launcher e área de transferência: usados pelo
+# teclado no meio de outra tarefa, ficam no meio da tela (o padrão deles),
+# perto de onde o olho está, também pelo clique; e o papel de parede, que não
+# tem widget na barra
 open_near_click_control_center = true   # relógio, clima, mídia, notificações, bluetooth, volume
-open_near_click_clipboard      = true
-# o padrão da área de transferência é "center", que a prende no meio da tela
-# e faz o open_near_click ser ignorado; com "auto", o SUPER+V a abre abaixo
-# da barra, no meio
-clipboard_position             = "auto"
 open_near_click_session        = true
 # launcher no meio da tela (o padrão); papel de parede no topo, no centro,
 # como nas capturas
