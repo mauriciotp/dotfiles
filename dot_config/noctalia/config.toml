@@ -35,6 +35,15 @@ compact    = false   # descrição embaixo do nome (true: uma linha só, ícones
 control_center_placement = "floating"
 wallpaper_placement      = "floating"
 session_placement        = "floating"
+# Painel aberto pelo clique num widget desce logo abaixo dele, como um menu
+# do próprio widget (o pomodoro faz assim): quem clica no relógio vê o
+# calendário ali, no volume vê o áudio ali. Pelo atalho, cada um continua na
+# posição de sempre (o open_near_click só vale para o clique). Ficam de fora
+# o launcher, que é de digitar e tem o lugar fixo no meio da tela, e o papel
+# de parede, que não tem widget na barra
+open_near_click_control_center = true   # relógio, clima, mídia, notificações, bluetooth, volume
+open_near_click_clipboard      = true
+open_near_click_session        = true
 # launcher no meio da tela (o padrão); papel de parede no topo, no centro,
 # como nas capturas
 launcher_position  = "center"
