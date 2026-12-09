@@ -212,12 +212,12 @@ bind("SUPER + CTRL + SHIFT + ALT + V", "Capture: replay buffer on/off", recorder
 -- (minutos, Enter, mensagem, Enter), que também lista e cancela os
 -- pendentes. Quem agenda é o script timer
 bind("SUPER + CTRL + R", "Reminders: set a reminder", ipc("panel-toggle mauriciotp/reminders:panel"))
--- P de pomodoro: plugin da comunidade thepunkoff/pomodoro. SHIFT inicia ou
--- pausa sem abrir o painel; ALT volta à primeira sessão
+-- P de pomodoro: plugin mauriciotp/pomodoro (cópia local do thepunkoff/pomodoro).
+-- SHIFT inicia ou pausa sem abrir o painel; ALT volta à primeira sessão
 local function pomodoro(event)
-	return ipc("plugin thepunkoff/pomodoro:pomodoro all " .. event)
+	return ipc("plugin mauriciotp/pomodoro:pomodoro all " .. event)
 end
-bind("SUPER + CTRL + P", "Pomodoro: open", ipc("panel-toggle thepunkoff/pomodoro:panel"))
+bind("SUPER + CTRL + P", "Pomodoro: open", ipc("panel-toggle mauriciotp/pomodoro:panel"))
 bind("SUPER + CTRL + SHIFT + P", "Pomodoro: start/pause", pomodoro("toggle"))
 bind("SUPER + CTRL + ALT + P", "Pomodoro: reset the cycle", pomodoro("reset-all"))
 

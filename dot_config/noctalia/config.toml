@@ -130,7 +130,7 @@ directory = "~/Pictures/Wallpapers"
 # wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
 # "enabled" aqui é para ele voltar sozinho numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "thepunkoff/pomodoro"]
+enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "mauriciotp/pomodoro"]
 
 # Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
 # padrão do plugin), herdaria o fundo transparente da barra
@@ -166,17 +166,13 @@ type = "noctalia/screen_recorder:recorder"
 [widget.reminders]
 type = "mauriciotp/reminders:indicator"
 
-# Plugin Pomodoro (comunidade, thepunkoff/pomodoro): foco, pausa curta e, a
-# cada 4 sessões, pausa longa (os padrões: 25, 5 e 15 min). SUPER+CTRL+P
-# abre o painel; +SHIFT inicia/pausa, +ALT volta à primeira sessão
-# (hypr/hyprland/keybinds.lua). O painel solto da barra: preso a ela
-# ("attached", o padrão do plugin), herdaria o fundo transparente dela
-[plugin_settings."thepunkoff/pomodoro"]
-panel_placement = "floating"
-
-# widget do pomodoro na barra: o cérebro parado; o tempo que falta rodando
+# Pomodoro (mauriciotp/pomodoro, cópia local do thepunkoff/pomodoro da
+# comunidade, com o widget na cor da barra): foco, pausa curta e, a cada 4
+# sessões, pausa longa (25, 5 e 15 min). SUPER+CTRL+P abre o painel; +SHIFT
+# inicia/pausa, +ALT volta à primeira sessão (hypr/hyprland/keybinds.lua).
+# Widget: parado, o cérebro; rodando, o tempo que falta; pausado, apagado
 [widget.pomodoro]
-type = "thepunkoff/pomodoro:widget"
+type = "mauriciotp/pomodoro:widget"
 
 # Noctalia Greeter (tela de login): copia o papel de parede e as cores para o
 # greeter a cada troca de tema (theme-set). Ignorado sem o greeter instalado;

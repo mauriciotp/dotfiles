@@ -1,0 +1,104 @@
+# Cópia local do plugin da comunidade thepunkoff/pomodoro 1.4.0 (Kirill
+# Sergeev, MIT: LICENCE.txt), em noctalia-dev/community-plugins. Por que a
+# cópia: o widget tinha a cor própria (on_surface parado, primary rodando) e
+# destoava da barra, e a cor da config ([widget.*] color) não vence a do
+# código. Mudanças em relação ao original:
+#   - widget sempre na cor de destaque, como os outros; pausado, apagado;
+#   - painel solto da barra, abaixo do widget clicado (preso a ela, herdaria o
+#     fundo transparente);
+#   - sem os sons do pacote (alarme e tique-taque, da licença do Pixabay, que
+#     não deixa redistribuí-los soltos num repositório público) e sem as três
+#     opções que os usavam; o aviso é a notificação do Noctalia, com o som dela.
+# Atualização do original: comparar com
+# ~/.local/state/noctalia/plugins/materialized/community/pomodoro, se ele for
+# baixado de novo, ou com o repositório.
+id           = "mauriciotp/pomodoro"
+name         = "Pomodoro Timer"
+version      = "1.4.0"
+plugin_api   = 22
+author       = "thepunkoff, mauriciotp"
+license = "MIT"
+icon = "brain"
+description = "Simple pomodoro timer."
+tags = ["bar", "panel", "service", "productivity", "time"]
+
+[[setting]]
+key     = "work-duration"
+type    = "int"
+label_key = "settings.work-duration.label"
+description_key = "settings.work-duration.description"
+default = 25
+
+[[setting]]
+key     = "short-break-duration"
+type    = "int"
+label_key = "settings.short-break-duration.label"
+description_key = "settings.short-break-duration.description"
+default = 5
+
+[[setting]]
+key     = "long-break-duration"
+type    = "int"
+label_key = "settings.long-break-duration.label"
+description_key = "settings.long-break-duration.description"
+default = 15
+
+[[setting]]
+key     = "sessions-before-long-break"
+type    = "int"
+label_key = "settings.sessions-before-long-break.label"
+description_key = "settings.sessions-before-long-break.description"
+default = 4
+min = 1
+
+[[setting]]
+key     = "auto-start-breaks"
+type    = "bool"
+label_key = "settings.auto-start-breaks.label"
+description_key = "settings.auto-start-breaks.description"
+default = false
+
+[[setting]]
+key     = "auto-start-work"
+type    = "bool"
+label_key = "settings.auto-start-work.label"
+description_key = "settings.auto-start-work.description"
+default = false
+
+[[widget]]
+id = "widget"
+entry = "src/widget.luau"
+
+    [[widget.setting]]
+    key     = "widget-glyph-main"
+    type    = "glyph"
+    label_key = "settings.widget.glyph-main.label"
+    description_key = "settings.widget.glyph-main.description"
+    default = "brain"
+
+    [[widget.setting]]
+    key     = "widget-glyph-work"
+    type    = "glyph"
+    label_key = "settings.widget.glyph-work.label"
+    description_key = "settings.widget.glyph-work.description"
+    default = "brain"
+
+    [[widget.setting]]
+    key     = "widget-glyph-break"
+    type    = "glyph"
+    label_key = "settings.widget.glyph-break.label"
+    description_key = "settings.widget.glyph-break.description"
+    default = "coffee"
+
+[[panel]]
+id = "panel"
+entry = "src/panel.luau"
+placement = "floating"
+position = "auto"
+open_near_click = true
+width = 350
+height = 250
+
+[[service]]
+id = "pomodoro"
+entry = "src/pomodoro.luau"

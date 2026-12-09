@@ -125,6 +125,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
         └── noctalia/plugins/
             ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
             ├── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
+            ├── pomodoro/        cópia local do thepunkoff/pomodoro (MIT): o widget na cor da barra, sem os sons do pacote
             └── reminders/       plugin próprio: lembretes (painel no SUPER+CTRL+R e indicador na barra), pelo script timer
 ```
 
@@ -287,7 +288,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+CTRL+X, +SHIFT | copiar o **texto** de uma região (OCR, português e inglês) / um **QR code** (marcado como sensível, fora da notificação). Script `capture-text` |
 | SUPER+CTRL+V | **gravar a tela** em foco (de novo, para); +ALT, uma região. **Replay**: SUPER+CTRL+SHIFT+ALT+V liga/desliga a gravação contínua em memória, e SUPER+CTRL+SHIFT+V salva os últimos 30 s (para jogos). Plugin Screen Recorder do Noctalia (`gpu-screen-recorder` na GPU), vídeos em `~/Videos/Recordings`. Enquanto grava (ou com o replay ligado), um ícone aparece no início do lado direito da barra; ao parar, a notificação traz Abrir e Mostrar na pasta; ajustes em Configurações → Plugins |
 | SUPER+CTRL+R | **lembrete**: painel do plugin local `mauriciotp/reminders`, com o fluxo do Omarchy: digite os minutos, Enter, a mensagem, Enter (vazia: "N min are up"). Embaixo, os pendentes, cada um com um X para cancelar, e Clear all. Na hora, notificação que fica na tela e um alarme. Com lembrete pendente, um indicador na barra (início do lado direito) mostra o tempo até o próximo; o clique nele abre o painel logo abaixo. Quem agenda é o script `timer` (unidades do systemd), que avisa o plugin a cada mudança |
-| SUPER+CTRL+P | **pomodoro**: painel do plugin da comunidade `thepunkoff/pomodoro` (foco de 25 min, pausa de 5 e, a cada 4 sessões, pausa longa de 15; iniciar, pular e reiniciar). +SHIFT inicia/pausa sem abrir o painel, +ALT volta à primeira sessão. O widget da barra mostra o tempo que falta; os tempos se mudam em Configurações → Plugins |
+| SUPER+CTRL+P | **pomodoro**: painel do plugin `mauriciotp/pomodoro`, cópia local do `thepunkoff/pomodoro` da comunidade, com o widget na cor dos outros (rodando, cheio; pausado, apagado) e sem os sons do pacote (foco de 25 min, pausa de 5 e, a cada 4 sessões, pausa longa de 15; iniciar, pular e reiniciar). +SHIFT inicia/pausa sem abrir o painel, +ALT volta à primeira sessão. O widget da barra mostra o tempo que falta; os tempos se mudam em Configurações → Plugins |
 | SUPER+V | histórico da área de transferência |
 | SUPER+CTRL+W / SUPER+CTRL+ALT+W / SUPER+CTRL+SHIFT+W | trocar entre os papéis de parede do tema atual (carrossel) / o mesmo no seletor do Noctalia (grade) / buscar, baixar e aplicar do wallhaven.cc (plugin Wallhaven do Noctalia) |
 | SUPER+CTRL+T | trocar o tema (cores de tudo + papel de parede da pasta do tema) |
