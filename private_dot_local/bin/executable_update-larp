@@ -99,15 +99,11 @@ larp_menu_default() {\
 # Ajustes de uma pasta do programa recém-extraída (idempotente)
 prepare_dir() {
     local dir=$1
-    chmod +x "${dir}"/linux/*.sh # o zip guarda os .sh como 644
-    # O run.sh do pacote, antes das mudanças abaixo
-    [[ -f ${dir}/linux/run.sh.orig ]] || cp -p "${dir}/linux/run.sh" "${dir}/linux/run.sh.orig"
-    # Defeito da v1.1.8: o run.sh deixou de definir LARP_PRELOAD_THREADS (#456),
-    # mas o --print-env ainda o imprime e morre no set -u. Não muda nada se o
-    # upstream corrigir
-    # shellcheck disable=SC2016 # o $ é texto do run.sh, não deste shell
-    sed -i 's/^\(LARP_PRELOAD_THREADS: *\)\$LARP_PRELOAD_THREADS$/\1${LARP_PRELOAD_THREADS:-auto}/' "${dir}/linux/run.sh"
+    chmod +x "${dir}"/linux/*.sh # zips antigos guardavam os .sh como 644
+    # Sem LARP_LINUX_MENU_FREE=1, o pacote fica como veio
     if [[ $(config_var LARP_LINUX_MENU_FREE) == 1 ]]; then
+        # O run.sh do pacote, antes do patch
+        [[ -f ${dir}/linux/run.sh.orig ]] || cp -p "${dir}/linux/run.sh" "${dir}/linux/run.sh.orig"
         free_f10_menu "${dir}"
     fi
 }
@@ -143,6 +139,14 @@ main() {
     # mais nova para a mais antiga
     local releases_json release_json installed latest zip_url zip_name digest test_tag
     releases_json=$(curl -fsSL --max-time 20 "${RELEASES_API}") || die "Failed to query GitHub."
+    # Em 2026-12-10 a lista REST passou a vir vazia ([]) para o repositório,
+    # enquanto o gh release list (GraphQL) e a release de cada tag respondem.
+    # Monta a mesma lista, da mais nova para a mais antiga, por esse caminho
+    if [[ $(jq 'length' <<<"${releases_json}") == 0 ]] && command -v gh >/dev/null; then
+        releases_json=$(gh release list -R larpcity/larp -L 30 --json tagName --jq '.[].tagName' |
+            while read -r tag; do gh api "repos/larpcity/larp/releases/tags/${tag}"; done | jq -s '.') ||
+            die "Failed to query GitHub."
+    fi
     release_json=$(jq -c --arg re "${LINUX_ZIP_RE}" --arg ch "${channel}" \
         '[.[] | select(($ch == "test" or .prerelease == false) and any(.assets[]; .name | test($re)))][0] // empty' <<<"${releases_json}")
     [[ -n ${release_json} ]] || die "No ${channel} release with a Linux zip found; check the releases page by hand."
