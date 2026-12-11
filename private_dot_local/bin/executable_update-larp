@@ -1,5 +1,5 @@
 #!/bin/bash
-# Atualiza o Larp (pacote Linux/Proton) para a última release do GitHub.
+# Atualiza o Larp (pacote Linux/Proton) para a última release de git.larpcity.xyz.
 # Canal (LARP_UPDATE_CHANNEL no linux.env, ou no ambiente):
 #   stable  (padrão) a Stable mais nova que traga o zip de Linux
 #   test    o build de Linux mais novo, Stable ou [Test] (vX.Y.Z-linux, RCs)
@@ -24,11 +24,14 @@ set -euo pipefail
 
 readonly LARP_DIR="${LARP_DIR:-/mnt/games/recomps/larp}"
 readonly CONFIG="${LARP_LINUX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/larp/linux.env}"
-# O projeto virou LarpCity e mudou de gamingwithhomie/larp para larpcity/larp
-# (2026-12-07). A "latest" deixou de servir: desde a v1.2.4 ela é só Windows
-# NVIDIA, e o Linux sai em releases [Test] à parte. Por isso a lista, filtrada
-# pelo canal.
-readonly RELEASES_API="https://api.github.com/repos/larpcity/larp/releases?per_page=50"
+# O projeto virou LarpCity (gamingwithhomie/larp → larpcity/larp no GitHub em
+# 2026-12-07) e, em 2026-12-10, mudou a casa oficial para o Forgejo em
+# git.larpcity.xyz; o GitHub ficou como espelho. A "latest" não serve: desde a
+# v1.2.4 ela é só Windows NVIDIA, e o Linux sai em releases [Test] à parte. Por
+# isso a lista (50 é o máximo por página do Forgejo), filtrada pelo canal.
+readonly RELEASES_API="https://git.larpcity.xyz/api/v1/repos/larpcity/larp/releases?limit=50"
+# Espelho, só para o SHA-256 do zip: o Forgejo não publica hash dos anexos
+readonly MIRROR_TAG_API="https://api.github.com/repos/larpcity/larp/releases/tags"
 # Zip FULL de Linux: "-linux-proton-FULL.zip" (Stable até a 1.1.12) ou
 # "-linux-FULL.zip" (releases [Test] desde a v1.2.3-linux.1)
 readonly LINUX_ZIP_RE='-linux(-proton)?-FULL\.zip$'
@@ -135,18 +138,11 @@ main() {
     channel=${channel:-stable}
     [[ ${channel} == stable || ${channel} == test ]] || die "LARP_UPDATE_CHANNEL must be stable or test (got: ${channel})."
 
-    # -L: o GitHub responde 301 quando o repositório muda de dono. A lista vem da
-    # mais nova para a mais antiga
-    local releases_json release_json installed latest zip_url zip_name digest test_tag
-    releases_json=$(curl -fsSL --max-time 20 "${RELEASES_API}") || die "Failed to query GitHub."
-    # Em 2026-12-10 a lista REST passou a vir vazia ([]) para o repositório,
-    # enquanto o gh release list (GraphQL) e a release de cada tag respondem.
-    # Monta a mesma lista, da mais nova para a mais antiga, por esse caminho
-    if [[ $(jq 'length' <<<"${releases_json}") == 0 ]] && command -v gh >/dev/null; then
-        releases_json=$(gh release list -R larpcity/larp -L 30 --json tagName --jq '.[].tagName' |
-            while read -r tag; do gh api "repos/larpcity/larp/releases/tags/${tag}"; done | jq -s '.') ||
-            die "Failed to query GitHub."
-    fi
+    # A lista vem da mais nova para a mais antiga; rascunhos ficam de fora
+    local releases_json release_json installed latest zip_url zip_name test_tag
+    releases_json=$(curl -fsSL --max-time 20 "${RELEASES_API}" | jq -c '[.[] | select(.draft | not)]') ||
+        die "Failed to query git.larpcity.xyz."
+    [[ $(jq 'length' <<<"${releases_json}") -gt 0 ]] || die "git.larpcity.xyz returned no releases; check the releases page by hand."
     release_json=$(jq -c --arg re "${LINUX_ZIP_RE}" --arg ch "${channel}" \
         '[.[] | select(($ch == "test" or .prerelease == false) and any(.assets[]; .name | test($re)))][0] // empty' <<<"${releases_json}")
     [[ -n ${release_json} ]] || die "No ${channel} release with a Linux zip found; check the releases page by hand."
@@ -157,7 +153,6 @@ main() {
     installed=$(build_version "${LARP_DIR}")
     latest=$(jq -r '.tag_name' <<<"${release_json}")
     zip_url=$(jq -r --arg re "${LINUX_ZIP_RE}" '[.assets[] | select(.name | test($re))][0].browser_download_url // empty' <<<"${release_json}")
-    digest=$(jq -r --arg re "${LINUX_ZIP_RE}" '[.assets[] | select(.name | test($re))][0].digest // empty' <<<"${release_json}")
     [[ -n ${zip_url} ]] || die "Linux FULL zip not found in ${latest}."
     zip_name=${zip_url##*/}
 
@@ -183,7 +178,21 @@ main() {
     echo "Notes: $(jq -r '.html_url' <<<"${release_json}")"
     ((check)) && exit 0
     # só para instalar: o --check não baixa nada e mostra as versões mesmo assim
-    [[ ${digest} == sha256:* ]] || die "GitHub gave no sha256 for the zip; check the release notes by hand."
+    # SHA-256 do zip: a linha "HASH  nome-do-zip" dos checksums das notas e o
+    # digest que o espelho do GitHub calcula do mesmo zip. Os dois, quando
+    # existem, têm de bater; as notas das releases antigas perderam os checksums
+    # na migração, e aí vale só o do espelho
+    local notes_sha mirror_sha zip_sha
+    notes_sha=$(jq -r '.body' <<<"${release_json}" | tr -d '\r' | grep -F "  ${zip_name}" |
+        grep -o -i -E '^[0-9a-f]{64}' | tr 'A-F' 'a-f' | sort -u || true)
+    [[ $(wc -w <<<"${notes_sha}") -le 1 ]] || die "More than one SHA-256 for ${zip_name} in the release notes; not installing."
+    mirror_sha=$(curl -fsSL --max-time 20 "${MIRROR_TAG_API}/${latest}" 2>/dev/null |
+        jq -r --arg z "${zip_name}" '.assets[]? | select(.name == $z) | .digest // empty' | sed -n 's/^sha256://p' || true)
+    if [[ -n ${notes_sha} && -n ${mirror_sha} && ${notes_sha} != "${mirror_sha}" ]]; then
+        die "The SHA-256 in the release notes and the GitHub mirror's differ for ${zip_name}; not installing."
+    fi
+    zip_sha=${notes_sha:-${mirror_sha}}
+    [[ -n ${zip_sha} ]] || die "No SHA-256 for ${zip_name} (release notes or GitHub mirror); check the release page by hand."
 
     pgrep -f 'larp\.exe' >/dev/null && die "Close the game first."
     local old_dir=${LARP_DIR}-${installed}
@@ -202,7 +211,7 @@ main() {
     trap "rm -rf '${tmp}'" EXIT
     echo "Downloading ${zip_name}..."
     curl -fL "${zip_url}" -o "${tmp}/${zip_name}" --progress-bar
-    echo "${digest#sha256:}  ${tmp}/${zip_name}" | sha256sum -c -
+    echo "${zip_sha}  ${tmp}/${zip_name}" | sha256sum -c -
     unzip -q "${tmp}/${zip_name}" -d "${tmp}/x"
     local new=${tmp}/x/Larp
     [[ -f ${new}/bin/larp.exe ]] || die "Unexpected zip layout (no Larp/bin/larp.exe)."
