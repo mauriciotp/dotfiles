@@ -4,14 +4,17 @@
 -- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo ES-DE,
 -- os jogos nativos da Steam, a volta ao ES-DE e ao Big Picture, o gamescope do
 -- steam-bigpicture e o cursor no gamescope.
--- Os jogos vão para o 10 da tela (SUPER+0), um workspace só deles: pela regra,
--- o da tela em foco; pelos eventos, o da tela do ES-DE ou do Big Picture.
--- Assim o jogo nunca cai em cima do Big Picture (só cabe uma janela em tela
--- cheia por workspace). O gamescope ganha os efeitos de jogo, mas fica onde
--- abriu: o Big Picture no gamescope (steam-bigpicture) nasce no workspace que a
--- tela pedida mostra (decisão de 2026-11-18).
+-- Onde o jogo abre: games_workspace em variables.lua. Em "current" (padrão,
+-- como o Omarchy), no workspace em foco, flutuando por cima da Steam, e o jogo
+-- pede a tela cheia; em "slot", no 10 da tela (SUPER+0), um workspace só dos
+-- jogos. Nos dois, com o Big Picture ou o ES-DE abertos o jogo vai para o 10 da
+-- tela deles: só cabe uma janela em tela cheia por workspace, e o jogo tiraria a
+-- deles. O gamescope ganha os efeitos de jogo, mas fica onde abriu: o Big
+-- Picture no gamescope (steam-bigpicture) nasce no workspace que a tela pedida
+-- mostra (decisão de 2026-11-18).
 local F = require("utils.functions")
 local W = require("utils.workspaces")
+local IN_PLACE = require("variables").games_workspace ~= "slot"
 
 -- Classe do Lichii, como o hyprctl clients mostra: texto nos eventos, regex nas
 -- regras
@@ -22,6 +25,9 @@ local LICHII_CLASS = F.exact_regex({ LICHII })
 -- hyprctl clients mostra. As regras diferenciam maiúsculas.
 F.tagged_rule("game", {
 	"^steam_app_.*$", -- Steam (o launcher do Battle.net sai em game-not-wine-tools)
+	-- Proton aberto por outro launcher (Epic, Lutris, Heroic com o Proton da
+	-- Valve): o Proton dá essa classe à janela (Omarchy, #21283)
+	"^steam_proton$",
 	"^gamescope$",
 	-- Proton do Heroic: a classe é o nome do .exe (brothers.exe com o GE-Proton,
 	-- visto em 2026-12-02), e não o steam_proton que o Omarchy cita
@@ -371,8 +377,10 @@ hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
 	end
-	local target = game_workspace(w, find_window(big_picture_window))
-	if not (w.workspace and w.workspace.id == target) then
+	-- no workspace atual (IN_PLACE), só vai para o 10 com o Big Picture aberto
+	local bp = find_window(big_picture_window)
+	local target = (bp or not IN_PLACE) and game_workspace(w, bp)
+	if target and not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
 	if game_sized(w) then
@@ -404,6 +412,23 @@ hl.window_rule({
 	tag = "-game",
 })
 
+-- Battle.net pela Steam (Proton, classe steam_app_battlenet; Omarchy,
+-- default/hypr/apps/battlenet.lua). O launcher flutua no tamanho e no lugar
+-- que ele mesmo guarda (o menu da bandeja tem o mesmo título, então sem
+-- tamanho aqui) e ignora o pedido de tela cheia, que brigava com o flutuar.
+-- O suppress_event troca o "maximize" geral (hyprland/rules.lua), por isso
+-- ele volta à lista. O instalador fica sem borda, blur e sombra, para a
+-- moldura da Blizzard não ficar dentro de outra
+F.window("battlenet", { class = "^steam_app_battlenet$", title = "^Battle\\.net$" }, {
+	float = true,
+	suppress_event = "fullscreen maximize",
+})
+F.window("battlenet-setup", { class = "^steam_app_battlenet$", title = "^Battle\\.net Setup$" }, {
+	decorate = false,
+	no_blur = true,
+	no_shadow = true,
+})
+
 F.create_tag("game", {
 	immediate = true, -- tearing permitido (chave geral em hyprland/general.lua)
 	-- liga o VRR e o direct scanout (hyprland/monitors.lua), mas só para quem já
@@ -424,8 +449,40 @@ F.create_tag("game", {
 	render_unfocused = true,
 })
 
--- o 10 da tela em foco, menos o gamescope (veja o topo)
-F.window("game-workspace", { tag = "game", class = "negative:^gamescope$" }, { workspace = "r~" .. W.GAMES_SLOT })
+-- Onde o jogo abre (veja o topo), menos o gamescope e o Lichii, que têm
+-- caminho próprio (o gamescope fica onde abriu; o Lichii com -g segue o ES-DE).
+-- "slot": por regra, no 10 da tela em foco. "current": flutua no workspace
+-- atual, por cima da Steam (Omarchy, default/hypr/apps/steam.lua: steam_app_
+-- flutua; a Steam principal está em tiling, apps/steam.lua), e o jogo pede a
+-- tela cheia. A regra não sabe se o Big Picture ou o ES-DE estão abertos:
+-- isso fica no evento logo abaixo
+local GAME_ELSEWHERE = { tag = "game", class = "negative:^(gamescope|" .. LICHII .. ")$" }
+if IN_PLACE then
+	F.window("game-float", GAME_ELSEWHERE, { float = true, center = true })
+else
+	F.window("game-workspace", GAME_ELSEWHERE, { workspace = "r~" .. W.GAMES_SLOT })
+end
+
+-- "current" com o Big Picture ou o ES-DE abertos: o jogo vai para o 10 da tela
+-- deles, como no "slot". Os jogos nativos da Steam já fazem isso no evento
+-- deles (mais acima); aqui ficam os que ganham a tag por regra (Proton, .exe,
+-- content). Pela regra o jogo já nasceu flutuando, o que não atrapalha: ele
+-- pede a tela cheia ao abrir.
+if IN_PLACE then
+	hl.on("window.open", function(w)
+		if not w or not F.has_tag(w, "game") or w.class == "gamescope" or w.class == LICHII then
+			return
+		end
+		local from = find_window(big_picture_window) or esde_window()
+		if not from then
+			return
+		end
+		local target = game_workspace(w, from)
+		if not (w.workspace and w.workspace.id == target) then
+			hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
+		end
+	end)
+end
 
 -- O gamescope do steam-bigpicture vai para o workspace da tela pedida (recado
 -- "gamescope" do script, F.hint_take). Sem isto ele nascia na tela em foco
