@@ -1,10 +1,61 @@
-# Aliases
-alias ls='eza --icons=auto --group-directories-first'
+# Aliases. Os de arquivos, pastas e ferramentas seguem o bash do Omarchy
+# (default/bash/aliases), traduzidos para o zsh.
+
+# eza: ls já em lista longa, com tamanhos legíveis (Omarchy); lt é a árvore
+# de dois níveis com o status do git. ll, la e tree ficam como antes
+alias ls='eza -lh --group-directories-first --icons=auto'
+alias lsa='ls -a'
+alias lt='eza --tree --level=2 --long --icons=auto --git'
+alias lta='lt -a'
 alias ll='eza -l --icons=auto --git --group-directories-first'
 alias la='eza -la --icons=auto --git --group-directories-first'
 alias tree='eza --tree --icons=auto'
+
 alias cat='bat --paging=never'
 alias v='nvim'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias g='git'
+alias d='docker'
+# t: entra na sessão main do tmux (a mesma do SUPER+ALT+Enter) ou cria
+alias t='tmux new-session -A -s main'
+# mise up sem esperar a idade mínima das versões novas (Omarchy)
+alias mup='MISE_MINIMUM_RELEASE_AGE=0 mise up'
+
+# cd com o zoxide (Omarchy, zd): sem argumento vai para a home; uma pasta que
+# existe, entra; senão, pergunta ao zoxide e mostra para onde foi. O "z" do
+# zoxide continua valendo
+alias cd='zd'
+function zd() {
+	if (( $# == 0 )); then
+		builtin cd ~
+	elif [[ -d $1 || $1 == -* ]]; then
+		builtin cd "$@"
+	else
+		# nf-md-folder_marker_outline, escapado para o arquivo ler sem Nerd Font
+		z "$@" && print -r -- $'\U000F17A9 '"$PWD"
+	fi
+}
+
+# n: Neovim; sem argumento, abre a pasta atual (Omarchy)
+function n() {
+	if (( $# == 0 )); then nvim .; else nvim "$@"; fi
+}
+
+# open: abre com o app padrão (xdg-open) sem prender o terminal nem sujar a
+# tela com o log do app (Omarchy)
+function open() {
+	xdg-open "$@" >/dev/null 2>&1 &!
+}
+
+# ff: escolhe um arquivo no fzf, com prévia do bat; eff abre o escolhido no
+# editor (Omarchy). O Ctrl+T do fzf continua para inserir o caminho na linha
+alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+function eff() {
+	local file
+	file=$(ff) && [[ -n $file ]] && ${EDITOR:-nvim} "$file" "$@"
+}
 
 # y: abre o yazi e, ao sair com q, o shell fica na pasta onde o yazi estava
 # (Q sai sem mudar). Função do Quick Start do yazi.
@@ -33,6 +84,23 @@ function tdl() {
 	tmux send-keys -t "$ai_pane" "$ai" C-m
 	tmux send-keys -t "$editor" "${EDITOR:-nvim} ." C-m
 	# o Omarchy seleciona "$opencode_pane", que não existe nessa função; aqui é o editor
+	tmux select-pane -t "$editor"
+}
+
+# tds [ia]: layout "quadrado" no tmux (função tds do Omarchy): Neovim em cima
+# à esquerda, lazygit em cima à direita (para ver o que muda enquanto a IA
+# trabalha; o Omarchy usa o "hunk diff --watch"), terminal embaixo à esquerda e
+# a IA embaixo à direita (padrão claude; o Omarchy usa o opencode).
+function tds() {
+	[[ -z $TMUX ]] && { echo "tds: run it inside tmux." >&2; return 1; }
+	local ai="${1:-claude}" dir="$PWD" editor="$TMUX_PANE" terminal diff ai_pane
+	tmux rename-window -t "$editor" "${dir:t}"
+	terminal=$(tmux split-window -v -l 50% -t "$editor" -c "$dir" -P -F '#{pane_id}')
+	diff=$(tmux split-window -h -l 50% -t "$editor" -c "$dir" -P -F '#{pane_id}')
+	ai_pane=$(tmux split-window -h -l 50% -t "$terminal" -c "$dir" -P -F '#{pane_id}')
+	tmux send-keys -t "$editor" "${EDITOR:-nvim} ." C-m
+	tmux send-keys -t "$diff" "lazygit" C-m
+	tmux send-keys -t "$ai_pane" "$ai" C-m
 	tmux select-pane -t "$editor"
 }
 

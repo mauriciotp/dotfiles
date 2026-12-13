@@ -151,6 +151,10 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
 
+**`tds`** monta o layout "quadrado": Neovim e lazygit em cima, terminal e a IA embaixo. Serve para acompanhar no lazygit o que a IA muda enquanto ela trabalha. Uso: `tds` ou `tds codex`.
+
+Outros atalhos do shell, do bash do Omarchy: `ls` já em lista longa (`lsa` com os ocultos, `lt` árvore de dois níveis com o git), `cd` com o zoxide (pasta que existe entra; senão, o zoxide procura e mostra para onde foi; sem argumento, a home), `..`/`...`, `n` (Neovim, sem argumento abre a pasta), `open` (abre com o app padrão, solto do terminal), `ff`/`eff` (escolher um arquivo no fzf / abrir no editor), `g` (git), `d` (docker), `t` (tmux na sessão `main`) e `mup` (`mise up`).
+
 As funções **`ga`** e **`gd`** (também em `aliases.zsh`) cuidam de git worktrees: `ga feat/login` cria a branch numa pasta irmã do repositório (`gobid` → `gobid--feat-login`) e entra nela; `gd`, dentro dela, volta ao repositório e apaga a worktree e a branch. Sem `-f`, o `gd` não perde nada: recusa se houver mudanças não commitadas e mantém a branch se ela tiver commits não mesclados. `gd -f` força os dois.
 
 Para vários agentes em paralelo, **`tdw`** (dentro do tmux, de qualquer worktree do repositório) abre o `tdl` em cada worktree, uma janela do tmux para cada: a atual fica com a principal (se ela tiver um painel só; senão, a principal ganha janela nova), e as criadas pelo `ga` ganham janelas próprias. Cada agente trabalha na sua pasta, sem mexer nos arquivos dos outros. Rodar de novo só abre as worktrees que ainda não têm janela. Uso: `tdw` ou `tdw claude`.
