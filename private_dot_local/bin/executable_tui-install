@@ -1,0 +1,52 @@
+#!/bin/bash
+# Cria um atalho no launcher (.desktop) para um programa de terminal (TUI),
+# aberto no Ghostty. "float" usa a classe com.mauricio.float, que já flutua em
+# 60% × 70% da tela (hypr/hyprland/rules.lua); "tile" dá uma classe própria,
+# com.mauricio.tui.<nome>, para regras e para o launch-or-focus.
+# Uso: tui-install <nome> <comando> [float|tile] [ícone]
+#   ex.: tui-install Lazydocker lazydocker tile
+#        tui-install Wiremix wiremix float
+# Remover: webapp-remove <nome>
+# Baseado no omarchy-tui-install (github.com/omacom/omarchy).
+set -euo pipefail
+
+readonly APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+
+usage() {
+	echo "Usage: tui-install <name> <command> [float|tile] [icon-name]" >&2
+	exit 1
+}
+
+slug() {
+	printf '%s\n' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//'
+}
+
+(($# >= 2 && $# <= 4)) || usage
+name=$1 command=$2 mode=${3:-tile} icon=${4:-utilities-terminal}
+[[ $name != */* && -n $name ]] || {
+	echo "tui-install: the name cannot contain '/': $name" >&2
+	exit 1
+}
+slug_name=$(slug "$name")
+case $mode in
+float) class=com.mauricio.float ;;
+tile) class="com.mauricio.tui.$slug_name" ;;
+*) usage ;;
+esac
+desktop="$APPS_DIR/tui-$slug_name.desktop"
+
+mkdir -p "$APPS_DIR"
+cat >"$desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=$name
+Comment=$name (terminal app)
+Exec=ghostty --class=$class -e $command
+Icon=$icon
+Terminal=false
+StartupNotify=true
+StartupWMClass=$class
+EOF
+echo "Created $desktop"
+echo "Window class: $class"

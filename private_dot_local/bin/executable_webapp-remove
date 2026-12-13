@@ -1,0 +1,34 @@
+#!/bin/bash
+# Apaga um webapp criado pelo webapp-install (o .desktop e o ícone baixado),
+# ou um TUI criado pelo tui-install. Sem nome, lista os que existem.
+# Uso: webapp-remove [nome]
+set -euo pipefail
+
+readonly APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+readonly ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
+
+slug() {
+	printf '%s\n' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//'
+}
+
+if (($# == 0)); then
+	shopt -s nullglob
+	for f in "$APPS_DIR"/webapp-*.desktop "$APPS_DIR"/tui-*.desktop; do
+		sed -n 's/^Name=//p' "$f"
+	done
+	exit 0
+fi
+
+removed=0
+for prefix in webapp tui; do
+	name="$prefix-$(slug "$1")"
+	if [[ -f $APPS_DIR/$name.desktop ]]; then
+		rm -f -- "$APPS_DIR/$name.desktop" "$ICON_DIR/$name".*
+		echo "Removed $name"
+		removed=1
+	fi
+done
+((removed)) || {
+	echo "webapp-remove: no web app or TUI named '$1' (run webapp-remove to list them)" >&2
+	exit 1
+}

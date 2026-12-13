@@ -1,0 +1,111 @@
+#!/bin/bash
+# Cria um webapp: um atalho no launcher (.desktop) que abre o site numa janela
+# própria do Chromium (webapp-launch). O ícone pode ser uma URL de imagem, um
+# arquivo ou o nome de um ícone do tema; sem ícone, usa o do navegador.
+# Uso: webapp-install <nome> <url> [ícone]
+#      webapp-install --class <url>   só mostra a classe da janela (para regras
+#                                     do Hyprland e o launch-or-focus)
+#   ex.: webapp-install WhatsApp web.whatsapp.com https://.../whatsapp.png
+# Remover: webapp-remove <nome>
+# Baseado no omarchy-webapp-install e no omarchy-webapp-window-class.
+set -euo pipefail
+
+readonly APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+readonly ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
+
+usage() {
+	echo "Usage: webapp-install <name> <url> [icon-url|icon-file|icon-name]" >&2
+	echo "       webapp-install --class <url>" >&2
+	exit 1
+}
+
+# Sem esquema, https. Só http(s): o --app do Chromium roda javascript: e file:
+# como documento (Omarchy)
+normalize_url() {
+	local url=$1
+	[[ $url =~ ^[a-zA-Z][a-zA-Z0-9+.-]*: ]] || url="https://$url"
+	[[ ${url,,} =~ ^https?:// && ! $url =~ [[:space:]] ]] || {
+		echo "webapp-install: the URL must be http(s), without spaces: $url" >&2
+		exit 1
+	}
+	printf '%s' "$url"
+}
+
+# A classe que o Chromium dá à janela do --app: chrome-<host>_<caminho>-Default,
+# com as barras do caminho viradas "_" (omarchy-webapp-window-class)
+window_class() {
+	local address=${1#*://} host path
+	address=${address%%[?#]*}
+	host=${address%%/*}
+	path=${address:${#host}}
+	host=${host##*@}
+	host=${host%%:*}
+	printf 'chrome-%s_%s-Default\n' "${host,,}" "${path:-/}" | sed 's|/|_|g'
+}
+
+# Nome de arquivo seguro: minúsculas, letras e números, o resto vira "-"
+slug() {
+	printf '%s\n' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//'
+}
+
+# Ícone: URL baixada, arquivo copiado ou nome do tema usado como está
+icon_for() {
+	local ref=$1 name=$2 file
+	if [[ -z $ref ]]; then
+		echo chromium
+	elif [[ $ref =~ ^https?:// ]]; then
+		mkdir -p "$ICON_DIR"
+		file="$ICON_DIR/$name.png"
+		curl -fsSL --max-time 10 -o "$file" "$ref" && [[ $(file -b --mime-type "$file") == image/* ]] || {
+			rm -f "$file"
+			echo "webapp-install: could not download an image from $ref" >&2
+			exit 1
+		}
+		echo "$name"
+	elif [[ -f $ref ]]; then
+		mkdir -p "$ICON_DIR"
+		cp "$ref" "$ICON_DIR/$name.${ref##*.}"
+		echo "$name"
+	else
+		echo "$ref"
+	fi
+}
+
+main() {
+	if [[ ${1:-} == --class ]]; then
+		(($# == 2)) || usage
+		window_class "$(normalize_url "$2")"
+		exit 0
+	fi
+	(($# >= 2 && $# <= 3)) || usage
+	local name=$1 url icon slug_name desktop
+	[[ $name != */* && -n $name ]] || {
+		echo "webapp-install: the name cannot contain '/': $name" >&2
+		exit 1
+	}
+	url=$(normalize_url "$2")
+	slug_name="webapp-$(slug "$name")"
+	icon=$(icon_for "${3:-}" "$slug_name")
+	desktop="$APPS_DIR/$slug_name.desktop"
+	# no Exec do .desktop, o % é código de campo: o da URL vai dobrado (%%)
+
+	mkdir -p "$APPS_DIR"
+	cat >"$desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=$name
+Comment=$name (web app)
+Exec=$HOME/.local/bin/webapp-launch ${url//%/%%}
+Icon=$icon
+Terminal=false
+StartupNotify=true
+StartupWMClass=$(window_class "$url")
+Categories=Network;WebBrowser;
+EOF
+	gtk-update-icon-cache -q "${ICON_DIR%/256x256/apps}" 2>/dev/null || true
+	echo "Created $desktop"
+	echo "Window class: $(window_class "$url")"
+}
+
+main "$@"
