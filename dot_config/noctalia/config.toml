@@ -59,11 +59,20 @@ transparency_mode = "solid"
 # Espaços iguais em volta (como nas capturas): topo da tela até a ilha = cantos
 # até a ilha = ilha até a janela = janela até a borda (gaps_out do Hyprland, 10).
 # A barra aparece em todas as telas, inclusive na TV.
+#
+# Ordem dos widgets do Omarchy (~/.config/omarchy/shell.json, 2026-12-13): só o
+# que se usa todo dia. Começo: launcher e workspaces. Centro: os indicadores
+# do que está acontecendo (gravação, lembrete, pomodoro; somem quando não há
+# nada), o relógio e o clima. Fim: tray, quem usa microfone, câmera ou captura
+# de tela (privacy, some sem uso), o status numa ilha só (bluetooth, volume e
+# rede, como o bloco da direita do Omarchy), notificações e sessão. Mídia e
+# área de transferência saíram (SUPER+M e SUPER+V). O widget de rede precisa
+# do NetworkManager
 [bar.default]
 position = "top"
-start    = ["launcher", "media", "weather"]
-center   = ["clock", "workspaces"]
-end      = ["pomodoro", "reminders", "recorder", "tray", "notifications", "clipboard", "bluetooth", "volume", "session"]
+start    = ["launcher", "workspaces"]
+center   = ["recorder", "reminders", "pomodoro", "clock", "weather"]
+end      = ["tray", "privacy", "group:status", "notifications", "session"]
 
 # fundo: nenhum (só as ilhas aparecem)
 background_opacity = 0.0
@@ -84,6 +93,14 @@ capsule_thickness  = 1.0        # a ilha ocupa a altura toda da barra
 capsule_fill       = "surface"  # fundo: o tom mais escuro do tema ("#000000" = preto puro)
 capsule_opacity    = 0.92
 capsule_foreground = "primary"  # texto e ícones na cor de destaque do tema
+
+# a ilha de status: os três ícones juntos numa cápsula, no mesmo estilo das outras
+[[bar.default.capsule_group]]
+id         = "status"
+members    = ["bluetooth", "volume", "network"]
+fill       = "surface"
+opacity    = 0.92
+foreground = "primary"
 
 # Indicador de workspaces: pílulas com o número (só nas com janela e na ativa),
 # a ativa mais larga e colorida.
