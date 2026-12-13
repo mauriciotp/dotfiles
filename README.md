@@ -71,7 +71,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── .chezmoitemplates/
 │   └── starship-palette.toml    paleta Catppuccin Mocha padrão do Starship
 ├── run_onchange_after_bat-cache.sh.tmpl   monta o cache de temas do bat
-├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty; vídeos: mpv)
+├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty; vídeos: mpv; imagens: imv; PDF: zathura)
 ├── run_onchange_after_es-de-theme.sh.tmpl  monta o tema Linear do ES-DE com os extras (Switch 2)
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
@@ -354,15 +354,18 @@ sudo pacman -S --needed \
   hyprland uwsm xdg-desktop-portal-hyprland noctalia wl-clipboard hyprpicker \
   ttf-jetbrains-mono-nerd mise 7zip fuse2 \
   tesseract tesseract-data-por tesseract-data-eng zbar gpu-screen-recorder slurp mpv \
-  steam lib32-nvidia-utils gamescope gamemode mangohud
+  steam lib32-nvidia-utils gamescope gamemode mangohud \
+  chromium imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr
 ```
+
+A última linha veio do Omarchy: `chromium` só para os webapps (`webapp-install`), `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`).
 
 Um ajudante para o AUR, o repositório da comunidade (paru), e os pacotes que só existem lá:
 
 ```sh
 sudo pacman -S --needed base-devel
 git clone https://aur.archlinux.org/paru.git /tmp/paru && (cd /tmp/paru && makepkg -si)
-paru -S fzf-tab heroic-games-launcher-bin
+paru -S fzf-tab heroic-games-launcher-bin localsend-bin   # localsend: enviar arquivos para o celular na rede local (Omarchy)
 ```
 
 Opcionais, para desenvolvimento:
@@ -798,7 +801,7 @@ Descubra a classe da janela com `hyprctl clients` (campo `class:`). As regras di
 - **Regra só daquele app** (workspace fixo, foco, tamanho): crie `hypr/hyprland/apps/<app>.lua` com `F.window(...)` e ponha o nome na lista do `hypr/hyprland.lua`.
 
 #### Trocar o app padrão de um tipo de arquivo
-O `xdg-open` (usado pelos apps em "abrir pasta", "abrir com o padrão" etc.) lê o `~/.config/mimeapps.list`. Esse arquivo fica fora do chezmoi, porque outros apps também o editam; as escolhas ficam no script `run_onchange_after_mime-defaults.sh`, uma linha `xdg-mime default <app>.desktop <tipo>` por tipo:
+O `xdg-open` (usado pelos apps em "abrir pasta", "abrir com o padrão" etc.) lê o `~/.config/mimeapps.list`. Esse arquivo fica fora do chezmoi, porque outros apps também o editam; as escolhas ficam no script `run_onchange_after_mime-defaults.sh`, uma linha `xdg-mime default <app>.desktop <tipo>` por tipo, ou `default_for <app>.desktop <regex>` para todos os tipos que o app declara:
 
 ```sh
 xdg-mime query filetype ARQUIVO            # o tipo (ex.: image/png)
