@@ -1,5 +1,6 @@
 -- Todos os atalhos, um bloco por contexto. A tecla fica escrita na própria bind.
--- Convenção (Omarchy), com os especiais no formato do Caelestia:
+-- Convenção (Omarchy), com os especiais no formato do Caelestia. As direções
+-- são hjkl ou setas, sempre as duas (ver "Foco, trocar..." mais abaixo):
 --   SUPER + tecla                janelas, workspaces e workspaces especiais (a tecla
 --                                abre o app do especial: SUPER+M = Spotify)
 --   SUPER + SHIFT + letra        abre um app que não vive num especial (letra em
@@ -31,13 +32,14 @@ local REPEATING = { repeating = true }
 local LOCKED_REPEATING = { locked = true, repeating = true }
 local MOUSE = { mouse = true }
 
--- As quatro direções: o nome no Hyprland, a tecla do Vim e a seta. Foco,
--- mover, trocar, redimensionar e grupos usam a mesma tabela.
+-- As quatro direções: o nome no Hyprland, a letra de direção do Hyprland
+-- (hl.get_monitor), a tecla do Vim e a seta. Foco, trocar, grupos e telas usam
+-- a mesma tabela.
 local DIRECTIONS = {
-	{ name = "left", vim = "h", arrow = "left", grow = { -1, 0 } },
-	{ name = "down", vim = "j", arrow = "down", grow = { 0, 1 } },
-	{ name = "up", vim = "k", arrow = "up", grow = { 0, -1 } },
-	{ name = "right", vim = "l", arrow = "right", grow = { 1, 0 } },
+	{ name = "left", short = "l", vim = "h", arrow = "left" },
+	{ name = "down", short = "d", vim = "j", arrow = "down" },
+	{ name = "up", short = "u", vim = "k", arrow = "up" },
+	{ name = "right", short = "r", vim = "l", arrow = "right" },
 }
 
 -- ===== Apps =====
@@ -85,9 +87,10 @@ bind(
 	"Special: move window to scratchpad",
 	hl.dsp.window.move({ workspace = "special:scratch", follow = false })
 )
--- tira a janela do especial e a põe no workspace normal em foco (Caelestia)
+-- tira a janela do especial e a põe no workspace normal em foco (Caelestia).
+-- Era SUPER+CTRL+SHIFT+↓, que agora leva a janela para a tela de baixo (Omarchy)
 bind(
-	"SUPER + CTRL + SHIFT + down",
+	"SUPER + SHIFT + S",
 	"Special: move window out to the workspace",
 	hl.dsp.window.move({ workspace = "e+0" })
 )
@@ -378,22 +381,40 @@ bind(
 	end)
 )
 
--- Foco, mover, trocar e redimensionar: hjkl e setas fazem o mesmo, com os
--- mesmos modificadores. Redimensionar vai em % do tamanho da janela
--- (Caelestia): segure SUPER+ALT+direção.
-local step = vars.resize_percent
+-- Foco, trocar, grupos e telas: hjkl e setas fazem o mesmo, com os mesmos
+-- modificadores, na convenção do Omarchy (default/hypr/bindings/tiling.lua):
+--   SUPER + dir                foca a janela vizinha
+--   SUPER + SHIFT + dir        troca de lugar com ela
+--   SUPER + ALT + dir          entra no grupo vizinho
+--   SUPER + CTRL + h/l         aba anterior/próxima do grupo
+--   SUPER + SHIFT + CTRL + dir leva a janela para a tela daquele lado
+--   SUPER + SHIFT + ALT + dir  leva o workspace para a tela daquele lado
+-- Redimensionar fica no SUPER+menos/igual (abaixo), como no Omarchy.
 for _, dir in ipairs(DIRECTIONS) do
 	---@param mods string
 	local function keys(mods)
 		return { mods .. dir.vim, mods .. dir.arrow }
 	end
-	local resize = F.resize_active_window(dir.grow[1] * step, dir.grow[2] * step)
 	bind(keys("SUPER + "), "Window: focus " .. dir.name, hl.dsp.focus({ direction = dir.name }))
-	bind(keys("SUPER + SHIFT + "), "Window: move " .. dir.name, hl.dsp.window.move({ direction = dir.name }))
-	bind(keys("SUPER + CTRL + "), "Window: swap " .. dir.name, hl.dsp.window.swap({ direction = dir.name }))
-	bind(keys("SUPER + ALT + "), "Window: resize " .. dir.name, resize, REPEATING)
+	bind(keys("SUPER + SHIFT + "), "Window: swap " .. dir.name, hl.dsp.window.swap({ direction = dir.name }))
+	bind(
+		keys("SUPER + ALT + "),
+		"Group: move window into the group " .. dir.name,
+		hl.dsp.window.move({ into_group = dir.name })
+	)
+	bind(keys("SUPER + SHIFT + CTRL + "), "Monitor: move window to the screen " .. dir.name, function()
+		W.move_window_to_direction(dir.short)
+	end)
+	bind(keys("SUPER + SHIFT + ALT + "), "Monitor: move workspace to the screen " .. dir.name, function()
+		W.move_to_direction(dir.short)
+	end)
 end
--- SUPER+menos/igual na largura, SUPER+SHIFT+menos/igual na altura (Omarchy)
+bind({ "SUPER + CTRL + h", "SUPER + CTRL + left" }, "Group: previous tab", hl.dsp.group.prev())
+bind({ "SUPER + CTRL + l", "SUPER + CTRL + right" }, "Group: next tab", hl.dsp.group.next())
+
+-- SUPER+menos/igual na largura, SUPER+SHIFT+menos/igual na altura (Omarchy),
+-- em % do tamanho da janela (Caelestia)
+local step = vars.resize_percent
 bind("SUPER + minus", "Window: narrower", F.resize_active_window(-step, 0), REPEATING)
 bind("SUPER + equal", "Window: wider", F.resize_active_window(step, 0), REPEATING)
 bind("SUPER + SHIFT + minus", "Window: shorter", F.resize_active_window(0, -step), REPEATING)
@@ -411,15 +432,8 @@ bind("SUPER + ALT + G", "Group: take window out", hl.dsp.window.move({ out_of_gr
 bind("SUPER + CTRL + G", "Group: lock/unlock", hl.dsp.group.lock({ action = "toggle" }))
 bind("SUPER + ALT + SHIFT + Tab", "Group: previous tab", hl.dsp.group.prev())
 bind("SUPER + ALT + Tab", "Group: next tab", hl.dsp.group.next())
--- entrar no grupo vizinho (Omarchy): SUPER+CTRL+SHIFT+hjkl. Só hjkl: a seta
--- para baixo nessa combinação tira a janela do especial
-for _, dir in ipairs(DIRECTIONS) do
-	bind(
-		"SUPER + CTRL + SHIFT + " .. dir.vim,
-		"Group: move window into the group " .. dir.name,
-		hl.dsp.window.move({ into_group = dir.name })
-	)
-end
+-- entrar no grupo vizinho e trocar de aba por direção: no laço das direções
+-- (SUPER+ALT+hjkl e SUPER+CTRL+h/l)
 
 -- ===== Workspaces e monitores (veja utils/workspaces.lua) =====
 -- SUPER + 1…0: workspace da tela em foco (a tecla 0 é o 10);
@@ -460,10 +474,12 @@ bind({ "SUPER + SHIFT + Page_Up", "SUPER + ALT + mouse_up" }, "Workspace: move w
 	W.move_by(-1, true)
 end)
 
--- Monitores (O = output). "A outra" é a próxima na ordem das telas do
+-- Monitores (O = output; CTRL+ALT+Tab do Omarchy também foca a próxima). Por
+-- direção, no laço das direções (SUPER+SHIFT+CTRL e SUPER+SHIFT+ALT + hjkl).
+-- "A outra" é a próxima na ordem das telas do
 -- variables.lua (screens.order), a mesma do SUPER+ALT+número e do SUPER+CTRL+O
 -- (W.next_screen); o "+1" do Hyprland seguiria a ordem de conexão
-bind("SUPER + O", "Monitor: focus the other", function()
+bind({ "SUPER + O", "CTRL + ALT + Tab" }, "Monitor: focus the other", function()
 	local m = W.next_screen()
 	if m then
 		hl.dispatch(hl.dsp.focus({ monitor = m.name }))

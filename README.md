@@ -234,7 +234,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
   | CTRL+SHIFT+Escape | `sysmon` | btop |
   | SUPER+\` (crase) | `console` | Claude no `~/SecondBrain`, num painel de meia tela logo abaixo da barra (a mesma margem das janelas) (uma janela: faixa 2:1 centralizada; duas: largura toda, com as margens das outras janelas). Para perguntas rápidas e notas de estudo sem sair do que está fazendo; SUPER+SHIFT+\` manda outra janela para ele. `hypr/hyprland/apps/console.lua`, do Omarchy |
 
-  Para tirar uma janela do especial e pô-la no workspace normal: **SUPER+CTRL+SHIFT+↓**.
+  Para tirar uma janela do especial e pô-la no workspace normal: **SUPER+SHIFT+S**.
 - **Discord (SUPER+SHIFT+D) e Obsidian (SUPER+SHIFT+O)** são janelas normais: a tecla abre o app ou vai até a janela dele, onde ela estiver (`launch-or-focus`).
 - **A TV começa desligada no Hyprland** porque, em espera, ela continua "conectada" pelo HDMI. **SUPER+ALT+O** (`tv-toggle`) a liga e desliga; ela é uma tela como as outras. Ao desligar, os workspaces dela com janelas vão para o monitor, aparecem como "TV 3" e voltam quando ela religa. Um reload da config não a desliga.
 - **Jogos** abrem no **10 da tela em foco** (SUPER+0), um workspace só deles: no monitor o 10, na TV o 10 dela (id 20). Eles ganham VRR (taxa de atualização variável), permissão de tearing e tela que não apaga. O VRR (e o direct scanout) só vale para quem é reconhecido como jogo já na abertura: as classes da lista e o Lichii, que é marcado como jogo desde a abertura e só liga o VRR em tela cheia, com o jogo rodando. Os nativos da Steam, reconhecidos depois, ficam sem ele. Em tela cheia, o mouse não sai da tela do jogo (menos no gamescope).
@@ -261,7 +261,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+ALT+Return | terminal já no tmux (sessão `main`) |
 | SUPER+Space | launcher do Noctalia |
 | SUPER+SHIFT+B / F / N | navegador (sempre janela nova) / yazi / Neovim |
-| SUPER+S / M | especiais: scratchpad / Spotify (veja Workspaces) |
+| SUPER+S / M | especiais: scratchpad / Spotify (veja Workspaces); SUPER+ALT+S manda a janela para o scratchpad, SUPER+SHIFT+S a tira do especial |
 | SUPER+SHIFT+D / O | Discord / Obsidian (abre ou vai até a janela) |
 | CTRL+SHIFT+Escape | especial do btop |
 | SUPER+\` (crase) | console do Claude (meia tela, logo abaixo da barra) |
@@ -276,12 +276,13 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+P / ALT+P | pop-out que vai e volta (flutua, fixa em todos os workspaces) / pop-out pequeno no canto. A janela fixada tem a borda na cor secundária do tema |
 | SUPER+ALT+Space | alterna o foco entre janelas em tiling e flutuantes (de novo nas flutuantes: a próxima) |
 | SUPER+Z / X (segurando) | mover / redimensionar a janela com o mouse, sem botão |
-| SUPER+hjkl ou setas | focar a janela vizinha; com SHIFT, mover; com CTRL, trocar de lugar; com ALT, redimensionar (hjkl e setas fazem sempre o mesmo) |
+| SUPER+hjkl ou setas | focar a janela vizinha; com SHIFT, trocar de lugar; com ALT, entrar no grupo vizinho; com SHIFT+CTRL, levar a janela para a tela daquele lado; com SHIFT+ALT, levar o workspace (mesmo número) para a tela daquele lado. Convenção do Omarchy, com hjkl e setas fazendo sempre o mesmo |
+| SUPER+−/= | estreitar/alargar a janela; com SHIFT, mais baixa/mais alta (10% por toque, segure para repetir) |
 | SUPER+\\ | layout do workspace em foco: dwindle (divide ao meio) ↔ scrolling (colunas lado a lado; as que não cabem ficam fora da tela, e o foco desliza até elas). A escolha fica salva por tela e número em `~/.local/state/hypr/workspace-layouts` e volta depois de reiniciar. No scrolling, SUPER+; e SUPER+' estreitam e alargam a coluna em 10%, e SUPER+Y alterna a largura entre 1/3, 1/2, 2/3 e a tela inteira; no dwindle, são a proporção e a direção da divisão, e não fazem nada com uma janela só (antes davam erro) |
-| SUPER+G | grupo (abas numa área): liga/desliga; SUPER+ALT+Tab / SUPER+ALT+SHIFT+Tab troca de aba; SUPER+CTRL+SHIFT+hjkl põe a janela no grupo vizinho |
+| SUPER+G | grupo (abas numa área): liga/desliga; SUPER+CTRL+h/l (ou ←/→) e SUPER+ALT+Tab / SUPER+ALT+SHIFT+Tab trocam de aba; SUPER+ALT+hjkl põe a janela no grupo vizinho |
 | SUPER+1…0 | workspace; com SHIFT, leva a janela junto; com CTRL, manda a janela e fica |
 | SUPER+Tab ou Page_Down | próximo workspace do monitor |
-| SUPER+O, SUPER+ALT+O | focar a outra tela (SUPER+CTRL+SHIFT+O leva a janela; com três telas, a próxima na ordem de `screens.order`, como no SUPER+ALT+número); ligar/desligar a TV |
+| SUPER+O ou CTRL+ALT+Tab, SUPER+ALT+O | focar a outra tela (SUPER+CTRL+SHIFT+O leva a janela; com três telas, a próxima na ordem de `screens.order`, como no SUPER+ALT+número); ligar/desligar a TV |
 | SUPER+CTRL+O | levar o workspace ao mesmo número na outra tela (o 3 do monitor vira o 3 da TV); se ele estiver ocupado, as janelas trocam de lugar |
 | SUPER+N | central de controle do Noctalia (SUPER+CTRL+A: áudio; SUPER+CTRL+B: bluetooth). Pelo atalho, abre na posição de sempre; pelo clique num widget da barra (relógio, clima, mídia, notificações, bluetooth, volume, sessão, lembrete, pomodoro), o painel desce logo abaixo do widget. O launcher e a área de transferência, seletores de digitar, ficam sempre no meio da tela |
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |

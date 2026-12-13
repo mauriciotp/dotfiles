@@ -408,19 +408,21 @@ function W.move_by(delta, follow)
 	W.move((slot - 1 + delta) % SLOTS + 1, follow)
 end
 
---- Leva o workspace em foco para o mesmo número na próxima tela, e você vai
---- junto (SUPER+CTRL+O): o 3 do monitor vira o 3 da TV (id 13). Se o 3 da TV
+--- Leva o workspace em foco para o mesmo número na próxima tela (SUPER+CTRL+O)
+--- ou na tela de uma direção (SUPER+SHIFT+ALT+hjkl, W.move_to_direction), e
+--- você vai junto: o 3 do monitor vira o 3 da TV (id 13). Se o 3 da TV
 --- já tem janelas, as dos dois trocam de lugar. O workspace.move do Hyprland
 --- levaria o id 3 para a TV: lá ficariam dois "3", o SUPER+3 iria ao outro, e
 --- a próxima passada (place) o traria de volta ao monitor, que é o dono.
-function W.move_to_other()
+---@param target? HL.Monitor a tela de destino; sem ela, a próxima na ordem
+function W.move_to_other(target)
 	local ws = hl.get_active_workspace()
 	local from = ws and ws.id
 	if not (from and is_regular(ws)) then
 		return
 	end
 	local list = W.blocks()
-	local target = next_screen(hl.get_active_monitor(), list)
+	target = target or next_screen(hl.get_active_monitor(), list)
 	if not target then
 		return
 	end
@@ -448,6 +450,39 @@ function W.move_to_other()
 	hl.dispatch(hl.dsp.focus({ workspace = tostring(to) }))
 	place(to, list)
 	place(from, list)
+end
+
+--- A tela na direção ("l", "r", "u", "d") da tela em foco, como o
+--- hl.get_monitor do Omarchy (monitor-workspaces.lua). nil se não há tela lá:
+--- o Hyprland mostraria um erro na tela ao mover para o nada
+---@param dir string
+---@return HL.Monitor?
+local function screen_at(dir)
+	local m = hl.get_monitor(dir)
+	local active = hl.get_active_monitor()
+	if m and not (active and m.name == active.name) then
+		return m
+	end
+end
+
+--- Workspace em foco para a tela da direção, no mesmo número
+--- (SUPER+SHIFT+ALT+hjkl; Omarchy, o.workspaces.move_to_monitor)
+---@param dir string
+function W.move_to_direction(dir)
+	local m = screen_at(dir)
+	if m then
+		W.move_to_other(m)
+	end
+end
+
+--- Janela em foco para o workspace que a tela da direção mostra, e o foco vai
+--- junto (SUPER+SHIFT+CTRL+hjkl; Omarchy, o.workspaces.move_window_to_monitor)
+---@param dir string
+function W.move_window_to_direction(dir)
+	local m = screen_at(dir)
+	if m then
+		hl.dispatch(hl.dsp.window.move({ monitor = m.name }))
+	end
 end
 
 ---@alias ScreenRole "tv"|"monitor"|"here"
