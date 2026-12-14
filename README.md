@@ -355,7 +355,16 @@ sudo pacman -S --needed \
   ttf-jetbrains-mono-nerd mise 7zip fuse2 \
   tesseract tesseract-data-por tesseract-data-eng zbar gpu-screen-recorder slurp mpv \
   steam lib32-nvidia-utils gamescope gamemode mangohud \
+  pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber bluez bluez-utils polkit \
+  noto-fonts noto-fonts-cjk noto-fonts-emoji xdg-user-dirs xdg-desktop-portal-gtk \
   chromium imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr
+```
+
+As duas linhas antes da última são a base do desktop, que o `pacstrap` não traz: som (PipeWire, com as camadas para apps de ALSA, PulseAudio e JACK), Bluetooth (o widget do Noctalia), `polkit` (pedidos de senha de administrador nos apps), fontes com acentos, japonês/chinês e emoji, as pastas `~/Documents`, `~/Downloads`… (`xdg-user-dirs`) e a janela de "Abrir arquivo" dos apps (`xdg-desktop-portal-gtk`; o portal do Hyprland não tem uma). Depois de instalar:
+
+```sh
+sudo systemctl enable --now bluetooth.service
+xdg-user-dirs-update
 ```
 
 A última linha veio do Omarchy: `chromium` só para os webapps (`webapp-install`), `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`).
