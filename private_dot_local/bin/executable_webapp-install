@@ -1,6 +1,6 @@
 #!/bin/bash
 # Cria um webapp: um atalho no launcher (.desktop) que abre o site numa janela
-# própria do Chromium (webapp-launch). O ícone pode ser uma URL de imagem, um
+# própria do Google Chrome (webapp-launch). O ícone pode ser uma URL de imagem, um
 # arquivo ou o nome de um ícone do tema; sem ícone, usa o do navegador.
 # Uso: webapp-install <nome> <url> [ícone]
 #      webapp-install --class <url>   só mostra a classe da janela (para regras
@@ -19,7 +19,7 @@ usage() {
 	exit 1
 }
 
-# Sem esquema, https. Só http(s): o --app do Chromium roda javascript: e file:
+# Sem esquema, https. Só http(s): o --app do Chrome roda javascript: e file:
 # como documento (Omarchy)
 normalize_url() {
 	local url=$1
@@ -31,7 +31,8 @@ normalize_url() {
 	printf '%s' "$url"
 }
 
-# A classe que o Chromium dá à janela do --app: chrome-<host>_<caminho>-Default,
+# A classe que o Chrome (e todo navegador Chromium) dá à janela do --app:
+# chrome-<host>_<caminho>-Default,
 # com as barras do caminho viradas "_" (omarchy-webapp-window-class)
 window_class() {
 	local address=${1#*://} host path
@@ -52,7 +53,7 @@ slug() {
 icon_for() {
 	local ref=$1 name=$2 file
 	if [[ -z $ref ]]; then
-		echo chromium
+		echo google-chrome
 	elif [[ $ref =~ ^https?:// ]]; then
 		mkdir -p "$ICON_DIR"
 		file="$ICON_DIR/$name.png"

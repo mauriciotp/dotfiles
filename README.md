@@ -147,7 +147,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `update-larp` | atualiza o Larp para o build de Linux mais novo do canal do `linux.env` (`stable` ou `test`, com as RCs), baixado de git.larpcity.xyz: zip Linux FULL conferido pelo sha256 das notas e do espelho no GitHub, pasta nova no lugar da antiga (guardada como `larp-vX.Y.Z`), `controls.ini` copiado (se existir), cópias do DLSS em dia; o pacote fica como veio ([Recomps](#8-recomps-opcional)) | `update-larp --check` (só compara e mostra o rótulo do cache), depois `update-larp` |
 | `capture-text` | texto (OCR, `tesseract` em português e inglês) ou QR code (`zbarimg`, com `--qr`) de uma região, para o clipboard; recebe a imagem do seletor de região do Noctalia | **SUPER+CTRL+X** (texto), **SUPER+CTRL+SHIFT+X** (QR); `capture-text < print.png`. Pacotes: `tesseract tesseract-data-por tesseract-data-eng zbar` |
 | `timer` | lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal ou o Noctalia fecharem) | `timer 25 "Pausa"`, `timer show`, `timer cancel <unidade>`, `timer clear`; **SUPER+CTRL+R** abre o painel do plugin `mauriciotp/reminders` |
-| `webapp-install`, `webapp-launch` | **webapp**: um atalho no launcher que abre um site numa janela própria do **Chromium** (`--app`, sem abas), como no Omarchy. O Chromium fica só para os webapps; o Firefox continua o navegador | `webapp-install WhatsApp web.whatsapp.com <url-do-ícone>`; `webapp-install --class <url>` mostra a classe da janela, para regras e para um atalho com o launch-or-focus (`apps` em `variables.lua`). Pacote: `chromium` |
+| `webapp-install`, `webapp-launch` | **webapp**: um atalho no launcher que abre um site numa janela própria do **Google Chrome** (`--app`, sem abas), como no Omarchy. O Chrome fica só para os webapps (o Firefox não tem o `--app`); o Firefox continua o navegador | `webapp-install WhatsApp web.whatsapp.com <url-do-ícone>`; `webapp-install --class <url>` mostra a classe da janela, para regras e para um atalho com o launch-or-focus (`apps` em `variables.lua`). Pacote: `google-chrome` (AUR) |
 | `tui-install` | **TUI**: um atalho no launcher para um programa de terminal, no Ghostty. `float` usa a classe `com.mauricio.float` (flutua em 60% × 70%); `tile` dá a classe `com.mauricio.tui.<nome>` | `tui-install Lazydocker lazydocker tile` |
 | `webapp-remove` | apaga um webapp ou TUI criado pelos dois acima; sem nome, lista os que existem | `webapp-remove WhatsApp`, `webapp-remove` |
 | `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e volta o último papel de parede usado com ele (na primeira vez, um sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/`: `catppuccin`, `nord`, `rose-pine`...); aponta o seletor de papel de parede para essa pasta; remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
@@ -357,7 +357,7 @@ sudo pacman -S --needed \
   steam lib32-nvidia-utils libva-nvidia-driver gamescope gamemode mangohud \
   pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber bluez bluez-utils polkit \
   noto-fonts noto-fonts-cjk noto-fonts-emoji xdg-user-dirs xdg-desktop-portal-gtk openssh \
-  chromium imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr
+  imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr
 ```
 
 O `libva-nvidia-driver` é a aceleração de vídeo (VA-API) na NVIDIA, que o `~/.config/uwsm/env` liga (`LIBVA_DRIVER_NAME=nvidia`): sem ele, navegadores e o mpv decodificam vídeo na CPU. As duas linhas antes da última são a base do desktop, que o `pacstrap` não traz: som (PipeWire, com as camadas para apps de ALSA, PulseAudio e JACK), Bluetooth (o widget do Noctalia), `polkit` (pedidos de senha de administrador nos apps), fontes com acentos, japonês/chinês e emoji, as pastas `~/Documents`, `~/Downloads`… (`xdg-user-dirs`) a janela de "Abrir arquivo" dos apps (`xdg-desktop-portal-gtk`; o portal do Hyprland não tem uma) e o `openssh` (o `ssh` e o agente que guarda a senha da chave: o `~/.config/uwsm/env` aponta o `SSH_AUTH_SOCK` para o socket dele). Depois de instalar:
@@ -368,14 +368,14 @@ systemctl --user enable --now ssh-agent.socket
 xdg-user-dirs-update
 ```
 
-A última linha veio do Omarchy: `chromium` só para os webapps (`webapp-install`), `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`).
+A última linha veio do Omarchy: `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`).
 
 Um ajudante para o AUR, o repositório da comunidade (paru), e os pacotes que só existem lá:
 
 ```sh
 sudo pacman -S --needed base-devel
 git clone https://aur.archlinux.org/paru.git /tmp/paru && (cd /tmp/paru && makepkg -si)
-paru -S fzf-tab heroic-games-launcher-bin localsend-bin   # localsend: enviar arquivos para o celular na rede local (Omarchy)
+paru -S fzf-tab heroic-games-launcher-bin localsend-bin google-chrome   # localsend: enviar arquivos para o celular na rede local; google-chrome: só para os webapps (Omarchy)
 ```
 
 Opcionais, para desenvolvimento:

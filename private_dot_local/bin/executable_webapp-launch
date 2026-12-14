@@ -1,27 +1,28 @@
 #!/bin/bash
-# Abre um site como app: janela própria do Chromium, sem abas nem barra de
-# endereço (--app). Os webapps usam o Chromium e o resto continua no Firefox
-# (decisão de 2026-12-13). A classe da janela é a do webapp-class, para as
-# regras do Hyprland e o launch-or-focus.
-# Uso: webapp-launch <url> [opções do chromium...]
+# Abre um site como app: janela própria do Google Chrome, sem abas nem barra de
+# endereço (--app, que o Firefox não tem). Os webapps usam o Chrome e o resto
+# continua no Firefox (decisão de 2026-12-14; antes era o Chromium). A classe
+# da janela é a do webapp-class, para as regras do Hyprland e o
+# launch-or-focus.
+# Uso: webapp-launch <url> [opções do chrome...]
 # Baseado no omarchy-launch-webapp (github.com/omacom/omarchy).
 set -euo pipefail
 
 (($# >= 1)) || {
-	echo "Usage: webapp-launch <url> [chromium options...]" >&2
+	echo "Usage: webapp-launch <url> [chrome options...]" >&2
 	exit 1
 }
 
 url=$1
 shift
 
-command -v chromium >/dev/null || {
-	notify-send -a "Web apps" -u critical "Web apps need Chromium" "Install it with: sudo pacman -S chromium"
+command -v google-chrome-stable >/dev/null || {
+	notify-send -a "Web apps" -u critical "Web apps need Google Chrome" "Install it with: paru -S google-chrome"
 	exit 1
 }
 
 # Dentro da sessão uwsm, cada app vira uma unidade do systemd (como no launch-or-focus)
 if command -v uwsm >/dev/null && uwsm check is-active >/dev/null 2>&1; then
-	exec setsid uwsm app -- chromium --app="$url" "$@" >/dev/null 2>&1 </dev/null
+	exec setsid uwsm app -- google-chrome-stable --app="$url" "$@" >/dev/null 2>&1 </dev/null
 fi
-exec setsid chromium --app="$url" "$@" >/dev/null 2>&1 </dev/null
+exec setsid google-chrome-stable --app="$url" "$@" >/dev/null 2>&1 </dev/null
