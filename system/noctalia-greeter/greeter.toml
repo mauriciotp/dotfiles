@@ -15,8 +15,11 @@
 
 [session]
 # "Name=" do .desktop. A entrada do uwsm, e não a "Hyprland" simples: o
-# Noctalia e os apps sobem pelo uwsm (hypr/hyprland/execs.lua)
-default = "Hyprland (uwsm-managed)"
+# Noctalia e os apps sobem pelo uwsm (hypr/hyprland/execs.lua). A versão
+# "quiet" é a do repositório (system/wayland-sessions/): o mesmo comando, com a
+# saída do uwsm no journal em vez da tela. A do pacote, "Hyprland
+# (uwsm-managed)", fica no menu como reserva
+default = "Hyprland (uwsm, quiet)"
 
 [user]
 # abre direto no passo da senha deste usuário (Esc volta à lista)

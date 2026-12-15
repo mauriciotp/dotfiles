@@ -1,0 +1,17 @@
+# Sessão do Hyprland para o Noctalia Greeter: a mesma do pacote
+# (/usr/share/wayland-sessions/hyprland-uwsm.desktop, do hyprland), com o
+# systemd-cat na frente. O greetd roda a sessão no console do tty1, e sem ele a
+# saída do uwsm ("Selected compositor ID: ...") aparece na tela entre o login e
+# o primeiro quadro do Hyprland. Com ele, vai para o journal:
+#   journalctl --user -b -t hyprland-session
+# Ideia do Omarchy (default/splash/login-session). Não vai para ~: instala com
+# sudo em /usr/local/share/wayland-sessions/ (README, seção 10 da instalação),
+# que o greeter lê junto com /usr/share. A sessão do pacote continua no menu
+# do greeter, como reserva.
+[Desktop Entry]
+Name=Hyprland (uwsm, quiet)
+Comment=Hyprland via uwsm, with the session output sent to the journal
+Exec=systemd-cat --identifier=hyprland-session uwsm start -e -D Hyprland hyprland.desktop
+TryExec=uwsm
+DesktopNames=Hyprland
+Type=Application

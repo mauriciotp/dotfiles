@@ -75,6 +75,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty; vídeos: mpv; imagens: imv; PDF: zathura)
 ├── run_onchange_after_es-de-theme.sh.tmpl  monta o tema Linear do ES-DE com os extras (Switch 2)
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
+├── system/wayland-sessions/hyprland-uwsm-quiet.desktop   sessão do greeter com a saída do uwsm no journal; idem
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
 ├── ES-DE/theme-extras/          ~/ES-DE: logo, arte e metadados que faltam no tema Linear (Switch 2)
 ├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh, ajustes do Omarchy)
@@ -600,6 +601,10 @@ sudo noctalia-greeter-apply-appearance --setup-system
 sudo install -m 0640 -o greeter -g greeter \
   ~/.local/share/chezmoi/system/noctalia-greeter/greeter.toml /var/lib/noctalia-greeter/greeter.toml
 
+# a sessão que o greeter abre (o default do greeter.toml): a do uwsm, com a saída no journal
+sudo install -Dm 0644 ~/.local/share/chezmoi/system/wayland-sessions/hyprland-uwsm-quiet.desktop \
+  /usr/local/share/wayland-sessions/hyprland-uwsm-quiet.desktop
+
 # Sync sem senha (só a ação restrita de aparência, via Polkit)
 sudo noctalia-greeter passwordless-sync enable "$USER"
 
@@ -631,6 +636,8 @@ NOCTALIA_GREETER_STATE_DIR=/tmp/greeter-teste GREETER_BIN=/usr/bin/noctalia-gree
 ```
 
 O aviso "Login service is unavailable" é só da prévia (sem o greetd). A janela se chama `WL-1`: renomeie para ela as entradas `[appearance.wallpapers.DP-2]`.
+
+**Sessão silenciosa:** o greetd abre a sessão no console do tty1. Com a sessão do pacote (`Hyprland (uwsm-managed)`), a saída do `uwsm start` ("Selected compositor ID: ...") aparece na tela entre o login e o Hyprland. A do repositório, `Hyprland (uwsm, quiet)`, é o mesmo comando com `systemd-cat` na frente, como o `login-session` do Omarchy: a saída vai para o journal (`journalctl --user -b -t hyprland-session`). O greeter lê as sessões de `/usr/local/share/wayland-sessions/` e de `/usr/share/wayland-sessions/`, então a do pacote continua no menu como reserva.
 
 **Mudar a config:** edite o `greeter.toml` do repositório, rode o `install` acima de novo e `sudo systemctl restart greetd` (fora da sessão: ele derruba o login atual). **Se o login quebrar:** Ctrl+Alt+F2, entre e rode `sudo systemctl disable --now greetd` (e `sudo systemctl enable getty@tty1`, se o tiver desligado); no próximo boot volta o login de texto no tty1. Logs: `journalctl -b -u greetd`.
 
