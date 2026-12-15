@@ -53,6 +53,7 @@ Se estiver perdido, vá direto para [Manutenção: o ciclo básico](#o-ciclo-bá
 | Prompt | **Starship** | prompt do Omarchy, de uma linha: as 2 últimas pastas, a branch em itálico, o status do git em símbolos e `❯`, na cor ciano do tema |
 | Editor | **Neovim** + LazyVim | tema do sistema: o plugin do mesmo tema do Noctalia, fundo transparente (veja Temas) |
 | Ferramentas de terminal | fzf, fd, bat, eza, zoxide, yazi, lazygit, ripgrep | busca, preview, `ls`, `cd` inteligente, arquivos, git |
+| Arquivos (gráfico) | **Luciole** | gerenciador de arquivos do Noctalia, para quando o mouse é mais prático que o yazi; abre pelo launcher (`luciole` ou `luciole <pasta>` no terminal) |
 | Linguagens | **mise** | Go (latest) e Node (LTS) |
 | Jogos | Steam, Heroic, gamescope, gamemode, MangoHud, GE-Proton | jogos no workspace atual, por cima da Steam (com o Big Picture ou o ES-DE, no 10 da tela), Big Picture onde você pedir, HDR na TV |
 
@@ -357,7 +358,7 @@ sudo pacman -S --needed \
   steam lib32-nvidia-utils libva-nvidia-driver gamescope gamemode mangohud \
   pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber bluez bluez-utils polkit \
   noto-fonts noto-fonts-cjk noto-fonts-emoji xdg-user-dirs xdg-desktop-portal-gtk openssh \
-  imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr
+  imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr luciole
 ```
 
 O `libva-nvidia-driver` é a aceleração de vídeo (VA-API) na NVIDIA, que o `~/.config/uwsm/env` liga (`LIBVA_DRIVER_NAME=nvidia`): sem ele, navegadores e o mpv decodificam vídeo na CPU. As duas linhas antes da última são a base do desktop, que o `pacstrap` não traz: som (PipeWire, com as camadas para apps de ALSA, PulseAudio e JACK), Bluetooth (o widget do Noctalia), `polkit` (pedidos de senha de administrador nos apps), fontes com acentos, japonês/chinês e emoji, as pastas `~/Documents`, `~/Downloads`… (`xdg-user-dirs`) a janela de "Abrir arquivo" dos apps (`xdg-desktop-portal-gtk`; o portal do Hyprland não tem uma) e o `openssh` (o `ssh` e o agente que guarda a senha da chave: o `~/.config/uwsm/env` aponta o `SSH_AUTH_SOCK` para o socket dele). Depois de instalar:
@@ -368,7 +369,7 @@ systemctl --user enable --now ssh-agent.socket
 xdg-user-dirs-update
 ```
 
-A última linha veio do Omarchy: `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`).
+A última linha veio do Omarchy: `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`). No fim dela, o `luciole`: o gerenciador de arquivos gráfico do próprio Noctalia (repositório extra), ao lado do yazi, que continua o do terminal e o do SUPER+SHIFT+F.
 
 Um ajudante para o AUR, o repositório da comunidade (paru), e os pacotes que só existem lá:
 
