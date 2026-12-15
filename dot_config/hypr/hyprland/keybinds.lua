@@ -1,6 +1,6 @@
 -- Todos os atalhos, um bloco por contexto. A tecla fica escrita na própria bind.
 -- Convenção (Omarchy), com os especiais no formato do Caelestia. As direções
--- são hjkl ou setas, sempre as duas (ver "Foco, trocar..." mais abaixo):
+-- são hjkl ou setas, sempre as duas (ver "Foco, mover..." mais abaixo):
 --   SUPER + tecla                janelas, workspaces e workspaces especiais (a tecla
 --                                abre o app do especial: SUPER+M = Spotify)
 --   SUPER + SHIFT + letra        abre um app que não vive num especial (letra em
@@ -33,7 +33,7 @@ local LOCKED_REPEATING = { locked = true, repeating = true }
 local MOUSE = { mouse = true }
 
 -- As quatro direções: o nome no Hyprland, a letra de direção do Hyprland
--- (hl.get_monitor), a tecla do Vim e a seta. Foco, trocar, grupos e telas usam
+-- (hl.get_monitor), a tecla do Vim e a seta. Foco, mover, grupos e telas usam
 -- a mesma tabela.
 local DIRECTIONS = {
 	{ name = "left", short = "l", vim = "h", arrow = "left" },
@@ -381,10 +381,13 @@ bind(
 	end)
 )
 
--- Foco, trocar, grupos e telas: hjkl e setas fazem o mesmo, com os mesmos
--- modificadores, na convenção do Omarchy (default/hypr/bindings/tiling.lua):
+-- Foco, mover, grupos e telas: hjkl e setas fazem o mesmo, com os mesmos
+-- modificadores, na convenção do Omarchy (default/hypr/bindings/tiling.lua),
+-- menos o SHIFT: lá ele troca de lugar com a vizinha; aqui move a janela, como
+-- no Caelestia e no end4 (e como era antes). Mover cobre a troca e ainda leva a
+-- janela para outro canto do layout:
 --   SUPER + dir                foca a janela vizinha
---   SUPER + SHIFT + dir        troca de lugar com ela
+--   SUPER + SHIFT + dir        move a janela naquela direção
 --   SUPER + ALT + dir          entra no grupo vizinho
 --   SUPER + CTRL + h/l         aba anterior/próxima do grupo
 --   SUPER + SHIFT + CTRL + dir leva a janela para a tela daquele lado
@@ -396,7 +399,7 @@ for _, dir in ipairs(DIRECTIONS) do
 		return { mods .. dir.vim, mods .. dir.arrow }
 	end
 	bind(keys("SUPER + "), "Window: focus " .. dir.name, hl.dsp.focus({ direction = dir.name }))
-	bind(keys("SUPER + SHIFT + "), "Window: swap " .. dir.name, hl.dsp.window.swap({ direction = dir.name }))
+	bind(keys("SUPER + SHIFT + "), "Window: move " .. dir.name, hl.dsp.window.move({ direction = dir.name }))
 	bind(
 		keys("SUPER + ALT + "),
 		"Group: move window into the group " .. dir.name,
