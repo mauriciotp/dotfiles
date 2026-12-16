@@ -194,6 +194,14 @@ type = "mauriciotp/reminders:indicator"
 [widget.pomodoro]
 type = "mauriciotp/pomodoro:widget"
 
+# Volume e rede só com o ícone, como no Omarchy: a porcentagem e o nome da
+# rede ficam no painel do clique
+[widget.volume]
+show_label = false
+
+[widget.network]
+show_label = false
+
 # Indicadores (mauriciotp/indicators, plugin local): não perturbe, night light
 # e caffeine, cada um só enquanto ligado, como o omarchy.indicators. Clique no
 # glifo desliga
