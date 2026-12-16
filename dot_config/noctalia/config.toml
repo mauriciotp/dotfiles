@@ -57,8 +57,8 @@ transparency_mode = "solid"
 # Barra com a cara da do Omarchy (config/omarchy/shell.json e shell/plugins/bar
 # no Omarchy, revisão da onda 1, 2026-12-15): uma faixa só, colada no topo e de
 # ponta a ponta, no fundo "glassy" dele (vidro escuro e desfocado), sem ilhas;
-# ícones e textos soltos, todos na cor do texto do tema. A cor de destaque fica
-# só no workspace ativo. A barra aparece em todas as telas, inclusive na TV.
+# ícones e textos soltos, todos na cor do texto do tema. Cor só nas pílulas dos
+# workspaces. A barra aparece em todas as telas, inclusive na TV.
 #
 # Ordem dos widgets do Omarchy: só o que se usa todo dia. Começo: launcher e
 # workspaces. Centro: os indicadores do que está acontecendo (não perturbe,
@@ -93,20 +93,22 @@ widget_spacing = 12   # entre um widget e outro, sem cápsula para separar
 capsule = false
 color   = "on_surface"
 
-# Workspaces como no Omarchy: só os números, sem pílulas (style "minimal"); os
-# 5 primeiros de cada tela sempre (persistent_workspaces no variables.lua), os
-# outros quando existem. Vazios apagados, com janela na cor do texto, o ativo
-# na cor de destaque (o do Omarchy mostra o símbolo do layout no lugar).
+# Workspaces em pílulas (o visual da barra em ilhas, que ficou): número só nas
+# com janela e na ativa, a ativa mais larga e na cor de destaque. Sem a ilha
+# em volta, as pílulas ficam direto sobre o vidro da barra. Os 5 primeiros de
+# cada tela aparecem sempre (persistent_workspaces no variables.lua), os outros
+# quando existem.
 # label_source = "name": mostra o nome que o workspaces.lua do Hyprland põe,
 # igual à tecla (o 13 do segundo monitor aparece como 3)
 [widget.workspaces]
-style            = "minimal"
 label_source     = "name"
 show_labels      = true
-labels_only_when_occupied = false       # número também nas vazias
+labels_only_when_occupied = true        # número só nas com janela (e na ativa)
+active_pill_size   = 2.6                # largura da ativa, em vezes a altura
+inactive_pill_size = 1.5                # largura das outras (padrão 1.0)
 focused_color    = "primary"            # a ativa
-occupied_color   = "on_surface"         # com janela
-empty_color      = "on_surface_variant" # vazia, apagada
+occupied_color   = "secondary"          # com janela
+empty_color      = "surface_container"  # vazia
 
 # Botão do launcher com o logo do Arch, como nas capturas. A fonte de ícones do
 # Noctalia (Tabler) não tem o logo; a imagem vem do pacote filesystem do Arch.
