@@ -1,0 +1,27 @@
+# Indicadores (como o omarchy.indicators, shell/plugins/bar/widgets/Indicators
+# no Omarchy): um glifo para cada estado ligado à mão, que só aparece enquanto
+# ele está ligado. Clique no glifo desliga. Os nativos do Noctalia
+# (nightlight, caffeine) ficam sempre na barra, e o "não perturbe" só aparece
+# no clique direito do widget de notificações; daí este plugin.
+#   não perturbe  noctalia msg notification-dnd-status
+#   night light   noctalia.nightlight (só enquanto pinta a tela)
+#   caffeine      o inibidor "Caffeine" do noctalia no systemd-inhibit (o
+#                 mesmo teste do plugin caffeinate-plus da comunidade)
+# Gravação, lembretes e pomodoro continuam nos plugins deles, ao lado.
+id          = "mauriciotp/indicators"
+name        = "Indicators"
+version     = "1.0.0"
+plugin_api  = 43
+author      = "mauriciotp"
+icon        = "bell-off"
+description = "Do not disturb, night light and caffeine indicators, shown only while on."
+
+# Lê os estados e os publica em indicators.state para o widget (um serviço
+# só, para as duas barras não repetirem as consultas)
+[[service]]
+id    = "state"
+entry = "service.luau"
+
+[[widget]]
+id    = "indicators"
+entry = "indicators.luau"

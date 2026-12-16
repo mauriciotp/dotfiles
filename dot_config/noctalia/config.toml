@@ -62,17 +62,20 @@ transparency_mode = "solid"
 #
 # Ordem dos widgets do Omarchy (~/.config/omarchy/shell.json, 2026-12-13): só o
 # que se usa todo dia. Começo: launcher e workspaces. Centro: os indicadores
-# do que está acontecendo (gravação, lembrete, pomodoro; somem quando não há
-# nada), o relógio e o clima. Fim: tray, quem usa microfone, câmera ou captura
-# de tela (privacy, some sem uso), o status numa ilha só (bluetooth, volume e
-# rede, como o bloco da direita do Omarchy), notificações e sessão. Mídia e
+# do que está acontecendo (não perturbe, night light, caffeine, gravação,
+# lembrete, pomodoro; somem quando não há nada), o relógio, os relógios do
+# mundo (o elsewhen do Omarchy), o clima e as atualizações (somem sem
+# nenhuma). Fim: tray, quem usa microfone, câmera ou captura de tela (privacy,
+# some sem uso), os limites do Claude Code (o agents do Omarchy), o status
+# numa ilha só (bluetooth, volume e rede, como o bloco da direita do Omarchy),
+# notificações e sessão. Mídia e
 # área de transferência saíram (SUPER+M e SUPER+V). O widget de rede precisa
 # do NetworkManager
 [bar.default]
 position = "top"
 start    = ["launcher", "workspaces"]
-center   = ["recorder", "reminders", "pomodoro", "clock", "weather"]
-end      = ["tray", "privacy", "group:status", "notifications", "session"]
+center   = ["indicators", "recorder", "reminders", "pomodoro", "clock", "world_clock", "weather", "updates"]
+end      = ["tray", "privacy", "headroom", "group:status", "notifications", "session"]
 
 # fundo: nenhum (só as ilhas aparecem)
 background_opacity = 0.0
@@ -147,7 +150,7 @@ directory = "~/Pictures/Wallpapers"
 # wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
 # "enabled" aqui é para ele voltar sozinho numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "mauriciotp/pomodoro"]
+enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "noctalia/world_clock", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "mauriciotp/pomodoro", "mauriciotp/indicators"]
 
 # Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
 # padrão do plugin), herdaria o fundo transparente da barra
@@ -190,6 +193,45 @@ type = "mauriciotp/reminders:indicator"
 # Widget: parado, o cérebro; rodando, o tempo que falta; pausado, apagado
 [widget.pomodoro]
 type = "mauriciotp/pomodoro:widget"
+
+# Indicadores (mauriciotp/indicators, plugin local): não perturbe, night light
+# e caffeine, cada um só enquanto ligado, como o omarchy.indicators. Clique no
+# glifo desliga
+[widget.indicators]
+type = "mauriciotp/indicators:indicators"
+
+# Relógios do mundo (plugin oficial noctalia/world_clock), no lugar do
+# omarchy.elsewhen: na barra, só o globo; o clique abre o painel com as
+# cidades, que se adicionam por ele (ficam no estado do plugin, fora daqui)
+[widget.world_clock]
+type = "noctalia/world_clock:bar"
+
+[plugin_settings."noctalia/world_clock"]
+time_format = "24h"
+
+# Atualizações (plugin da comunidade yuuto/arch-updater), no lugar do
+# omarchy.system-update: o pacote e a quantidade, só quando há o que
+# atualizar. Precisa do pacman-contrib (checkupdates). O clique abre o
+# painel; "Update" roda o paru num terminal, como na linha de comando
+[widget.updates]
+type          = "yuuto/arch-updater:widget"
+hide_on_empty = true
+
+[plugin_settings."yuuto/arch-updater"]
+aur_helper       = "paru"
+flatpak_enabled  = false   # sem Flatpak nesta máquina
+auto_check_hours = 3       # 0 (o padrão) só confere quando se pede
+
+# Limites do Claude Code (plugin da comunidade ayagmar/headroom), no lugar do
+# omarchy.agents: lê o ~/.claude/.credentials.json e consulta a API da
+# Anthropic a cada 5 min. Codex e Antigravity desligados (não uso)
+[widget.headroom]
+type      = "ayagmar/headroom:usage"
+bar_style = "ring"   # só o anel, compacto como os ícones da barra
+
+[plugin_settings."ayagmar/headroom"]
+provider_codex       = "off"
+provider_antigravity = "off"
 
 # Noctalia Greeter (tela de login): copia o papel de parede e as cores para o
 # greeter a cada troca de tema (theme-set). Ignorado sem o greeter instalado;

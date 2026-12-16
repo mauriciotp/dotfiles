@@ -127,6 +127,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
         └── noctalia/plugins/
             ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
             ├── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
+            ├── indicators/      plugin próprio: não perturbe, night light e caffeine na barra, só enquanto ligados (como no Omarchy)
             ├── pomodoro/        cópia local do thepunkoff/pomodoro (MIT): o widget na cor da barra, sem os sons do pacote
             └── reminders/       plugin próprio: lembretes (painel no SUPER+CTRL+R e indicador na barra), pelo script timer
 ```
@@ -297,6 +298,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+CTRL+S | print de uma região (com SHIFT, a tela inteira; com ALT, a janela; SUPER+CTRL+E, com anotações; SUPER+CTRL+C, seletor de cor). Vai para `~/Pictures/Screenshots` e para a área de transferência |
 | SUPER+CTRL+X, +SHIFT | copiar o **texto** de uma região (OCR, português e inglês) / um **QR code** (marcado como sensível, fora da notificação). Script `capture-text` |
 | SUPER+CTRL+V | **gravar a tela** em foco (de novo, para); +ALT, uma região. **Replay**: SUPER+CTRL+SHIFT+ALT+V liga/desliga a gravação contínua em memória, e SUPER+CTRL+SHIFT+V salva os últimos 30 s (para jogos). Plugin Screen Recorder do Noctalia (`gpu-screen-recorder` na GPU), vídeos em `~/Videos/Recordings`. Enquanto grava (ou com o replay ligado), um ícone aparece no centro da barra, antes do relógio; ao parar, a notificação traz Abrir e Mostrar na pasta; ajustes em Configurações → Plugins |
+| SUPER+CTRL+N / SUPER+CTRL+I / SUPER+CTRL+, | liga/desliga o **night light**, o **caffeine** (não deixa a tela apagar nem bloquear) e o **não perturbe**. Ligados, cada um aparece como um ícone no começo do centro da barra (plugin local `mauriciotp/indicators`, como os indicadores do Omarchy); o clique no ícone desliga. O night light pelo horário só aparece enquanto pinta a tela |
 | SUPER+CTRL+R | **lembrete**: painel do plugin local `mauriciotp/reminders`, com o fluxo do Omarchy: digite os minutos, Enter, a mensagem, Enter (vazia: "N min are up"). Embaixo, os pendentes, cada um com um X para cancelar, e Clear all. Na hora, notificação que fica na tela e um alarme. Com lembrete pendente, um indicador no centro da barra, antes do relógio, mostra o tempo até o próximo; o clique nele abre o painel logo abaixo. Quem agenda é o script `timer` (unidades do systemd), que avisa o plugin a cada mudança |
 | SUPER+CTRL+P | **pomodoro**: painel do plugin `mauriciotp/pomodoro`, cópia local do `thepunkoff/pomodoro` da comunidade, com o widget na cor dos outros (rodando, cheio; pausado, apagado) e sem os sons do pacote (foco de 25 min, pausa de 5 e, a cada 4 sessões, pausa longa de 15; iniciar, pular e reiniciar). +SHIFT inicia/pausa sem abrir o painel, +ALT volta à primeira sessão. O widget da barra mostra o tempo que falta; os tempos se mudam em Configurações → Plugins |
 | SUPER+V | histórico da área de transferência |
@@ -355,7 +357,7 @@ sudo pacman -S --needed \
   firefox spotify-launcher discord obsidian obs-studio \
   hyprland uwsm xdg-desktop-portal-hyprland noctalia wl-clipboard hyprpicker \
   ttf-jetbrains-mono-nerd mise 7zip fuse2 \
-  tesseract tesseract-data-por tesseract-data-eng zbar gpu-screen-recorder slurp mpv \
+  tesseract tesseract-data-por tesseract-data-eng zbar gpu-screen-recorder slurp mpv pacman-contrib \
   steam lib32-nvidia-utils libva-nvidia-driver gamescope gamemode mangohud \
   pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber bluez bluez-utils polkit \
   noto-fonts noto-fonts-cjk noto-fonts-emoji xdg-user-dirs xdg-desktop-portal-gtk openssh \
@@ -897,7 +899,7 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 
 | O quê | Como | Depois |
 |---|---|---|
-| Sistema | `paru` (atualiza pacman + AUR) | se o Hyprland atualizou, confira `hyprctl configerrors` |
+| Sistema | `paru` (atualiza pacman + AUR), ou o widget de atualizações da barra (plugin `yuuto/arch-updater`: aparece com o número de pacotes quando há o que atualizar, confere a cada 3 h; o clique abre o painel, e **Update** roda o `paru` num terminal) | se o Hyprland atualizou, confira `hyprctl configerrors` |
 | Plugins do Neovim | `:Lazy update` no nvim | `chezmoi re-add ~/.config/nvim/lazy-lock.json` e commit (fixa as versões novas) |
 | Plugins do tmux | **Ctrl+Space U** | nada: os plugins não ficam no repositório |
 | TPM | sozinho a cada 4 semanas no `chezmoi apply`, ou `chezmoi apply -R` | — |
