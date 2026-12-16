@@ -28,14 +28,14 @@ compact    = false   # descrição embaixo do nome (true: uma linha só, ícones
 # (~/.local/share/noctalia/plugins/themes), não uma entrada dmenu, para cada
 # linha ter um ícone com a paleta do tema. Aplica com o ~/.local/bin/theme-set
 
-# Painéis que abrem pela barra (central de controle, sessão) presos a ela
-# ("attached", o padrão deles): saem da barra, com o mesmo vidro dela, como se
-# fossem parte dela. Soltos ("floating"), o vidro mostrava atrás o widget que
-# abriu o painel. O papel de parede, que não tem widget, continua solto
+# Painéis que abrem pela barra (calendário do relógio, central de controle,
+# papel de parede, sessão) soltos dela: "attached" (o padrão deles) usa o fundo
+# da barra, e o vidro dela (background_opacity) deixaria o painel translúcido
+# também; o Noctalia não separa a opacidade da barra da do painel preso a ela
 [shell.panel]
-control_center_placement = "attached"
+control_center_placement = "floating"
 wallpaper_placement      = "floating"
-session_placement        = "attached"
+session_placement        = "floating"
 # Painel aberto pelo clique num widget desce logo abaixo dele, como um menu
 # do próprio widget (o pomodoro faz assim): quem clica no relógio vê o
 # calendário ali, no volume vê o áudio ali. Pelo atalho, cada um continua na
@@ -58,9 +58,11 @@ transparency_mode = "solid"
 # Central de controle aberta por um widget (bluetooth, volume, rede,
 # notificações, relógio, clima) mostra só a aba dele, sem a coluna das outras
 # abas: um menu do widget, como no Omarchy. Aberta pelo SUPER+N, continua com
-# a coluna (sidebar, o "compact" de sempre)
+# a coluna (sidebar, o "compact" de sempre). Largura no mínimo (600; o padrão
+# é 700): sem a coluna, o painel encolhe a partir dela
 [control_center]
 sidebar_section = "none"
+width           = 600
 
 # Barra com a cara da do Omarchy (config/omarchy/shell.json e shell/plugins/bar
 # no Omarchy, revisão da onda 1, 2026-12-15): uma faixa só, colada no topo e de
@@ -206,7 +208,8 @@ type = "mauriciotp/indicators:indicators"
 type = "noctalia/world_clock:bar"
 
 [plugin_settings."noctalia/world_clock"]
-time_format = "24h"
+time_format     = "24h"
+panel_placement = "floating"   # solto da barra, como os outros painéis (o plugin vem "attached")
 
 # Atualizações (plugin da comunidade yuuto/arch-updater), no lugar do
 # omarchy.system-update: o pacote e a quantidade, só quando há o que
@@ -218,6 +221,7 @@ hide_on_empty = true
 
 [plugin_settings."yuuto/arch-updater"]
 aur_helper       = "paru"
+panel_placement  = "floating"   # solto da barra, como os outros painéis
 flatpak_enabled  = false   # sem Flatpak nesta máquina
 auto_check_hours = 3       # 0 (o padrão) só confere quando se pede
 
@@ -229,6 +233,7 @@ type      = "ayagmar/headroom:usage"
 bar_style = "ring"   # só o anel, compacto como os ícones da barra
 
 [plugin_settings."ayagmar/headroom"]
+panel_placement      = "floating"   # solto da barra, como os outros painéis
 provider_codex       = "off"
 provider_antigravity = "off"
 

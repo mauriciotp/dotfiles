@@ -28,10 +28,11 @@ entry           = "panel.luau"
 width           = 380
 # cabeçalho, campo, 4 lembretes e o botão, com os vãos e o padding
 height          = 440
-# preso à barra ("attached"): sai dela, com o mesmo vidro. Pelo clique no
-# indicador, logo abaixo dele, como o pomodoro ao lado; pelo atalho, no meio
-# da barra (position "auto")
-placement       = "attached"
+# solto da barra: preso a ela ("attached"), herdaria o fundo transparente
+# dela. Pelo clique no indicador, desce logo abaixo dele, como o pomodoro ao
+# lado; pelo atalho, abaixo da barra (position "auto": "center" fixaria no
+# meio da tela e o open_near_click seria ignorado)
+placement       = "floating"
 position        = "auto"
 open_near_click = true
 keyboard_focus  = "exclusive"
