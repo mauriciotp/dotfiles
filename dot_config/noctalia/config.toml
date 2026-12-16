@@ -194,6 +194,12 @@ type = "mauriciotp/reminders:indicator"
 [widget.pomodoro]
 type = "mauriciotp/pomodoro:widget"
 
+# Relógio com o dia da semana por extenso, como no Omarchy ("dddd HH:mm"):
+# "Wednesday 14:30"; o nome segue o LC_TIME. A data completa fica no tooltip
+[widget.clock]
+format         = "{:%A %H:%M}"
+tooltip_format = "{:%A, %d %B %Y}"
+
 # Volume e rede só com o ícone, como no Omarchy: a porcentagem e o nome da
 # rede ficam no painel do clique
 [widget.volume]
