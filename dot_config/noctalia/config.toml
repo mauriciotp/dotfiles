@@ -28,13 +28,14 @@ compact    = false   # descrição embaixo do nome (true: uma linha só, ícones
 # (~/.local/share/noctalia/plugins/themes), não uma entrada dmenu, para cada
 # linha ter um ícone com a paleta do tema. Aplica com o ~/.local/bin/theme-set
 
-# Painéis que abrem pela barra (calendário do relógio, central de controle,
-# papel de parede, sessão) soltos dela: "attached" (o padrão deles) usa o fundo
-# da barra, de vidro translúcido, e o painel descia translúcido também
+# Painéis que abrem pela barra (central de controle, sessão) presos a ela
+# ("attached", o padrão deles): saem da barra, com o mesmo vidro dela, como se
+# fossem parte dela. Soltos ("floating"), o vidro mostrava atrás o widget que
+# abriu o painel. O papel de parede, que não tem widget, continua solto
 [shell.panel]
-control_center_placement = "floating"
+control_center_placement = "attached"
 wallpaper_placement      = "floating"
-session_placement        = "floating"
+session_placement        = "attached"
 # Painel aberto pelo clique num widget desce logo abaixo dele, como um menu
 # do próprio widget (o pomodoro faz assim): quem clica no relógio vê o
 # calendário ali, no volume vê o áudio ali. Pelo atalho, cada um continua na
@@ -53,6 +54,13 @@ wallpaper_position = "top_center"
 # painel translúcido)
 borders           = false
 transparency_mode = "solid"
+
+# Central de controle aberta por um widget (bluetooth, volume, rede,
+# notificações, relógio, clima) mostra só a aba dele, sem a coluna das outras
+# abas: um menu do widget, como no Omarchy. Aberta pelo SUPER+N, continua com
+# a coluna (sidebar, o "compact" de sempre)
+[control_center]
+sidebar_section = "none"
 
 # Barra com a cara da do Omarchy (config/omarchy/shell.json e shell/plugins/bar
 # no Omarchy, revisão da onda 1, 2026-12-15): uma faixa só, colada no topo e de

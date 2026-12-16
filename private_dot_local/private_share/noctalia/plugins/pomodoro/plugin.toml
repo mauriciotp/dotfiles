@@ -4,8 +4,8 @@
 # destoava da barra, e a cor da config ([widget.*] color) não vence a do
 # código. Mudanças em relação ao original:
 #   - widget sempre na cor do texto da barra, como os outros; pausado, apagado;
-#   - painel solto da barra, abaixo do widget clicado (preso a ela, herdaria o
-#     fundo transparente);
+#   - painel abaixo do widget clicado (open_near_click), preso à barra e com
+#     o vidro dela;
 #   - sem os sons do pacote (alarme e tique-taque, da licença do Pixabay, que
 #     não deixa redistribuí-los soltos num repositório público) e sem as três
 #     opções que os usavam; o aviso é a notificação do Noctalia, com o som dela.
@@ -93,7 +93,7 @@ entry = "src/widget.luau"
 [[panel]]
 id = "panel"
 entry = "src/panel.luau"
-placement = "floating"
+placement = "attached"
 position = "auto"
 open_near_click = true
 width = 350
