@@ -117,7 +117,6 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   ├── lazygit/                 config + tema
 │   ├── yazi/, bat/, fzf/, eza/  temas e config das ferramentas
 │   ├── mise/config.toml         versões de Go e Node
-│   ├── pipewire/pipewire-pulse.conf.d/  Chrome, Firefox e Discord sem ganho automático no microfone (sem o aviso de volume a cada ajuste)
 │   ├── paru/paru.conf           helper do AUR (substitui o /etc/paru.conf: repete as opções dele)
 │   ├── larp/linux.env           Larp: dados e canal, o resto no padrão do pacote; o jogo fica no local.env, fora do repo (veja Recomps)
 │   └── MangoHud/                HUD de FPS nos jogos
