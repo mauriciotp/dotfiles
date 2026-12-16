@@ -58,11 +58,10 @@ transparency_mode = "solid"
 # Central de controle aberta por um widget (bluetooth, volume, rede,
 # notificações, relógio, clima) mostra só a aba dele, sem a coluna das outras
 # abas: um menu do widget, como no Omarchy. Aberta pelo SUPER+N, continua com
-# a coluna (sidebar, o "compact" de sempre). Largura no mínimo (600; o padrão
-# é 700): sem a coluna, o painel encolhe a partir dela
+# a coluna (sidebar, o "compact" de sempre). Largura no padrão (700): sem a
+# coluna, o painel fica com 75% dela; o mínimo (600) ficou estreito demais
 [control_center]
 sidebar_section = "none"
-width           = 600
 
 # Barra com a cara da do Omarchy (config/omarchy/shell.json e shell/plugins/bar
 # no Omarchy, revisão da onda 1, 2026-12-15): uma faixa só, colada no topo e de
