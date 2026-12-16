@@ -4,11 +4,11 @@ function onClick()
     noctalia.togglePanel("mauriciotp/pomodoro:panel")
 end
 
--- (cópia local) cor dos outros widgets da barra: sempre a de destaque
--- (primary, o capsule_foreground da barra). O estado vem da forma e da
--- opacidade: parado, só o glifo; rodando, glifo e tempo; pausado, os dois
--- apagados. O original usava on_surface parado e primary rodando
-local COLOR = "primary"
+-- (cópia local) cor dos outros widgets da barra: sempre a do texto
+-- (on_surface, o color da barra). O estado vem da forma e da opacidade:
+-- parado, só o glifo; rodando, glifo e tempo; pausado, os dois apagados. O
+-- original usava on_surface parado e primary rodando
+local COLOR = "on_surface"
 local PAUSED_OPACITY = 0.6
 
 local function render(state)

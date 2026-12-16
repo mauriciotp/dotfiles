@@ -3,7 +3,7 @@
 # cópia: o widget tinha a cor própria (on_surface parado, primary rodando) e
 # destoava da barra, e a cor da config ([widget.*] color) não vence a do
 # código. Mudanças em relação ao original:
-#   - widget sempre na cor de destaque, como os outros; pausado, apagado;
+#   - widget sempre na cor do texto da barra, como os outros; pausado, apagado;
 #   - painel solto da barra, abaixo do widget clicado (preso a ela, herdaria o
 #     fundo transparente);
 #   - sem os sons do pacote (alarme e tique-taque, da licença do Pixabay, que

@@ -1,6 +1,6 @@
 --!nonstrict
--- Widget dos indicadores: um glifo para cada estado ligado, na cor de destaque
--- como os outros indicadores da barra (gravação, lembretes). Sem nenhum
+-- Widget dos indicadores: um glifo para cada estado ligado, na cor do texto
+-- da barra, como os outros indicadores da barra (gravação, lembretes). Sem nenhum
 -- ligado, some. Clique no glifo desliga aquele estado:
 --   não perturbe  notification-dnd-toggle
 --   night light   forçado: tira o forçado; pelo horário: desliga o horário
@@ -21,7 +21,7 @@ end
 
 local function item(key, glyph, tooltip, onClick)
   return ui.row({ key = key, align = "center", justify = "center", tooltip = tooltip, onClick = onClick }, {
-    ui.glyph({ name = glyph, color = "primary" }),
+    ui.glyph({ name = glyph, color = "on_surface" }),
   })
 end
 

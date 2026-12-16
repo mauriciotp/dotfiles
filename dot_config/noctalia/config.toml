@@ -30,7 +30,7 @@ compact    = false   # descrição embaixo do nome (true: uma linha só, ícones
 
 # Painéis que abrem pela barra (calendário do relógio, central de controle,
 # papel de parede, sessão) soltos dela: "attached" (o padrão deles) usa o fundo
-# da barra, que agora é transparente, e o painel descia transparente
+# da barra, de vidro translúcido, e o painel descia translúcido também
 [shell.panel]
 control_center_placement = "floating"
 wallpaper_placement      = "floating"
@@ -54,74 +54,63 @@ wallpaper_position = "top_center"
 borders           = false
 transparency_mode = "solid"
 
-# Barra em ilhas: sem faixa de fundo, cada widget numa cápsula solta sobre o
-# papel de parede (plano "visual: ilhas e blur" no vault, 2026-11-22).
-# Espaços iguais em volta (como nas capturas): topo da tela até a ilha = cantos
-# até a ilha = ilha até a janela = janela até a borda (gaps_out do Hyprland, 10).
-# A barra aparece em todas as telas, inclusive na TV.
+# Barra com a cara da do Omarchy (config/omarchy/shell.json e shell/plugins/bar
+# no Omarchy, revisão da onda 1, 2026-12-15): uma faixa só, colada no topo e de
+# ponta a ponta, no fundo "glassy" dele (vidro escuro e desfocado), sem ilhas;
+# ícones e textos soltos, todos na cor do texto do tema. A cor de destaque fica
+# só no workspace ativo. A barra aparece em todas as telas, inclusive na TV.
 #
-# Ordem dos widgets do Omarchy (~/.config/omarchy/shell.json, 2026-12-13): só o
-# que se usa todo dia. Começo: launcher e workspaces. Centro: os indicadores
-# do que está acontecendo (não perturbe, night light, caffeine, gravação,
-# lembrete, pomodoro; somem quando não há nada), o relógio, os relógios do
-# mundo (o elsewhen do Omarchy), o clima e as atualizações (somem sem
-# nenhuma). Fim: tray, quem usa microfone, câmera ou captura de tela (privacy,
-# some sem uso), os limites do Claude Code (o agents do Omarchy), o status
-# numa ilha só (bluetooth, volume e rede, como o bloco da direita do Omarchy),
-# notificações e sessão. Mídia e
-# área de transferência saíram (SUPER+M e SUPER+V). O widget de rede precisa
-# do NetworkManager
+# Ordem dos widgets do Omarchy: só o que se usa todo dia. Começo: launcher e
+# workspaces. Centro: os indicadores do que está acontecendo (não perturbe,
+# night light, caffeine, gravação, lembrete, pomodoro; somem quando não há
+# nada), o relógio, os relógios do mundo (o elsewhen do Omarchy), o clima e as
+# atualizações (somem sem nenhuma). Fim: tray, quem usa microfone, câmera ou
+# captura de tela (privacy, some sem uso), os limites do Claude Code (o agents
+# do Omarchy), bluetooth, volume e rede, notificações e sessão. Mídia e área
+# de transferência saíram (SUPER+M e SUPER+V). O widget de rede precisa do
+# NetworkManager
 [bar.default]
 position = "top"
 start    = ["launcher", "workspaces"]
 center   = ["indicators", "recorder", "reminders", "pomodoro", "clock", "world_clock", "weather", "updates"]
-end      = ["tray", "privacy", "headroom", "group:status", "notifications", "session"]
+end      = ["tray", "privacy", "headroom", "bluetooth", "volume", "network", "notifications", "session"]
 
-# fundo: nenhum (só as ilhas aparecem)
-background_opacity = 0.0
-compositor_blur    = false  # nada para borrar atrás de uma barra transparente
+# fundo de vidro: a cor do tema a 40% e o blur do Hyprland atrás (o mesmo das
+# janelas, decoration.lua), pelo ext-background-effect-v1
+background_opacity = 0.4
+compositor_blur    = true
 shadow             = false
 
-# espaços (em pixels)
-thickness      = 28   # altura da barra = altura das ilhas
-margin_edge    = 10   # do topo da tela até as ilhas
-margin_ends    = 10   # dos cantos da tela até a primeira e a última ilha
-padding        = 0    # sem espaço extra além do margin_ends
-widget_spacing = 10   # entre uma ilha e outra
+# faixa colada no topo e nos cantos, sem cantos arredondados
+thickness      = 28   # a altura da barra do Omarchy
+margin_edge    = 0
+margin_ends    = 0
+radius         = 0
+padding        = 10   # dos cantos da tela até o primeiro e o último widget
+widget_spacing = 12   # entre um widget e outro, sem cápsula para separar
 
-# as ilhas (cápsulas). Cantos: sem capsule_radius, pílula redonda automática;
-# um número (ex. 12) fixa o raio
-capsule            = true
-capsule_thickness  = 1.0        # a ilha ocupa a altura toda da barra
-capsule_fill       = "surface"  # fundo: o tom mais escuro do tema ("#000000" = preto puro)
-capsule_opacity    = 0.92
-capsule_foreground = "primary"  # texto e ícones na cor de destaque do tema
+# sem ilhas: ícones e textos soltos, na cor do texto do tema
+capsule = false
+color   = "on_surface"
 
-# a ilha de status: os três ícones juntos numa cápsula, no mesmo estilo das outras
-[[bar.default.capsule_group]]
-id         = "status"
-members    = ["bluetooth", "volume", "network"]
-fill       = "surface"
-opacity    = 0.92
-foreground = "primary"
-
-# Indicador de workspaces: pílulas com o número (só nas com janela e na ativa),
-# a ativa mais larga e colorida.
+# Workspaces como no Omarchy: só os números, sem pílulas (style "minimal"); os
+# 5 primeiros de cada tela sempre (persistent_workspaces no variables.lua), os
+# outros quando existem. Vazios apagados, com janela na cor do texto, o ativo
+# na cor de destaque (o do Omarchy mostra o símbolo do layout no lugar).
 # label_source = "name": mostra o nome que o workspaces.lua do Hyprland põe,
 # igual à tecla (o 13 do segundo monitor aparece como 3)
 [widget.workspaces]
+style            = "minimal"
 label_source     = "name"
 show_labels      = true
-labels_only_when_occupied = true        # número só nas com janela (e na ativa)
-active_pill_size   = 2.6                # largura da ativa, em vezes a altura
-inactive_pill_size = 1.5                # largura das outras (padrão 1.0)
+labels_only_when_occupied = false       # número também nas vazias
 focused_color    = "primary"            # a ativa
-occupied_color   = "secondary"          # com janela
-empty_color      = "surface_container"  # vazia
+occupied_color   = "on_surface"         # com janela
+empty_color      = "on_surface_variant" # vazia, apagada
 
 # Botão do launcher com o logo do Arch, como nas capturas. A fonte de ícones do
 # Noctalia (Tabler) não tem o logo; a imagem vem do pacote filesystem do Arch.
-# colorize: pinta o logo na cor do texto das ilhas (primary)
+# colorize: pinta o logo na cor do texto da barra (on_surface)
 [widget.launcher]
 custom_image          = "/usr/share/pixmaps/archlinux-logo.svg"
 custom_image_colorize = true

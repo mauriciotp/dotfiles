@@ -38,8 +38,8 @@ local function render()
   barWidget.setVisible(true)
   local container = if isVertical then ui.column else ui.row
   barWidget.render(container({ gap = 4, align = "center", justify = "center" }, {
-    ui.glyph({ name = "alarm", color = "primary" }),
-    ui.label({ text = left(nextAt - now), color = "primary", textAlign = "center" }),
+    ui.glyph({ name = "alarm", color = "on_surface" }),
+    ui.label({ text = left(nextAt - now), color = "on_surface", textAlign = "center" }),
   }))
 end
 
