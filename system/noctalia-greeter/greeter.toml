@@ -50,10 +50,10 @@ font_family = "Noto Sans"
 blur = 0.3
 tint = 0.45
 
-# O Sync grava um papel de parede por monitor ([appearance.wallpapers.DP-2] no
+# O Sync grava um papel de parede por monitor ([appearance.wallpapers.DP-3] no
 # sync.toml), e a entrada por monitor ignora o blur e o tint acima: sem repetir
-# aqui, o DP-2 ficava com o papel de parede nítido e a hora ilegível
-[appearance.wallpapers.DP-2]
+# aqui, o monitor ficava com o papel de parede nítido e a hora ilegível
+[appearance.wallpapers.DP-3]
 blur = 0.3
 tint = 0.45
 
@@ -67,13 +67,14 @@ time_font_size = 64 # a fonte é fina: em 56 px ficava apagada sobre o fundo
 date_font_size = 16
 
 [output]
-# só o monitor principal: a TV (HDMI-A-1) fica desligada até o tv-toggle
-name = "DP-2"
+# só o monitor principal, o QHD: a TV (HDMI-A-1) fica desligada até o
+# tv-toggle, e o Full HD (DP-2) fica na vertical, ao lado
+name = "DP-3"
 # o modo do Hyprland (monitors.lua): evita uma troca de modo, com a tela
 # piscando, ao passar do greeter para a sessão
-width = 1920
-height = 1080
-refresh_rate = 144
+width = 2560
+height = 1440
+refresh_rate = 240
 
 [idle]
 # apaga a tela depois de 2 min sem uso

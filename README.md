@@ -208,7 +208,7 @@ Na prática:
 
 ### Tela de bloqueio e tela de login
 
-**Tela de bloqueio** (SUPER+Escape, e sozinha aos 10 min): widgets do Noctalia, no bloco `[lockscreen_widgets]` do `noctalia/config.toml`, iguais no monitor (DP-2) e na TV. Inspiração: dois prints de outro setup.
+**Tela de bloqueio** (SUPER+Escape, e sozinha aos 10 min): widgets do Noctalia, no bloco `[lockscreen_widgets]` do `noctalia/config.toml`, iguais no monitor principal (DP-3, com posições e tamanhos ×4/3, por ser QHD) e na TV. Inspiração: dois prints de outro setup.
 
 - No meio, a hora empilhada (horas na cor de destaque, minutos claros), o único elemento grande.
 - Em cima, à esquerda, a data e o clima com previsão de 3 dias; à direita, suspender, reiniciar e desligar.
@@ -635,7 +635,7 @@ NOCTALIA_GREETER_STATE_DIR=/tmp/greeter-teste GREETER_BIN=/usr/bin/noctalia-gree
   timeout 15 noctalia-greeter-compositor --
 ```
 
-O aviso "Login service is unavailable" é só da prévia (sem o greetd). A janela se chama `WL-1`: renomeie para ela as entradas `[appearance.wallpapers.DP-2]`.
+O aviso "Login service is unavailable" é só da prévia (sem o greetd). A janela se chama `WL-1`: renomeie para ela as entradas `[appearance.wallpapers.DP-3]`.
 
 **Sessão silenciosa:** o greetd abre a sessão no console do tty1. Com a sessão do pacote (`Hyprland (uwsm-managed)`), a saída do `uwsm start` ("Selected compositor ID: ...") aparece na tela entre o login e o Hyprland. A do repositório, `Hyprland (uwsm, quiet)`, é o mesmo comando com `systemd-cat` na frente, como o `login-session` do Omarchy: a saída vai para o journal (`journalctl --user -b -t hyprland-session`). O greeter lê as sessões de `/usr/local/share/wayland-sessions/` e de `/usr/share/wayland-sessions/`, então a do pacote continua no menu como reserva.
 
