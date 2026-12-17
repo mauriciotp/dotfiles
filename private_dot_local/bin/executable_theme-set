@@ -20,7 +20,7 @@
 # - O papel de parede: o último que esteve na tela com o tema (o que estava ao
 #   sair dele, inclusive um escolhido pelo SUPER+CTRL+W), de qualquer pasta de
 #   tema: um do Nord usado no Catppuccin fica para o Catppuccin. Um da raiz
-#   (baixado pelo Wallhaven, ainda sem tema) não é lembrado: o tema decide
+#   (solto, ainda sem tema) não é lembrado: o tema decide
 #   quando o arquivo for para uma pasta. Na primeira vez, ou se o arquivo sumiu,
 #   um sorteado de ~/Pictures/Wallpapers/<pasta do tema> (catppuccin, nord,
 #   rose-pine...). Pasta vazia ou inexistente: só a paleta muda. Os últimos
@@ -30,7 +30,7 @@
 #   sem duplicar o arquivo. Ex.: ln -s ../nord/ey7prw.jpg ~/Pictures/Wallpapers/catppuccin/
 # - O seletor do Noctalia (SUPER+CTRL+ALT+W) passa a mostrar só a pasta do
 #   tema (wallpaper.directory do Noctalia, gravado no settings.toml). Tema sem
-#   papel de parede: a pasta inteira. O Wallhaven continua baixando na raiz.
+#   papel de parede: a pasta inteira.
 #   O carrossel (SUPER+CTRL+W, plugin mauriciotp/themes) usa o --wallpapers.
 # - O seletor do launcher ("/theme", SUPER+CTRL+T) chama este script com a linha
 #   inteira escolhida, "<tema><TAB><descrição>": só o que vem antes do TAB conta.

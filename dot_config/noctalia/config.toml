@@ -145,20 +145,11 @@ unit    = "metric"  # °C
 [wallpaper]
 directory = "~/Pictures/Wallpapers"
 
-# Plugin Wallhaven (oficial): busca, baixa e aplica papéis de parede do
-# wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
-# "enabled" aqui é para ele voltar sozinho numa instalação nova
+# Plugins ligados. Instalados pela janela de configurações ou pelo
+# "noctalia msg plugins enable"; o "enabled" aqui é para eles voltarem sozinhos
+# numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "thepunkoff/pomodoro", "mauriciotp/indicators"]
-
-# Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
-# padrão do plugin), herdaria o fundo transparente da barra
-[plugin_settings."noctalia/wallhaven"]
-browser_placement = "floating"
-# baixa sempre na raiz, sem tema, para separar depois nas pastas dos temas.
-# Vazio, seguiria a pasta do seletor, que o theme-set troca para a do tema atual
-download_dir      = "~/Pictures/Wallpapers"
-browser_position  = "top_center"
+enabled = ["noctalia/screen_recorder", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "thepunkoff/pomodoro", "mauriciotp/indicators"]
 
 # Plugin Screen Recorder (oficial): grava a tela pelo gpu-screen-recorder (NVENC)
 # e mantém um replay buffer. Atalhos SUPER+CTRL+V (hypr/hyprland/keybinds.lua).

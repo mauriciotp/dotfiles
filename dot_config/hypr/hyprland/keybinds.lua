@@ -141,11 +141,9 @@ bind("ALT + SHIFT + Tab", "Shell: window switcher (reverse)", ipc("window-switch
 bind("SUPER + V", "Shell: clipboard history", ipc("panel-toggle clipboard"))
 bind("SUPER + period", "Shell: emoji picker", ipc('panel-toggle launcher "/emo"'))
 -- Papel de parede: W troca entre os do tema atual (carrossel do meu plugin
--- mauriciotp/themes); com ALT, o seletor do Noctalia (grade de miniaturas); com
--- SHIFT, busca, baixa e aplica do wallhaven.cc (plugin Wallhaven do Noctalia)
+-- mauriciotp/themes); com ALT, o seletor do Noctalia (grade de miniaturas)
 bind("SUPER + CTRL + W", "Shell: wallpaper carousel (current theme)", ipc("panel-toggle mauriciotp/themes:wallpapers"))
 bind("SUPER + CTRL + ALT + W", "Shell: wallpaper picker (Noctalia grid)", ipc("panel-toggle wallpaper"))
-bind("SUPER + CTRL + SHIFT + W", "Shell: wallpaper browser (Wallhaven)", ipc("panel-toggle noctalia/wallhaven:browser"))
 -- tema (paleta + papel de parede da pasta dele): ~/.local/bin/theme-set. O
 -- seletor é o painel do meu plugin mauriciotp/themes (lista com a prévia do
 -- papel de parede); no launcher, "/theme" continua dando a lista simples
