@@ -4,10 +4,10 @@
 -- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo ES-DE,
 -- os jogos nativos da Steam, a volta ao ES-DE e ao Big Picture, o gamescope do
 -- steam-bigpicture e o cursor no gamescope.
--- Onde o jogo abre: games_workspace em variables.lua. Em "current" (padrão,
--- como o Omarchy), no workspace em foco, flutuando por cima da Steam, e o jogo
--- pede a tela cheia; em "slot", no 10 da tela (SUPER+0), um workspace só dos
--- jogos. Nos dois, com o Big Picture ou o ES-DE abertos o jogo vai para o 10 da
+-- Onde o jogo abre: games_workspace em variables.lua. Em "slot" (padrão), no
+-- 10 da tela (SUPER+0), um workspace só dos jogos; em "current" (como o
+-- Omarchy), no workspace em foco, flutuando por cima da Steam, e o jogo pede a
+-- tela cheia. Nos dois, com o Big Picture ou o ES-DE abertos o jogo vai para o 10 da
 -- tela deles: só cabe uma janela em tela cheia por workspace, e o jogo tiraria a
 -- deles. O gamescope ganha os efeitos de jogo, mas fica onde abriu: o Big
 -- Picture no gamescope (steam-bigpicture) nasce no workspace que a tela pedida
