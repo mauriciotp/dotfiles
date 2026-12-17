@@ -384,6 +384,8 @@ Opcionais, para desenvolvimento:
 
 ```sh
 sudo pacman -S docker docker-compose docker-buildx kubectl k9s kind helm
+sudo systemctl enable --now docker.socket   # o Docker sobe no primeiro uso, sem pesar no boot
+sudo usermod -aG docker "$USER"             # docker sem sudo (equivale a root); vale no próximo login
 ```
 
 > **Nota:** ninguém mantém esta lista sozinho. Quando instalar um programa novo que a config usa, acrescente-o aqui.
