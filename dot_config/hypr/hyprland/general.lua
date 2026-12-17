@@ -22,14 +22,4 @@ hl.config({
 		-- onde o mouse está (Omarchy). S3
 		force_split = 2,
 	},
-
-	-- colunas um pouco menores que meia tela (Omarchy): duas cabem e sobra uma
-	-- faixa da próxima na borda, sinal de que há mais janelas na fita. O 1/2
-	-- do SUPER+Y (colresize +conf) usa a mesma largura, e o máximo é 0.98 para
-	-- deixar a mesma faixa (em 1.0 sobravam só 5 px, gaps_out menos gaps_in).
-	-- Com só duas colunas, o utils/layouts.lua as leva a 0.5, sem margem extra
-	scrolling = {
-		column_width = 0.49,
-		explicit_column_widths = "0.333, 0.49, 0.667, 0.98",
-	},
 })

@@ -285,8 +285,8 @@ local layouts = require("utils.layouts")
 bind("SUPER + backslash", "Workspace: layout dwindle/scrolling", layouts.toggle)
 -- Divisão e largura, conforme o layout (layouts.split): no dwindle, direção e
 -- proporção da divisão em passos de 10% (dots-hyprland), só com 2+ janelas lado
--- a lado; no scrolling, a largura da coluna: o Y alterna 1/3, 1/2, 2/3 e quase
--- a tela inteira (explicit_column_widths, no general.lua)
+-- a lado; no scrolling, a largura da coluna: o Y alterna 1/3, 1/2, 2/3 e a tela
+-- inteira (explicit_column_widths, padrão do Hyprland)
 bind("SUPER + Y", "Window: split direction / column width presets", layouts.split("togglesplit", "colresize +conf"))
 bind(
 	"SUPER + semicolon",

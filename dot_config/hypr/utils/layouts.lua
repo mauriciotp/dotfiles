@@ -92,62 +92,6 @@ local function focused_workspace()
 	return hl.get_active_special_workspace() or hl.get_active_workspace()
 end
 
--- Largura das colunas no scrolling: 0.49 (column_width, no general.lua) deixa à
--- mostra uma faixa da próxima, mas com só duas colunas essa sobra vira margem
--- dos dois lados. Com duas, elas passam para 0.5 e enchem a tela; com três ou
--- mais, voltam a 0.49 (ideia do alexhulbert/SeaGlass).
-local PAIR_WIDTH = 0.5
-
----@param a number
----@param b number
----@return boolean
-local function same_width(a, b)
-	return math.abs(a - b) < 0.001
-end
-
---- Acerta a largura das colunas do workspace em foco. As mensagens do layout só
---- agem nele, e só com uma janela lado a lado em foco.
---- Uma coluna com outra largura foi ajustada à mão (SUPER+Y, SUPER+; e
---- SUPER+'): aí nenhuma muda.
-local function fit_columns()
-	local ws = focused_workspace()
-	local active = hl.get_active_window()
-	if not ws or ws.tiled_layout ~= "scrolling" or not active or active.floating then
-		return
-	end
-	local default = hl.get_config("scrolling.column_width")
-	local widths, count = {}, 0
-	for _, w in ipairs(hl.get_workspace_windows(ws) or {}) do
-		local column = not w.floating and w.layout and w.layout.column
-		if column and not widths[column.index] then
-			widths[column.index] = column.width
-			count = count + 1
-		end
-	end
-	if count < 2 then
-		return
-	end
-	local target = count == 2 and PAIR_WIDTH or default
-	local changed = false
-	for _, width in pairs(widths) do
-		if not same_width(width, default) and not same_width(width, PAIR_WIDTH) then
-			return
-		end
-		changed = changed or not same_width(width, target)
-	end
-	if not changed then
-		return
-	end
-	-- o fit all divide a tela por igual (0.5 cada, com duas) e leva a fita ao
-	-- começo. O colresize sozinho não acerta a posição da fita, e as janelas
-	-- ficavam deslocadas
-	hl.dispatch(hl.dsp.layout("fit all"))
-	if count > 2 then
-		hl.dispatch(hl.dsp.layout("colresize all " .. target))
-		hl.dispatch(hl.dsp.layout("fit_into_view")) -- a coluna em foco
-	end
-end
-
 --- Alterna o workspace em foco entre dwindle e scrolling e grava a escolha.
 --- Especiais e nomeados ficam de fora (o id deles é negativo): com um especial
 --- aberto, nada acontece, em vez de alternar o workspace de baixo.
@@ -162,7 +106,6 @@ function L.toggle()
 	end
 	local layout = ws.tiled_layout == "scrolling" and "dwindle" or "scrolling"
 	hl.workspace_rule({ workspace = tostring(ws.id), layout = layout })
-	F.later(fit_columns)
 
 	local saved = load()
 	saved[key] = layout == "scrolling" and layout or nil
@@ -197,22 +140,6 @@ function L.split(dwindle_msg, scrolling_msg)
 			hl.dispatch(hl.dsp.layout(dwindle_msg))
 		end
 	end
-end
-
--- O número de colunas muda quando uma janela abre, fecha, flutua ou troca de
--- workspace. O window.active pega o que mudou enquanto o foco estava em outro
--- workspace ou numa flutuante. Depois do evento (F.later): dentro dele, o
--- layout ainda não mudou
-for _, event in ipairs({
-	"window.open",
-	"window.destroy",
-	"window.update_state",
-	"window.move_to_workspace",
-	"window.active",
-}) do
-	hl.on(event, function()
-		F.later(fit_columns)
-	end)
 end
 
 -- na carga da config, devolve o scrolling aos workspaces salvos
