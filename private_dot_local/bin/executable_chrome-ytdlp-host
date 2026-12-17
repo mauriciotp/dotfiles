@@ -1,0 +1,221 @@
+#!/bin/bash
+# Baixa com o yt-dlp o vídeo da aba do Chrome: o host nativo da extensão
+# Download Video (~/.local/share/chrome-extensions/yt-dlp, Alt+Shift+D no
+# Chrome). O Chrome roda este script quando a extensão chama
+# sendNativeMessage('com.mauricio.ytdlp', {url}); o registro está em
+# ~/.config/google-chrome/NativeMessagingHosts/com.mauricio.ytdlp.json.
+#
+# Baseado no omarchy-chromium-ytdlp-host (github.com/omacom/omarchy, commit
+# b0009de, licença MIT). Mudanças: o progresso vai numa notificação que se
+# atualiza no lugar (o Omarchy usa o OSD do shell dele), o vídeo vai para
+# ~/Videos/Downloads e o botão Open abre no player padrão (mpv), sem o Omacut.
+#
+# Uso: chamado pelo Chrome (mensagem na entrada padrão)
+#      chrome-ytdlp-host --download <url>   baixa direto, sem o Chrome
+set -euo pipefail
+
+# O Chrome roda o host com o ambiente dele, que pode não ter o ~/.local/bin
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:$PATH"
+
+readonly SCRIPT_PATH="${BASH_SOURCE[0]}"
+readonly DOWNLOAD_DIR="${YTDLP_DIR:-$HOME/Videos/Downloads}"
+readonly APP="Download Video"
+
+# Notificação de progresso: o id da primeira é reusado (-r), então ela se
+# atualiza no lugar em vez de empilhar
+progress_id=""
+notify_progress() { # notify_progress <percent>
+	local args=(-a "$APP" -i folder-download-symbolic -t 0 -p -h "int:value:$1")
+	[[ -n $progress_id ]] && args+=(-r "$progress_id")
+	progress_id=$(notify-send "${args[@]}" "Downloading video" "$1%") || progress_id=""
+}
+
+# A falha substitui a de progresso, se houver
+notify_error() { # notify_error <título> <motivo>
+	local args=(-a "$APP" -u critical -i dialog-error)
+	[[ -n $progress_id ]] && args+=(-r "$progress_id")
+	notify-send "${args[@]}" "$1" "$2" || true
+}
+
+# Milissegundos desde a época (EPOCHREALTIME usa vírgula em alguns locales)
+now_ms() {
+	local er=$EPOCHREALTIME
+	echo $((${er%[.,]*} * 1000 + 10#${er##*[.,]} / 1000))
+}
+
+# O motivo da falha: a última linha "ERROR:" do yt-dlp, sem o "unable to
+# download ...: " (o título da notificação já diz isso), numa linha só e curta
+last_error() {
+	local line last=""
+	while IFS= read -r line; do
+		[[ $line == "ERROR: "* ]] || continue
+		line=${line#ERROR: }
+		line=${line%%[[:cntrl:]]*}
+		[[ $line == "unable to download "*": "* ]] && line=${line#*: }
+		last=$line
+	done <<<"$1"
+	((${#last} > 200)) && last="${last:0:200}…"
+	printf '%s' "$last"
+}
+
+# O caminho que o yt-dlp imprimiu só vale se for um arquivo dentro da pasta de
+# downloads: um título forjado pela página não chega ao xdg-open (Omarchy)
+resolve_download_file() {
+	local candidate=$1 file_real dir_real
+	[[ -n $candidate && $candidate != *[$'\n\r\t']* && -f $candidate ]] || return 1
+	# lido até o NUL: a substituição de comando cortaria um \n no fim do nome
+	IFS= read -r -d '' file_real < <(realpath -ze -- "$candidate") || return 1
+	IFS= read -r -d '' dir_real < <(realpath -ze -- "$DOWNLOAD_DIR") || return 1
+	[[ $file_real != *[$'\n\r\t']* && $file_real == "${dir_real%/}"/* ]] || return 1
+	printf '%s' "$file_real"
+}
+
+# O título vem em JSON do yt-dlp (--print %(title)j): um \n no metadado da
+# página é um escape, não uma linha nova. É só texto da notificação
+decode_title() {
+	local decoded
+	decoded=$(jq -r 'if type == "string" then . else empty end' <<<"$1" 2>/dev/null) || return 1
+	decoded=${decoded%%[[:cntrl:]]*}
+	[[ -n $decoded ]] || return 1
+	printf '%s' "$decoded"
+}
+
+# O yt-dlp baixa vídeo e áudio separados, cada um de 0 a 100%, e junta no fim.
+# Numa barra só: as partes antes da última dividem os primeiros 90%, e a
+# última (o áudio, bem menor) fica com o resto (Omarchy)
+overall_percent() { # overall_percent <parte> <partes> <percent>
+	local part=$1 parts=$2 pct=$3
+	if ((parts < 2)); then
+		echo "$pct"
+	elif ((part < parts)); then
+		echo $((((part - 1) * 100 + pct) * 90 / ((parts - 1) * 100)))
+	else
+		echo $((90 + pct / 10))
+	fi
+}
+
+# Aviso de concluído, com uma miniatura quadrada do vídeo. Open (ou o clique
+# no corpo) abre no player padrão. O notify-send espera a notificação fechar
+# para dizer qual botão foi clicado; o script já está solto do Chrome
+notify_done() { # notify_done <arquivo> <título>
+	local file=$1 title=$2 tmp icon=video-x-generic action
+	((${#title} > 50)) && title="${title:0:50}…"
+	tmp=$(mktemp --suffix=.jpg)
+	ffmpeg -y -loglevel quiet -i "$file" -ss 00:00:00.1 -vframes 1 \
+		-vf "crop='min(iw,ih)':'min(iw,ih)',scale=256:256" -q:v 2 "$tmp" 2>/dev/null && icon=$tmp
+	local args=(-a "$APP" -i "$icon" -t 10000 -A default=Open -A open=Open)
+	[[ -n $progress_id ]] && args+=(-r "$progress_id")
+	action=$(notify-send "${args[@]}" "Video downloaded" "$title") || true
+	rm -f "$tmp"
+	if [[ $action == default || $action == open ]]; then
+		setsid -f xdg-open "$file" </dev/null >/dev/null 2>&1
+	fi
+}
+
+download_url() {
+	local url=$1 err
+
+	mkdir -p "$DOWNLOAD_DIR"
+
+	# Nada aparece até o yt-dlp confirmar que há vídeo na página
+	if ! err=$(yt-dlp --no-playlist --simulate --quiet --no-warnings --no-exec -- "$url" 2>&1); then
+		err=$(last_error "$err")
+		notify_error "No video to download" "${err:-$url}"
+		return 0
+	fi
+
+	notify_progress 0
+	local lastms
+	lastms=$(now_ms)
+
+	# Linhas marcadas que o yt-dlp imprime: YTDLP_PARTS diz quantas partes
+	# (616+251 = vídeo e áudio), YTDLP_PROG o progresso de cada uma, e
+	# YTDLP_FILE/YTDLP_TITLE (só depois de mover o arquivo, ou seja, só no
+	# sucesso) o caminho e o título
+	local line status format pct intpct parts=1 part=0 current="" plus last=0 nowms
+	local title="" filepath="" resolved
+	err=""
+	while IFS= read -r line; do
+		case $line in
+		YTDLP_PARTS*)
+			plus=${line//[^+]/}
+			parts=$((${#plus} + 1))
+			;;
+		YTDLP_PROG*)
+			IFS=$'\t' read -r _ status format pct <<<"$line"
+			if [[ $format != "$current" ]]; then
+				current=$format
+				((++part))
+			fi
+			intpct=${pct%%.*}
+			intpct=${intpct//[^0-9]/}
+			[[ -n $intpct ]] || continue
+			# um stream em pedaços (HLS) começa dizendo 100% antes de baixar
+			[[ $status == downloading && $intpct == 100 ]] && continue
+			intpct=$(overall_percent "$part" "$parts" "$intpct")
+			# no máximo uma atualização por segundo, e a barra nunca volta
+			nowms=$(now_ms)
+			((intpct > last && nowms - lastms >= 1000)) || continue
+			last=$intpct
+			lastms=$nowms
+			notify_progress "$last"
+			;;
+		YTDLP_FILE*)
+			resolved=$(resolve_download_file "${line#YTDLP_FILE$'\t'}") || continue
+			filepath=$resolved
+			;;
+		YTDLP_TITLE*)
+			title=$(decode_title "${line#YTDLP_TITLE$'\t'}") || title=""
+			;;
+		ERROR*)
+			err=$line
+			;;
+		esac
+	done < <(PYTHONUNBUFFERED=1 yt-dlp --no-playlist --quiet --no-warnings --no-exec \
+		--progress --newline \
+		--progress-template $'download:YTDLP_PROG\t%(progress.status)s\t%(info.format_id)s\t%(progress._percent_str)s' \
+		--paths "$DOWNLOAD_DIR" -o '%(title)s.%(ext)s' \
+		--print $'video:YTDLP_PARTS\t%(format_id)s' \
+		--print $'after_move:YTDLP_FILE\t%(filepath)s' \
+		--print $'after_move:YTDLP_TITLE\t%(title)j' \
+		-- "$url" 2>&1)
+
+	if [[ -n $filepath ]]; then
+		if [[ -z $title ]]; then
+			title=${filepath##*/}
+			title=${title%.*}
+		fi
+		notify_done "$filepath" "$title"
+	else
+		err=$(last_error "$err")
+		notify_error "Video download failed" "${err:-$url}"
+	fi
+}
+
+# Uma mensagem do Chrome: 4 bytes com o tamanho (little-endian) e o JSON
+main() {
+	if [[ ${1:-} == --download ]]; then
+		[[ ${2:-} =~ ^https?:// ]] || {
+			echo "Usage: chrome-ytdlp-host --download <http(s) url>" >&2
+			exit 1
+		}
+		download_url "$2"
+		return
+	fi
+
+	local length payload url
+	length=$(head -c4 | od -An -v -tu4 --endian=little | tr -d ' ')
+	[[ -n ${length:-} ]] && ((length > 0)) || exit 0
+	payload=$(head -c "$length")
+
+	# resposta vazia ({}), para o sendNativeMessage da extensão terminar limpo
+	printf '\x02\x00\x00\x00{}'
+
+	url=$(jq -r '.url // empty' 2>/dev/null <<<"$payload" || true)
+	[[ $url =~ ^https?:// ]] || exit 0
+
+	# solto do Chrome: o host termina logo e libera a porta do navegador
+	setsid -f "$SCRIPT_PATH" --download "$url" </dev/null >/dev/null 2>&1
+}
+
+main "$@"
