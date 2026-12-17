@@ -687,7 +687,19 @@ widget_order   = [
         show_password_reveal = false
 
 [notification]
-position = "top_right"
+position     = "top_right"
+filter_order = ["instagram_generic"]
+
+# O Instagram no Chrome manda duas notificações por DM: a da mensagem e uma
+# genérica ("Você tem notificações não vistas."). A genérica não aparece nem
+# toca som; fica no histórico, caso um dia ela venha sozinha
+[notification.filter.instagram_generic]
+enabled       = true
+match         = "google-chrome"
+match_content = '^www\.instagram\.com\s+Você tem notificações não vistas'
+show_toast    = false
+play_sound    = false
+save_history  = true
 
 # Inatividade (substitui o hypridle): bloqueia aos 10 min e apaga as telas aos 11
 [idle.behavior.lock]
