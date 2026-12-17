@@ -271,6 +271,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+SHIFT+B / F / N | navegador (sempre janela nova) / yazi / Neovim |
 | SUPER+S / M | especiais: scratchpad / Spotify (veja Workspaces); SUPER+ALT+S manda a janela para o scratchpad, SUPER+SHIFT+S a tira do especial |
 | SUPER+SHIFT+D / O | Discord / Obsidian (abre ou vai até a janela) |
+| SUPER+SHIFT+I | Instagram, como webapp do Chrome (abre ou vai até a janela). Outro webapp com atalho: `webapp-install --class <url>` dá a classe para o `apps` do `variables.lua` |
 | CTRL+SHIFT+Escape | especial do btop |
 | SUPER+\` (crase) | console do Claude (meia tela, logo abaixo da barra) |
 | SUPER+SHIFT+G, SUPER+SHIFT+ALT+G | Steam (também sai do gamescope), Heroic |

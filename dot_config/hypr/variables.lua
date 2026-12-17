@@ -43,6 +43,8 @@ local vars = {
 		obs = { classes = { "com.obsproject.Studio" }, command = "obs" },
 		heroic = { classes = { "heroic" }, command = "heroic" },
 		k9s = { classes = { "com.mauricio.k9s" }, command = "ghostty --class=com.mauricio.k9s -e k9s" },
+		-- webapp (webapp-launch, Chrome --app): a classe vem do webapp-install --class
+		instagram = { classes = { "chrome-instagram.com__-Default" }, command = "webapp-launch https://instagram.com" },
 	},
 
 	-- ===== Aparência =====
