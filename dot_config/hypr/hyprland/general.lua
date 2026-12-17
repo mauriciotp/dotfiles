@@ -25,9 +25,10 @@ hl.config({
 
 	-- colunas um pouco menores que meia tela (Omarchy): duas cabem e sobra uma
 	-- faixa da próxima na borda, sinal de que há mais janelas na fita. O 1/2
-	-- do SUPER+Y (colresize +conf) usa a mesma largura
+	-- do SUPER+Y (colresize +conf) usa a mesma largura, e o máximo é 0.98 para
+	-- deixar a mesma faixa (em 1.0 sobravam só 5 px, gaps_out menos gaps_in)
 	scrolling = {
 		column_width = 0.49,
-		explicit_column_widths = "0.333, 0.49, 0.667, 1.0",
+		explicit_column_widths = "0.333, 0.49, 0.667, 0.98",
 	},
 })
