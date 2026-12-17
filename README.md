@@ -124,6 +124,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
     ├── bin/                     ~/.local/bin: scripts próprios (abaixo)
     └── private_share/
         ├── applications/        atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty
+        ├── chrome-extensions/   WhatsApp Slim (do Omarchy): o WhatsApp Web no tema do sistema e, em janela estreita, a lista de conversas só com as fotos
         └── noctalia/plugins/
             ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
             ├── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
@@ -152,6 +153,8 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `webapp-install`, `webapp-launch` | **webapp**: um atalho no launcher que abre um site numa janela própria do **Google Chrome** (`--app`, sem abas), como no Omarchy. O Chrome fica só para os webapps (o Firefox não tem o `--app`); o Firefox continua o navegador | `webapp-install WhatsApp web.whatsapp.com <url-do-ícone>`; `webapp-install --class <url>` mostra a classe da janela, para regras e para um atalho com o launch-or-focus (`apps` em `variables.lua`). Pacote: `google-chrome` (AUR) |
 | `tui-install` | **TUI**: um atalho no launcher para um programa de terminal, no Ghostty. `float` usa a classe `com.mauricio.float` (flutua em 60% × 70%); `tile` dá a classe `com.mauricio.tui.<nome>` | `tui-install Lazydocker lazydocker tile` |
 | `webapp-remove` | apaga um webapp ou TUI criado pelos dois acima; sem nome, lista os que existem | `webapp-remove WhatsApp`, `webapp-remove` |
+
+**WhatsApp Slim** (extensão do Omarchy, em `~/.local/share/chrome-extensions/whatsapp-slim`): o WhatsApp Web segue o tema claro/escuro do sistema e, com a janela até 1100 px de largura, a lista de conversas vira uma coluna só com as fotos (e o contador de não lidas). O Chrome oficial não aceita extensão pela linha de comando (o Omarchy usa uma política de sistema com o pacote assinado), então ela se carrega uma vez à mão: `chrome://extensions` → **Modo do desenvolvedor** → **Carregar sem compactação** → escolher a pasta. Mudou o CSS: o botão de recarregar da extensão, na mesma página.
 | `theme-set` | troca o tema do Noctalia (as 10 paletas embutidas) e volta o último papel de parede usado com ele (na primeira vez, um sorteado da pasta do tema, `~/Pictures/Wallpapers/<tema>/`: `catppuccin`, `nord`, `rose-pine`...); aponta o seletor de papel de parede para essa pasta; remonta o cache do bat | **SUPER+CTRL+T** (ou `/theme` no launcher), ou `theme-set Nord`; sem argumento, lista os temas |
 
 A função de shell **`tdl`** (em `aliases.zsh`) monta um layout de trabalho no tmux: Neovim à esquerda, a IA à direita (padrão `claude`) e um terminal embaixo. Uso: `tdl` ou `tdl claude`.
