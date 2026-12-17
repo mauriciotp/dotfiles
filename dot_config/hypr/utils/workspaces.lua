@@ -12,8 +12,10 @@
 -- atual; só os jogos e o ES-DE têm número, o 10 da tela (hyprland/apps/games.lua).
 --
 -- Quando uma tela desliga (a TV pelo SUPER+ALT+O), o Hyprland passa os
--- workspaces dela para outra tela. Eles ficam com o mesmo id, aparecem como
--- "TV 3" e voltam para ela quando ela religa (Omarchy). Quando o bloco de uma
+-- workspaces dela para outra tela. Os que têm janelas ganham os próximos
+-- números livres dessa tela, depois dos que ela já usa (o 3 da TV vira o 6 do
+-- QHD), e voltam ao número antigo quando ela religa (Omarchy, merge e restore).
+-- Sem número livre, ficam como "TV 3" e voltam do mesmo jeito. Quando o bloco de uma
 -- tela muda (o QHD chegou e o monitor passou de 1–10 a 11–20), os workspaces
 -- dela mudam de número junto, com as janelas.
 -- Fixo pela configuração, e não pelas telas ligadas: o DP-2 pisca ao sair do
@@ -206,6 +208,58 @@ local function save_state(state)
 	file:close()
 end
 
+-- ===== Estado: workspaces de uma tela desligada que ganharam outro número =====
+-- Também num arquivo. Uma linha por workspace: "<id atual> <id antigo> <chave
+-- da tela de origem>". Uma sessão nova começa sem nenhum (hyprland.start)
+local MERGED_FILE = F.runtime_file("hypr-workspace-merged")
+
+---@alias MergedOrigin { id: integer, key: string }
+
+---@return table<integer, MergedOrigin>
+local function load_merged()
+	local merged = {}
+	local file = io.open(MERGED_FILE, "r")
+	if file then
+		for line in file:lines() do
+			local id, old, key = line:match("^(%d+) (%d+) (%S+)$")
+			if id then
+				merged[tonumber(id)] = { id = tonumber(old), key = key }
+			end
+		end
+		file:close()
+	end
+	return merged
+end
+
+---@param merged table<integer, MergedOrigin>
+local function save_merged(merged)
+	local file = io.open(MERGED_FILE, "w")
+	if not file then
+		return
+	end
+	for id, origin in pairs(merged) do
+		file:write(id .. " " .. origin.id .. " " .. origin.key .. "\n")
+	end
+	file:close()
+end
+
+--- Esquece o workspace de um id: ele não é mais o que veio da outra tela (um
+--- novo foi criado ali, ou as janelas trocaram de lugar)
+---@param ids integer[]
+local function forget_merged(ids)
+	local merged = load_merged()
+	local changed = false
+	for _, id in ipairs(ids) do
+		if merged[id] then
+			merged[id] = nil
+			changed = true
+		end
+	end
+	if changed then
+		save_merged(merged)
+	end
+end
+
 --- Rótulo da tela dona de um id ("TV"), para o nome na barra
 ---@param id integer
 ---@param list WorkspaceBlock[]
@@ -244,6 +298,135 @@ local function renumber(from, to)
 	-- o destino já existe: move janela por janela
 	for _, w in ipairs(hl.get_workspace(from):get_windows()) do
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(to), follow = false }))
+	end
+end
+
+--- Bloco da tela ligada m
+---@param m HL.Monitor
+---@param list WorkspaceBlock[]
+---@return WorkspaceBlock?
+local function block_on(m, list)
+	for _, block in ipairs(list) do
+		if block.monitor and block.monitor.name == m.name then
+			return block
+		end
+	end
+	return nil
+end
+
+--- Número livre no bloco para um workspace que chega de uma tela desligada: o
+--- seguinte ao maior em uso (Omarchy, append_slot), ou o primeiro livre, se o
+--- último já está em uso. O slot dos jogos (o 10) fica de fora, a não ser para o
+--- 10 da outra tela, se estiver livre. nil se não há vaga
+---@param base integer o id antes do primeiro do bloco
+---@param slot integer o slot do workspace na tela de origem
+---@return integer?
+local function free_slot(base, slot)
+	local last = base + W.GAMES_SLOT
+	if slot == W.GAMES_SLOT then
+		return not hl.get_workspace(last) and last or nil
+	end
+	local highest = base
+	for _, ws in ipairs(hl.get_workspaces() or {}) do
+		if is_regular(ws) and ws.id > highest and ws.id < last then
+			highest = ws.id
+		end
+	end
+	if highest < last - 1 then
+		return highest + 1
+	end
+	for id = base + 1, last - 1 do
+		if not hl.get_workspace(id) then
+			return id
+		end
+	end
+	return nil
+end
+
+--- Workspaces com janelas de uma tela desligada passam para o bloco da tela em
+--- que o Hyprland os pôs, guardando de onde vieram (Omarchy, merge). Vazio não:
+--- some sozinho
+---@param list WorkspaceBlock[]
+local function merge(list)
+	local merged = load_merged()
+	local guests = {} ---@type HL.Workspace[]
+	for _, ws in ipairs(hl.get_workspaces() or {}) do
+		local from = is_regular(ws) and ws.windows > 0 and block_of(ws.id, list)
+		if from and not from.monitor and ws.monitor then
+			table.insert(guests, ws)
+		end
+	end
+	table.sort(guests, function(a, b)
+		return a.id < b.id
+	end)
+	local changed = false
+	for _, ws in ipairs(guests) do
+		local here = block_on(ws.monitor, list)
+		local to = here and free_slot(here.base, slot_of(ws.id))
+		if to then
+			local old = ws.id
+			-- um que já veio de outra tela antes continua lembrando a primeira
+			merged[to] = merged[old] or { id = old, key = block_of(old, list).key }
+			merged[old] = nil
+			renumber(old, to)
+			changed = true
+		end
+	end
+	if changed then
+		save_merged(merged)
+	end
+end
+
+--- Workspaces cuja tela de origem religou voltam ao número antigo, se estiver
+--- livre (ou vazio), ou ao primeiro livre do bloco dela (Omarchy, restore). A passada que
+--- vem depois (place) os leva até ela
+---@param list WorkspaceBlock[]
+local function restore(list)
+	local merged = load_merged()
+	local ids = {}
+	for id in pairs(merged) do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	local changed = false
+	for _, id in ipairs(ids) do
+		local origin = merged[id]
+		local home
+		for _, block in ipairs(list) do
+			if block.key == origin.key then
+				home = block
+			end
+		end
+		local ws = hl.get_workspace(id)
+		if not is_regular(ws) then
+			merged[id] = nil -- fechou enquanto estava fora
+			changed = true
+		elseif home and home.monitor then
+			merged[id] = nil
+			changed = true
+			-- vazio conta como livre: ao religar, a tela já recriou os primeiros
+			-- (persistent_workspaces), e o renumber leva as janelas até ele
+			local function free(id)
+				local there = hl.get_workspace(id)
+				return not there or there.windows == 0
+			end
+			local to = origin.id
+			if not free(to) then
+				to = nil
+				for slot = 1, SLOTS do
+					if free(home.base + slot) then
+						to = home.base + slot
+						break
+					end
+				end
+			end
+			if to then
+				renumber(id, to)
+			end
+		end
+	end
+	if changed then
+		save_merged(merged)
 	end
 end
 
@@ -337,6 +520,14 @@ function W.reconcile()
 		end
 	end
 	save_state(new)
+	-- os números lembrados eram dos blocos antigos
+	if #shifts > 0 then
+		os.remove(MERGED_FILE)
+	end
+
+	-- antes do place: ele leva quem voltou para a tela dele e acerta os nomes
+	restore(list)
+	merge(list)
 
 	for _, ws in ipairs(hl.get_workspaces() or {}) do
 		if is_regular(ws) then
@@ -428,6 +619,8 @@ function W.move_to_other(target)
 	end
 	local to = W.id(slot_of(from), target, list)
 	if from ~= to then
+		-- as janelas trocam de lugar: nenhum dos dois é mais o que veio de outra tela
+		forget_merged({ from, to })
 		-- as duas listas antes de mover qualquer janela
 		local going, coming = {}, {}
 		for _, w in ipairs(hl.get_windows() or {}) do
@@ -545,6 +738,7 @@ end
 hl.on("hyprland.start", function()
 	-- sessão nova: o estado de uma sessão anterior não vale
 	os.remove(STATE_FILE)
+	os.remove(MERGED_FILE)
 	F.later(W.reconcile)
 end)
 -- direto, como no Omarchy: o timer aqui derruba o "Hyprland --verify-config"
@@ -567,6 +761,8 @@ end
 hl.on("workspace.created", function(ws)
 	if is_regular(ws) then
 		local id = ws.id
+		-- um workspace novo num número lembrado: o que veio de outra tela já fechou
+		forget_merged({ id })
 		F.later(function()
 			place(id, W.blocks())
 		end)
