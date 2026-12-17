@@ -257,7 +257,8 @@ mode = "dark"
     [theme.templates]
     # btop: gera ~/.config/btop/themes/noctalia.theme, põe color_theme = "noctalia"
     # no btop.conf (que não está no chezmoi) e recarrega os btop abertos (SIGUSR2)
-    builtin_ids = ["gtk3", "gtk4", "ghostty", "hyprland", "btop"]
+    # luciole: gera ~/.config/luciole/colors.toml, as cores do gerenciador de arquivos
+    builtin_ids = ["gtk3", "gtk4", "ghostty", "hyprland", "btop", "luciole"]
     # comunitários: ligar aqui, não pela interface (ela grava no settings.toml, fora do chezmoi)
     enable_community_templates = true
     community_ids = ["obsidian", "heroiclauncher", "obs", "fzf", "bat", "starship", "yazi", "lazygit"]

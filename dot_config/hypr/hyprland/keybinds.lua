@@ -49,7 +49,7 @@ bind("SUPER + Return", "Apps: terminal", run(vars.terminal))
 bind("SUPER + ALT + Return", "Apps: terminal with tmux (session main)", run(vars.tmux_terminal))
 bind("SUPER + SHIFT + B", "Apps: browser", run(vars.browser))
 bind("SUPER + SHIFT + ALT + B", "Apps: browser, private window", run(vars.private_browser))
-bind("SUPER + SHIFT + F", "Apps: files (yazi)", run(vars.file_explorer))
+bind("SUPER + SHIFT + F", "Apps: files (Luciole)", run(vars.file_explorer))
 bind("SUPER + SHIFT + N", "Apps: Neovim", run(vars.editor))
 if F.cmd_present("obs") then
 	bind("SUPER + SHIFT + R", "Apps: OBS (record)", open_app("obs"))

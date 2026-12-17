@@ -3,7 +3,14 @@
 # apps também editam (por isso o arquivo não fica no chezmoi): só as linhas
 # daqui são trocadas. Roda de novo quando esta lista muda.
 command -v xdg-mime >/dev/null 2>&1 || exit 0
-xdg-mime default yazi-ghostty.desktop inode/directory # pastas: yazi no Ghostty
+
+# pastas: Luciole, o gerenciador gráfico do Noctalia. Sem ele instalado, o yazi
+# no Ghostty. Só as pastas: ele também declara zip, tar etc.
+if [ -f /usr/share/applications/dev.noctalia.luciole.desktop ]; then
+	xdg-mime default dev.noctalia.luciole.desktop inode/directory
+else
+	xdg-mime default yazi-ghostty.desktop inode/directory
+fi
 
 # O app vira o padrão de todos os tipos que o .desktop dele declara e que
 # casam com a regex. Sem o app instalado, pula

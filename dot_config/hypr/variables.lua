@@ -30,7 +30,7 @@ local vars = {
 	tmux_terminal = "ghostty -e tmux new-session -A -s main",
 	browser = "firefox",
 	private_browser = "firefox --private-window",
-	file_explorer = "ghostty -e yazi",
+	file_explorer = "luciole", -- o yazi fica no terminal
 	editor = "ghostty -e nvim",
 
 	-- Apps de janela única: o atalho foca a janela que existe ou abre o app

@@ -1,7 +1,8 @@
-# Abrir pastas (xdg-open, "abrir pasta" dos apps) no yazi dentro do Ghostty.
+# Abrir pastas (xdg-open, "abrir pasta" dos apps) no yazi dentro do Ghostty:
+# a reserva para quando o Luciole, o padrão, não está instalado.
 # O yazi.desktop do pacote tem Terminal=true, e o xdg-open fora de um terminal
-# o roda sem terminal: o yazi falha e nada aparece. Padrão para inode/directory
-# em run_onchange_after_mime-defaults.sh. Fora do menu: SUPER+SHIFT+F abre o yazi.
+# o roda sem terminal: o yazi falha e nada aparece. A escolha do padrão
+# fica no run_onchange_after_mime-defaults.sh. Fora do menu.
 # env -u: um jogo aberto com o MangoHud (mangohud ...) passa o MangoHud no
 # LD_PRELOAD para o que ele abrir, e o Ghostty trava com ele (100% de CPU, sem janela).
 [Desktop Entry]

@@ -53,7 +53,7 @@ Se estiver perdido, vá direto para [Manutenção: o ciclo básico](#o-ciclo-bá
 | Prompt | **Starship** | prompt de 2 linhas no estilo padrão do Starship (`pasta on  branch [status] via  versão took 3s`), com os ícones do preset nerd-font-symbols |
 | Editor | **Neovim** + LazyVim | tema do sistema: o plugin do mesmo tema do Noctalia, fundo transparente (veja Temas) |
 | Ferramentas de terminal | fzf, fd, bat, eza, zoxide, yazi, lazygit, ripgrep | busca, preview, `ls`, `cd` inteligente, arquivos, git |
-| Arquivos (gráfico) | **Luciole** | gerenciador de arquivos do Noctalia, para quando o mouse é mais prático que o yazi; abre pelo launcher (`luciole` ou `luciole <pasta>` no terminal) |
+| Arquivos (gráfico) | **Luciole** | gerenciador de arquivos do Noctalia, o padrão: SUPER+SHIFT+F e "abrir pasta" dos apps; no terminal, `luciole <pasta>`, ou o yazi |
 | Linguagens | **mise** | Go (latest) e Node (LTS) |
 | Jogos | Steam, Heroic, gamescope, gamemode, MangoHud, GE-Proton | jogos no 10 da tela, um workspace só deles, Big Picture onde você pedir, HDR na TV |
 
@@ -72,7 +72,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── .chezmoitemplates/
 │   └── starship-palette.toml    paleta Catppuccin Mocha padrão do Starship
 ├── run_onchange_after_bat-cache.sh.tmpl   monta o cache de temas do bat
-├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: yazi no Ghostty; vídeos: mpv; imagens: imv; PDF: zathura)
+├── run_onchange_after_mime-defaults.sh     apps padrão do xdg-open (pastas: Luciole; vídeos: mpv; imagens: imv; PDF: zathura)
 ├── run_onchange_after_es-de-theme.sh.tmpl  monta o tema Linear do ES-DE com os extras (Switch 2)
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
 ├── system/wayland-sessions/hyprland-uwsm-quiet.desktop   sessão do greeter com a saída do uwsm no journal; idem
@@ -176,7 +176,7 @@ Para vários agentes em paralelo, **`tdw`** (dentro do tmux, de qualquer worktre
 
 Esta é a parte menos óbvia do repositório.
 
-O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, btop, fzf, bat, yazi, lazygit e Starship. O do btop (template embutido `btop`) fica fora do repositório: o Noctalia gera `~/.config/btop/themes/noctalia.theme` e põe `color_theme = "noctalia"` no `btop.conf`. Esse arquivo não é versionado inteiro: o `modify_btop.conf` só garante `vim_keys = true` (h j k l, g e G nas listas; ajuda e kill em Shift+H e Shift+K) e mantém o resto, tema incluído. O tema padrão é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
+O **Noctalia** colore os outros programas: quando o tema dele muda, ele reescreve os arquivos de tema do Ghostty, Hyprland, btop, fzf, bat, yazi, lazygit, Luciole e Starship. O do Luciole (`~/.config/luciole/colors.toml`, template embutido) também fica fora do repositório. O do btop (template embutido `btop`) fica fora do repositório: o Noctalia gera `~/.config/btop/themes/noctalia.theme` e põe `color_theme = "noctalia"` no `btop.conf`. Esse arquivo não é versionado inteiro: o `modify_btop.conf` só garante `vim_keys = true` (h j k l, g e G nas listas; ajuda e kill em Shift+H e Shift+K) e mantém o resto, tema incluído. O tema padrão é o Catppuccin escuro, que gera exatamente a paleta **Catppuccin Mocha**.
 
 **Trocar de tema** (**SUPER+CTRL+T**): seletor do plugin local `mauriciotp/themes` (`~/.local/share/noctalia/plugins/themes`, painel `themes.luau`; inspiração: um print de outro setup).
 - Uma linha por tema, com a cor e a paleta. A selecionada vira um cartão com o nome grande e a prévia do papel de parede que o tema usaria, com degradê na borda esquerda (`theme-set --themes` e `--fades`, em `~/.cache/theme-set/thumbs`). ↑/↓ ou a roda navegam, Enter aplica.
@@ -276,7 +276,7 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+Return | terminal (Ghostty) na pasta pessoal. Para abrir na pasta do terminal em foco: **Ctrl+Shift+N** dentro do Ghostty (no tmux, os splits e o `c` já herdam a pasta do painel). Um script como o do Omarchy no SUPER+Return erraria a pasta aqui: todas as janelas do Ghostty são um único processo |
 | SUPER+ALT+Return | terminal já no tmux (sessão `main`) |
 | SUPER+Space | launcher do Noctalia |
-| SUPER+SHIFT+B / F / N | navegador (sempre janela nova) / yazi / Neovim |
+| SUPER+SHIFT+B / F / N | navegador (sempre janela nova) / arquivos (Luciole) / Neovim |
 | SUPER+S / M | especiais: scratchpad / Spotify (veja Workspaces); SUPER+ALT+S manda a janela para o scratchpad, SUPER+SHIFT+S a tira do especial |
 | SUPER+SHIFT+D / O | Discord / Obsidian (abre ou vai até a janela) |
 | SUPER+SHIFT+I / M / X / T / Y | Instagram / WhatsApp / X / Telegram / YouTube, como webapps do Chrome (abre ou vai até a janela). Outro webapp com atalho: `webapp-install --class <url>` dá a classe para o `apps` do `variables.lua` |
@@ -379,7 +379,7 @@ systemctl --user enable --now ssh-agent.socket
 xdg-user-dirs-update
 ```
 
-A última linha veio do Omarchy: `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`). No fim dela, o `luciole`: o gerenciador de arquivos gráfico do próprio Noctalia (repositório extra), ao lado do yazi, que continua o do terminal e o do SUPER+SHIFT+F.
+A última linha veio do Omarchy: `imv` para imagens e `zathura` para PDF (os dois viram padrão do `xdg-open`), calculadora, LibreOffice, `yt-dlp` (baixar vídeos: `yt-dlp <url>`) e `tldr` (exemplos curtos de um comando: `tldr tar`). No fim dela, o `luciole`: o gerenciador de arquivos gráfico do próprio Noctalia (repositório extra), o padrão para pastas e o do SUPER+SHIFT+F; o yazi continua o do terminal.
 
 Um ajudante para o AUR, o repositório da comunidade (paru), e os pacotes que só existem lá:
 
@@ -409,7 +409,7 @@ O que esse comando faz:
 1. clona `github.com/mauriciotp/dotfiles` em `~/.local/share/chezmoi`, a **fonte**;
 2. copia cada arquivo para o lugar certo em `~`, o **destino**;
 3. clona o TPM em `~/.config/tmux/plugins/tpm` (pelo `.chezmoiexternal.toml`);
-4. roda os scripts `run_onchange_`: o cache de temas do bat, os apps padrão do `xdg-open` (pastas no yazi, vídeos no mpv) e o tema do ES-DE com os sistemas a mais (`~/ES-DE/themes/linear-es-de`).
+4. roda os scripts `run_onchange_`: o cache de temas do bat, os apps padrão do `xdg-open` (pastas no Luciole, vídeos no mpv) e o tema do ES-DE com os sistemas a mais (`~/ES-DE/themes/linear-es-de`).
 
 Quer ver antes o que ele vai fazer? Rode em dois passos:
 
@@ -839,7 +839,7 @@ xdg-mime query default image/png           # quem abre hoje
 chezmoi apply                              # o script roda de novo porque mudou
 ```
 
-Hoje ele define as pastas e os vídeos. Pastas (`inode/directory`): o `yazi-ghostty.desktop` abre o yazi dentro do Ghostty. Vídeos: o `mpv.desktop` em todos os tipos `video/*` que ele declara (gravações e replays do Screen Recorder incluídos), se o mpv estiver instalado; para trocar de player, mude o script, e não o `xdg-mime` à mão, que o próximo `apply` do script desfaz. Apps de terminal (`Terminal=true`, como o `yazi.desktop` do pacote) não funcionam direto no `xdg-open`: ele os roda sem terminal. O launcher do Noctalia não tem esse problema, porque põe esses apps no `$TERMINAL` sozinho.
+Hoje ele define as pastas e os vídeos. Pastas (`inode/directory`): o Luciole ou, sem ele instalado, o `yazi-ghostty.desktop`, que abre o yazi dentro do Ghostty. Vídeos: o `mpv.desktop` em todos os tipos `video/*` que ele declara (gravações e replays do Screen Recorder incluídos), se o mpv estiver instalado; para trocar de player, mude o script, e não o `xdg-mime` à mão, que o próximo `apply` do script desfaz. Apps de terminal (`Terminal=true`, como o `yazi.desktop` do pacote) não funcionam direto no `xdg-open`: ele os roda sem terminal. O launcher do Noctalia não tem esse problema, porque põe esses apps no `$TERMINAL` sozinho.
 
 #### Parar de controlar um arquivo
 ```sh
@@ -925,8 +925,8 @@ Nunca entram no repositório: `~/.config/gh/` (token do GitHub), `~/.kube/` (cre
 | Barra e painéis do Noctalia travados ou sumidos | num terminal (SUPER+Enter, que é do Hyprland), `pkill -x noctalia` (travado, `pkill -9 -x noctalia`) e `uwsm app -t service -- noctalia`, que o abre como serviço e ele não fecha junto com o terminal |
 | Erro de config do Hyprland (aviso vermelho no topo) | `hyprctl configerrors`; corrija com `chezmoi edit` e valide com `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua` |
 | `chezmoi status` mostra algo inesperado | `chezmoi diff ARQUIVO` para ver o quê. Se a versão boa é a de `~`, `chezmoi re-add`; se é a do repositório, `chezmoi apply ARQUIVO` |
-| "Abrir pasta" de um app não faz nada | `xdg-mime query default inode/directory` tem que responder `yazi-ghostty.desktop`. Se não, rode `chezmoi apply` (o script `run_onchange_after_mime-defaults.sh` define o padrão); para ver o que o `xdg-open` escolhe: `XDG_UTILS_DEBUG_LEVEL=2 xdg-open ~` |
-| "Abrir pasta" de um **jogo ou emulador** não abre janela (Ghostty a 100% de CPU) | com o MangoHud (`mangohud %command%`), ele vai no `LD_PRELOAD`, e o que o jogo abre herda; o Ghostty trava com ele. O `yazi-ghostty.desktop` limpa isso (`env -u LD_PRELOAD -u MANGOHUD`); se travou antes da correção, feche os processos `ghostty` presos (`pkill -f "ghostty -e yazi"`) |
+| "Abrir pasta" de um app não faz nada | `xdg-mime query default inode/directory` tem que responder `dev.noctalia.luciole.desktop`. Se não, rode `chezmoi apply` (o script `run_onchange_after_mime-defaults.sh` define o padrão); para ver o que o `xdg-open` escolhe: `XDG_UTILS_DEBUG_LEVEL=2 xdg-open ~` |
+| "Abrir pasta" de um **jogo ou emulador** não abre janela (Ghostty a 100% de CPU; só com o yazi como padrão de pastas) | com o MangoHud (`mangohud %command%`), ele vai no `LD_PRELOAD`, e o que o jogo abre herda; o Ghostty trava com ele. O `yazi-ghostty.desktop` limpa isso (`env -u LD_PRELOAD -u MANGOHUD`); se travou antes da correção, feche os processos `ghostty` presos (`pkill -f "ghostty -e yazi"`) |
 | Uma edição sumiu depois de um `apply` | foi feita em `~` sem `re-add`. Recupere pelo histórico do editor; daí em diante use `chezmoi edit` |
 | O tmux abre sem cores e sem plugins | o TPM não instalou os plugins: **Ctrl+Space I**. Se nem o TPM existir: `chezmoi apply -R` |
 | O bat ignora o tema | `bat cache --build` |
