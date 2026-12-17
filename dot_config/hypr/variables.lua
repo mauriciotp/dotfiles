@@ -45,6 +45,7 @@ local vars = {
 		k9s = { classes = { "com.mauricio.k9s" }, command = "ghostty --class=com.mauricio.k9s -e k9s" },
 		-- webapp (webapp-launch, Chrome --app): a classe vem do webapp-install --class
 		instagram = { classes = { "chrome-instagram.com__-Default" }, command = "webapp-launch https://instagram.com" },
+		whatsapp = { classes = { "chrome-web.whatsapp.com__-Default" }, command = "webapp-launch https://web.whatsapp.com" },
 	},
 
 	-- ===== Aparência =====

@@ -64,6 +64,8 @@ bind("SUPER + SHIFT + O", "Apps: Obsidian (notes)", open_app("obsidian"))
 -- webapps (Omarchy, WA3): abrem o site no Chrome --app ou vão até a janela dele
 if F.cmd_present("google-chrome-stable") then
 	bind("SUPER + SHIFT + I", "Apps: Instagram (web app)", open_app("instagram"))
+	-- M de mensagem: o W ficaria a um SHIFT do SUPER+W, que fecha a janela
+	bind("SUPER + SHIFT + M", "Apps: WhatsApp (web app)", open_app("whatsapp"))
 end
 -- painel do plugin mauriciotp/keybinds (~/.local/share/noctalia/plugins/keybinds):
 -- abre na hora e segue o tema. A versão no terminal continua: keybinds
