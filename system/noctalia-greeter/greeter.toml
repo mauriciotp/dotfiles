@@ -52,7 +52,10 @@ tint = 0.45
 
 # O Sync grava um papel de parede por monitor ([appearance.wallpapers.DP-3] no
 # sync.toml), e a entrada por monitor ignora o blur e o tint acima: sem repetir
-# aqui, o monitor ficava com o papel de parede nítido e a hora ilegível
+# aqui, o monitor ficava com o papel de parede nítido e a hora ilegível.
+# Cuidado: ela também precisa da entrada do mesmo monitor no sync.toml (é de lá
+# que vem o path). Sem essa, o greeter fica sem papel de parede, em vez de usar
+# o geral. Ela só existe depois de um wallpaper-set (README, seção 10)
 [appearance.wallpapers.DP-3]
 blur = 0.3
 tint = 0.45

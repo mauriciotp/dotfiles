@@ -234,7 +234,7 @@ chezmoi apply ~/.config/noctalia/config.toml
 
 Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra os widgets (atrás das janelas: use um workspace vazio) e `noctalia msg lockscreen-widgets-exit` fecha.
 
-**Tela de login** (Noctalia Greeter): a mesma família visual, com o login em destaque. Papel de parede e cores do tema atual pelo Sync do Noctalia, desfoque e véu como os da tela de bloqueio, energia no mesmo canto, teclado do Hyprland, só no DP-2. Config em `system/noctalia-greeter/greeter.toml`, comentada; instalação e manutenção na [seção 10](#10-tela-de-login-noctalia-greeter-opcional). A foto vem do AccountsService (veja lá).
+**Tela de login** (Noctalia Greeter): a mesma família visual, com o login em destaque. Papel de parede e cores do tema atual pelo Sync do Noctalia, desfoque e véu como os da tela de bloqueio, energia no mesmo canto, teclado do Hyprland, só no DP-3. Config em `system/noctalia-greeter/greeter.toml`, comentada; instalação e manutenção na [seção 10](#10-tela-de-login-noctalia-greeter-opcional). A foto vem do AccountsService (veja lá).
 
 ### Workspaces e monitores
 
@@ -625,7 +625,7 @@ sudo systemctl enable greetd                     # liga no próximo boot (sem --
 reboot
 ```
 
-O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Como ele só copia quando o tema muda, faça a primeira cópia à mão, depois de entrar pelo greeter: `noctalia msg greeter-sync` (ou **Settings → Lock Screen → Sync Now**). Sem ela, o greeter fica com o visual padrão, sem o seu papel de parede.
+O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Como ele só copia quando o tema muda, faça a primeira cópia à mão, depois de entrar pelo greeter: `noctalia msg greeter-sync` (ou **Settings → Lock Screen → Sync Now**). Sem ela, o greeter fica com o visual padrão, sem o seu papel de parede. Antes dela, é preciso ter escolhido um papel de parede (`theme-set <tema>` ou `noctalia msg wallpaper-set <imagem>`): é o que cria a entrada do monitor no `sync.toml`, e sem a entrada o `[appearance.wallpapers.DP-3]` do `greeter.toml` deixa o greeter sem imagem (2026-12-17). Ao trocar de monitor principal, repita os dois comandos.
 
 **Foto:** o greeter lê a foto do AccountsService (`sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`), que guarda uma cópia em `/var/lib/AccountsService/icons/<usuário>`. Escolher o avatar no Noctalia (clique nele no Control Center) atualiza essa cópia; um avatar escolhido antes de instalar o AccountsService não foi registrado e precisa ser escolhido de novo, ou registrado à mão:
 
