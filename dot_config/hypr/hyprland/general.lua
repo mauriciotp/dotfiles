@@ -1,10 +1,12 @@
 -- Margens, tearing, o layout dwindle e o arrastar das janelas.
--- A borda fica no padrão do Hyprland, 1 px (Caelestia e dots-hyprland usam o mesmo). O2
+-- Borda de 2 px, a do Omarchy (era a padrão do Hyprland, 1 px, como no Caelestia
+-- e no dots-hyprland: fina demais na janela focada). O2
 local vars = require("variables")
 
 hl.config({
 	general = {
 		gaps_out = vars.window_gaps_out,
+		border_size = 2,
 		-- espaço entre um workspace e outro na animação de troca (Caelestia). O1
 		gaps_workspaces = vars.workspace_gaps,
 		-- cores das bordas: vêm do tema do Noctalia (noctalia.lua, gerado pelo template)
