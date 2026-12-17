@@ -69,18 +69,17 @@ sidebar_section = "none"
 # ícones e textos soltos, todos na cor do texto do tema. Cor só nas pílulas dos
 # workspaces. A barra aparece em todas as telas, inclusive na TV.
 #
-# Ordem dos widgets do Omarchy: só o que se usa todo dia. Começo: launcher e
-# workspaces. Centro: os indicadores do que está acontecendo (não perturbe,
-# night light, caffeine, gravação, lembrete, pomodoro; somem quando não há
-# nada), o relógio, os relógios do mundo (o elsewhen do Omarchy), o clima e as
-# atualizações (somem sem nenhuma). Fim: tray, quem usa microfone, câmera ou
-# captura de tela (privacy, some sem uso), os limites do Claude Code (o agents
-# do Omarchy), bluetooth, volume e rede, notificações e sessão. Mídia e área
-# de transferência saíram (SUPER+M e SUPER+V). O widget de rede precisa do
-# NetworkManager
+# Ordem dos widgets do Omarchy: só o que se usa todo dia. Começo: launcher,
+# workspaces e a música tocando (some sem player; não vem do Omarchy). Centro:
+# os indicadores do que está acontecendo (não perturbe, night light, caffeine,
+# gravação, lembrete, pomodoro; somem quando não há nada), o relógio, o clima
+# e as atualizações (somem sem nenhuma). Fim: tray, quem usa microfone, câmera
+# ou captura de tela (privacy, some sem uso), os limites do Claude Code (o
+# agents do Omarchy), bluetooth, volume e rede, notificações e sessão. A área
+# de transferência saiu (SUPER+V). O widget de rede precisa do NetworkManager
 [bar.default]
 position = "top"
-start    = ["launcher", "workspaces"]
+start    = ["launcher", "workspaces", "media"]
 center   = ["indicators", "recorder", "reminders", "pomodoro", "clock", "weather", "updates"]
 end      = ["tray", "privacy", "headroom", "bluetooth", "volume", "network", "notifications", "session"]
 
@@ -202,6 +201,13 @@ panel_placement = "floating"   # solto da barra, como os outros painéis (o plug
 [widget.clock]
 format         = "{:%A %H:%M}"
 tooltip_format = "{:%A, %d %B %Y}"
+
+# Música tocando (widget nativo, pelo MPRIS: Spotify, navegador, mpv): capa,
+# título e artista ao lado dos workspaces; some quando não há player aberto.
+# O clique abre a aba de mídia da central de controle
+[widget.media]
+hide_when_no_media = true
+title_scroll       = "on_hover"
 
 # Volume e rede só com o ícone, como no Omarchy: a porcentagem e o nome da
 # rede ficam no painel do clique
