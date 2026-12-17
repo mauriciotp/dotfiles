@@ -150,7 +150,7 @@ directory = "~/Pictures/Wallpapers"
 # wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
 # "enabled" aqui é para ele voltar sozinho numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "mauriciotp/pomodoro", "mauriciotp/indicators"]
+enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "thepunkoff/pomodoro", "mauriciotp/indicators"]
 
 # Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
 # padrão do plugin), herdaria o fundo transparente da barra
@@ -186,13 +186,16 @@ type = "noctalia/screen_recorder:recorder"
 [widget.reminders]
 type = "mauriciotp/reminders:indicator"
 
-# Pomodoro (mauriciotp/pomodoro, cópia local do thepunkoff/pomodoro da
-# comunidade, com o widget na cor da barra): foco, pausa curta e, a cada 4
-# sessões, pausa longa (25, 5 e 15 min). SUPER+CTRL+P abre o painel; +SHIFT
-# inicia/pausa, +ALT volta à primeira sessão (hypr/hyprland/keybinds.lua).
-# Widget: parado, o cérebro; rodando, o tempo que falta; pausado, apagado
+# Pomodoro (plugin da comunidade thepunkoff/pomodoro, original, com as cores e
+# os sons dele): foco, pausa curta e, a cada 4 sessões, pausa longa (25, 5 e
+# 15 min). SUPER+CTRL+P abre o painel; +SHIFT inicia/pausa, +ALT volta à
+# primeira sessão (hypr/hyprland/keybinds.lua). Widget: parado, o cérebro;
+# rodando, o tempo que falta
 [widget.pomodoro]
-type = "mauriciotp/pomodoro:widget"
+type = "thepunkoff/pomodoro:widget"
+
+[plugin_settings."thepunkoff/pomodoro"]
+panel_placement = "floating"   # solto da barra, como os outros painéis (o plugin vem "attached")
 
 # Relógio com o dia da semana por extenso, como no Omarchy ("dddd HH:mm"):
 # "Wednesday 14:30"; o nome segue o LC_TIME. A data completa fica no tooltip

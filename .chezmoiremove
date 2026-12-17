@@ -1,3 +1,4 @@
 # Arquivos que saíram do repositório: o chezmoi os apaga do home no próximo
 # apply. Os dotfiles rodam num PC só: depois do apply, a entrada pode sair
 # daqui (o arquivo já foi apagado).
+.local/share/noctalia/plugins/pomodoro
