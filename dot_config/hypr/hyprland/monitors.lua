@@ -6,9 +6,18 @@ local screens = require("variables").screens
 
 local M = {}
 
--- Layout da TV ligada: em cima do monitor, com escala 2 no 4K. O modo (4K de
--- maior taxa) quem escolhe é o tv-toggle, pela lista do driver.
-local TV_POSITION = "0x0"
+-- Layout (posições lógicas, em pixels depois da escala e da rotação):
+--
+--                   [ TV 1920x1080 ]          TV 4K com escala 2, centrada em cima do QHD
+--   [ Full HD  ] [   QHD 2560x1440    ]
+--   [ vertical ]                              1080x1920, centrado na altura do QHD
+--
+-- A posição usa o tamanho já com escala e rotação (wiki, positioning): o
+-- vertical ocupa 1080 de largura. Mudou um tamanho, refaça as contas daqui.
+local QHD_POSITION = "1080x1080" -- à direita do vertical, embaixo da TV
+local VERTICAL_POSITION = "0x840" -- 1080 + (1440 - 1920) / 2: centro alinhado ao do QHD
+local TV_POSITION = "1400x0" -- 1080 + (2560 - 1920) / 2: centrada sobre o QHD
+-- O modo da TV (4K de maior taxa) quem escolhe é o tv-toggle, pela lista do driver.
 local TV_SCALE = 2
 
 --- A TV, se estiver ligada agora
@@ -43,20 +52,31 @@ else
 	})
 end
 
--- Monitor Full HD embaixo da TV
+-- QHD, o principal. 240 Hz é a maior taxa que ele anuncia no EDID (hyprctl
+-- monitors all); sem modo, o Hyprland escolhia o preferido, de 60 Hz
+hl.monitor({
+	output = screens.qhd,
+	mode = "2560x1440@240",
+	position = QHD_POSITION,
+	scale = 1,
+	-- HDR só na TV, como no Full HD abaixo: o HDR de monitor é ruim perto do da
+	-- OLED. Com -1, o Hyprland nunca liga HDR aqui, nem para um jogo pedindo
+	supports_hdr = -1,
+})
+
+-- Full HD na vertical, à esquerda do QHD. transform 1 = girado 90° (wiki):
+-- se a imagem ficar de cabeça para baixo, troque por 3 (270°)
 hl.monitor({
 	output = screens.current,
 	mode = "1920x1080@144",
-	position = "0x1080",
+	position = VERTICAL_POSITION,
 	scale = 1,
+	transform = 1,
 	-- HDR só na TV: este monitor anuncia HDR, mas é da classe DisplayHDR 400
 	-- (400 nits pelo EDID), e a ArchWiki avisa que telas assim dão HDR ruim.
 	-- Com -1, o Hyprland nunca liga HDR aqui, nem para um jogo pedindo
 	supports_hdr = -1,
 })
-
--- QHD: descomente e ajuste o modo e a posição quando ele chegar
--- hl.monitor({ output = screens.qhd, mode = "2560x1440@165", position = "auto", scale = 1 })
 
 -- Qualquer outra tela (e a VM): resolução preferida, posição automática
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
