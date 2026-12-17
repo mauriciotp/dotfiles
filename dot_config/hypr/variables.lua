@@ -46,6 +46,9 @@ local vars = {
 		-- webapp (webapp-launch, Chrome --app): a classe vem do webapp-install --class
 		instagram = { classes = { "chrome-instagram.com__-Default" }, command = "webapp-launch https://instagram.com" },
 		whatsapp = { classes = { "chrome-web.whatsapp.com__-Default" }, command = "webapp-launch https://web.whatsapp.com" },
+		x = { classes = { "chrome-x.com__-Default" }, command = "webapp-launch https://x.com" },
+		telegram = { classes = { "chrome-web.telegram.org__a_-Default" }, command = "webapp-launch https://web.telegram.org/a/" },
+		youtube = { classes = { "chrome-youtube.com__-Default" }, command = "webapp-launch https://youtube.com" },
 	},
 
 	-- ===== Aparência =====

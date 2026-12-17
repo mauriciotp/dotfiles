@@ -66,6 +66,9 @@ if F.cmd_present("google-chrome-stable") then
 	bind("SUPER + SHIFT + I", "Apps: Instagram (web app)", open_app("instagram"))
 	-- M de mensagem: o W ficaria a um SHIFT do SUPER+W, que fecha a janela
 	bind("SUPER + SHIFT + M", "Apps: WhatsApp (web app)", open_app("whatsapp"))
+	bind("SUPER + SHIFT + X", "Apps: X (web app)", open_app("x"))
+	bind("SUPER + SHIFT + T", "Apps: Telegram (web app)", open_app("telegram"))
+	bind("SUPER + SHIFT + Y", "Apps: YouTube (web app)", open_app("youtube"))
 end
 -- painel do plugin mauriciotp/keybinds (~/.local/share/noctalia/plugins/keybinds):
 -- abre na hora e segue o tema. A versão no terminal continua: keybinds
