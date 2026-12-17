@@ -81,7 +81,7 @@ sidebar_section = "none"
 [bar.default]
 position = "top"
 start    = ["launcher", "workspaces"]
-center   = ["indicators", "recorder", "reminders", "pomodoro", "clock", "world_clock", "weather", "updates"]
+center   = ["indicators", "recorder", "reminders", "pomodoro", "clock", "weather", "updates"]
 end      = ["tray", "privacy", "headroom", "bluetooth", "volume", "network", "notifications", "session"]
 
 # fundo de vidro: a cor do tema a 40% e o blur do Hyprland atrás (o mesmo das
@@ -150,7 +150,7 @@ directory = "~/Pictures/Wallpapers"
 # wallhaven.cc (SUPER+CTRL+SHIFT+W). Instalado pela janela de configurações; o
 # "enabled" aqui é para ele voltar sozinho numa instalação nova
 [plugins]
-enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "noctalia/world_clock", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "mauriciotp/pomodoro", "mauriciotp/indicators"]
+enabled = ["noctalia/wallhaven", "noctalia/screen_recorder", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "mauriciotp/pomodoro", "mauriciotp/indicators"]
 
 # Painel do Wallhaven solto da barra e no topo: preso a ela ("attached", o
 # padrão do plugin), herdaria o fundo transparente da barra
@@ -213,16 +213,6 @@ show_label = false
 # glifo desliga
 [widget.indicators]
 type = "mauriciotp/indicators:indicators"
-
-# Relógios do mundo (plugin oficial noctalia/world_clock), no lugar do
-# omarchy.elsewhen: na barra, só o globo; o clique abre o painel com as
-# cidades, que se adicionam por ele (ficam no estado do plugin, fora daqui)
-[widget.world_clock]
-type = "noctalia/world_clock:bar"
-
-[plugin_settings."noctalia/world_clock"]
-time_format     = "24h"
-panel_placement = "floating"   # solto da barra, como os outros painéis (o plugin vem "attached")
 
 # Atualizações (plugin da comunidade yuuto/arch-updater), no lugar do
 # omarchy.system-update: o pacote e a quantidade, só quando há o que
