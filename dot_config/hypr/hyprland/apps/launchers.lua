@@ -1,0 +1,137 @@
+-- Launchers: o que abre jogos e se navega pelo controle (o Big Picture, o
+-- ES-DE, a janela do gamescope). Todos seguem o modelo do Big Picture (plano
+-- de 2026-12-18, "launchers e jogos num modelo só", no vault):
+--   launcher  fica onde abriu, em tela cheia; aberto ou movido para o 10 da
+--             tela, vai para o 9 da mesma tela
+--   jogo      vai sozinho para o 10 da tela do launcher usado por último
+--             (hyprland/apps/games.lua)
+-- O 10 de cada tela (W.GAMES_SLOT) é só dos jogos, e só cabe uma janela em
+-- tela cheia por workspace: com o launcher no 10, o jogo que chega lá tomava
+-- a tela cheia dele.
+--
+-- O gamescope é um compositor dentro do Hyprland: o Hyprland só enxerga a
+-- janela dele, e a Steam, o ES-DE e os jogos lá dentro são assunto do
+-- gamescope. A janela inteira é um launcher aqui, e um jogo para os efeitos
+-- (tag game, apps/games.lua).
+--
+-- Este arquivo também é um módulo: apps/steam.lua (o Big Picture) e
+-- apps/games.lua (onde o jogo abre) usam as funções dele.
+local F = require("utils.functions")
+local W = require("utils.workspaces")
+
+local M = {}
+
+--- A tag dos launchers: pela regra (lista abaixo) ou pelo dispatcher (o Big
+--- Picture, que só vira Big Picture depois de abrir; apps/steam.lua)
+M.TAG = "launcher"
+
+-- O workspace do launcher que abriu ou foi movido para o 10 (decisão de
+-- 2026-12-02, do Big Picture)
+local LAUNCHER_SLOT = 9
+
+-- Quem é launcher pela classe. Frontend novo (outro emulador com menu de
+-- jogos, por exemplo): acrescente a classe, exatamente como o hyprctl clients
+-- mostra. Sem definição (create_tag): a tag não tem efeito de regra, só marca
+-- quem os eventos daqui tratam
+F.tagged_rule(M.TAG, {
+	"^es-de$",
+	"^gamescope$",
+}, "class")
+
+---@param w? HL.Window
+---@return boolean
+function M.is_launcher(w)
+	return F.has_tag(w, M.TAG)
+end
+
+--- O workspace onde o launcher fica: o mesmo, ou o 9 se era o 10 da tela
+---@param id integer
+---@return integer
+function M.outside_games_workspace(id)
+	local ws = hl.get_workspace(id)
+	local m = ws and ws.monitor
+	if m and id == W.id(W.GAMES_SLOT, m) then
+		return W.id(LAUNCHER_SLOT, m)
+	end
+	return id
+end
+
+--- Outra janela, que não é launcher, está em tela cheia no workspace? Um
+--- launcher toma a tela cheia de outro (o ES-DE aberto pelo Big Picture fica
+--- por cima dele), mas não a de um jogo ou de um vídeo
+---@param workspace_id integer
+---@param w HL.Window
+---@return boolean
+local function other_fullscreen_on(workspace_id, w)
+	local ws = hl.get_workspace(workspace_id)
+	local fullscreen = ws and ws.fullscreen_window
+	return fullscreen ~= nil and fullscreen.address ~= w.address and not M.is_launcher(fullscreen)
+end
+
+--- Põe o launcher no workspace id (se já não está lá) e em tela cheia
+---@param w HL.Window
+---@param id? integer o destino; nil: fica onde está
+---@param follow boolean o foco vai junto
+function M.settle(w, id, follow)
+	local sel = F.selector(w)
+	if id and id ~= (w.workspace and w.workspace.id) then
+		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(id), follow = follow }))
+	end
+	if (w.fullscreen or 0) == 0 and not other_fullscreen_on(id or (w.workspace and w.workspace.id) or 0, w) then
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
+	end
+end
+
+-- Launcher da lista: na abertura, fica no workspace pedido por recado de
+-- script ou onde abriu, fora do 10, em tela cheia. O recado tem o nome da
+-- classe: o steam-bigpicture deixa o "gamescope" com o workspace que a tela
+-- pedida mostra. Sem ele o gamescope nascia na tela em foco quando a janela
+-- aparece: o script põe o foco na TV, mas até o gamescope abrir (segundos) o
+-- foco pode ter voltado ao monitor (o mouse ainda está lá) e ele abria no
+-- monitor com o tamanho da TV. O Big Picture tem caminho próprio
+-- (apps/steam.lua): ele só ganha a tag depois de abrir.
+hl.on("window.open", function(w)
+	if not M.is_launcher(w) then
+		return
+	end
+	local id = F.hint_take(w.class) or (w.workspace and w.workspace.id)
+	M.settle(w, id and M.outside_games_workspace(id), true)
+end)
+
+-- Launcher movido para o 10 (SUPER+SHIFT+0 ou SUPER+CTRL+0, por exemplo):
+-- volta para o 9 da mesma tela. Depois do evento (F.later): ele sai do meio
+-- da mudança de workspace, antes de o dispatcher terminar (Window.cpp do
+-- Hyprland 0.57, moveToWorkspace). O foco vai junto só se estava nele, isto é,
+-- se você seguiu a janela; com o "(stay)" fica onde está.
+-- Com o jogo já em tela cheia no 10, a chegada do launcher (que leva a tela
+-- cheia junto; GlobalWindowController.cpp do Hyprland 0.57) tira a do jogo,
+-- que não volta sozinha (testado num Hyprland aninhado, 2026-12-02). No
+-- evento, o launcher ainda não tem a tela cheia no destino: quem está em tela
+-- cheia ali é o jogo, que a recebe de volta depois da volta ao 9
+hl.on("window.move_to_workspace", function(w, ws)
+	if not M.is_launcher(w) then
+		return
+	end
+	local sel = F.selector(w)
+	local displaced = ws and ws.fullscreen_window
+	local displaced_sel = displaced and displaced.address ~= w.address and F.selector(displaced) or nil
+	F.later(function()
+		local launcher = hl.get_window(sel) -- nil se ela fechou nesse meio-tempo
+		local from = launcher and launcher.workspace and launcher.workspace.id
+		if not (launcher and from) then
+			return
+		end
+		local target = M.outside_games_workspace(from)
+		if target == from then
+			return
+		end
+		local active = hl.get_active_window()
+		M.settle(launcher, target, active ~= nil and active.address == launcher.address)
+		local game = displaced_sel and hl.get_window(displaced_sel)
+		if game and game.workspace and game.workspace.id == from and (game.fullscreen or 0) == 0 then
+			hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = displaced_sel }))
+		end
+	end)
+end)
+
+return M

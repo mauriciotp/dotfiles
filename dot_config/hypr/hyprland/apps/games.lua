@@ -1,18 +1,19 @@
 -- Jogos: a lista diz quem recebe a tag "game"; a definição diz o que a tag
 -- faz (o padrão de tags do hyprland/rules.lua), por regras, como no CachyOS
 -- (github.com/CachyOS/cachyos-hyprland-settings, config/windowrules.conf).
--- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo ES-DE,
--- os jogos nativos da Steam, a volta ao ES-DE e ao Big Picture, o gamescope do
--- steam-bigpicture e o cursor no gamescope.
--- Onde o jogo abre: no 10 da tela (SUPER+0), um workspace só dos jogos. Com o
--- Big Picture ou o ES-DE abertos, no 10 da tela deles: só cabe uma janela em
--- tela cheia por workspace, e o jogo tiraria a deles. (O modo "current" do
--- Omarchy, o jogo flutuando no workspace em foco, saiu em 2026-12-18: sem uso
--- desde 2026-12-17, dobrava os caminhos de cada evento.) O gamescope ganha os efeitos de jogo, mas fica onde abriu: o Big
--- Picture no gamescope (steam-bigpicture) nasce no workspace que a tela pedida
--- mostra (decisão de 2026-11-18).
+-- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo
+-- ES-DE, os jogos nativos da Steam, a volta ao ES-DE e ao Big Picture e o
+-- cursor.
+-- Onde o jogo abre: no 10 da tela (SUPER+0), um workspace só dos jogos; com um
+-- launcher aberto (o Big Picture, o ES-DE; apps/launchers.lua), no 10 da tela
+-- dele: só cabe uma janela em tela cheia por workspace, e o jogo tiraria a do
+-- launcher. O gamescope ganha os efeitos de jogo, mas é um launcher e fica fora
+-- do 10. (O modo "current" do Omarchy, o jogo flutuando no workspace em foco,
+-- saiu em 2026-12-18: sem uso desde 2026-12-17, dobrava os caminhos de cada
+-- evento.)
 local F = require("utils.functions")
 local W = require("utils.workspaces")
+local L = require("hyprland.apps.launchers")
 
 -- Classe do Lichii, como o hyprctl clients mostra: texto nos eventos, regex nas
 -- regras
@@ -78,13 +79,6 @@ F.window("lichii-content", { class = LICHII_CLASS }, { content = "game" })
 -- Pelo XWayland, que é o padrão, não há marca: valem as classes (Reddit, 2026-07)
 F.tagged_rule("game", { { xdg_tag = "proton-game" } })
 
--- ES-DE e Lichii, como um console: o Big Picture fica sozinho no workspace
--- dele, em tela cheia; o ES-DE e o jogo vão para o 10 da tela. O ES-DE abre em
--- tela cheia (visto em 2026-12-01) e, no workspace do Big Picture, tirava a
--- tela cheia dele (só cabe uma por workspace). A Steam o abre como um jogo,
--- então ele vai para onde vão os jogos.
-F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~" .. W.GAMES_SLOT })
-
 -- Lichii aberto já com o jogo (-g <jogo>, o comando do ES-DE): vai para o 10
 -- da tela do ES-DE; aberto pelo menu, fica onde está, e o jogo escolhido depois só
 -- ganha os efeitos. A regra de workspace não serve: ela só olha o título de
@@ -94,15 +88,6 @@ F.window("es-de-workspace", { class = "^es-de$" }, { workspace = "r~" .. W.GAMES
 -- os argumentos chegam inteiros; visto em 2026-12-01). Toda janela do processo
 -- vai para o 10 (avisos e diálogos do Lichii são janelas próprias); só a
 -- primeira muda a tela.
---
--- Os r~10 (regra do ES-DE e dos jogos) e W.id(10) caem no mesmo workspace: o
--- r~N pula os ids que uma regra de workspace prende a outra tela (Resolver.cpp
--- do Hyprland 0.57), e o utils/workspaces.lua prende cada id do bloco à sua.
--- Exceção: o r~N também pula os ids que estão agora em outra tela. Com um
--- workspace do monitor parado na TV, o r~10 do monitor daria 21: o ES-DE
--- (regra) iria para o 21 e o Lichii (W.id) para o 10, e a volta ao ES-DE
--- puxaria o foco para outro workspace. Raro; limite aceito (revisão de
--- 2026-12-02).
 --
 -- O estado fica nas próprias janelas, em tags dadas pelo dispatcher: elas
 -- sobrevivem ao reload da config, que zera o Lua (TagKeeper.cpp do Hyprland
@@ -448,7 +433,8 @@ F.create_tag("game", {
 })
 
 -- Onde o jogo abre (veja o topo), menos o gamescope e o Lichii, que têm
--- caminho próprio (o gamescope fica onde abriu; o Lichii com -g segue o ES-DE):
+-- caminho próprio (o gamescope é launcher, apps/launchers.lua; o Lichii com -g
+-- segue o ES-DE):
 -- por regra, no 10 da tela em foco. A regra não sabe se o Big Picture ou o
 -- ES-DE estão abertos: isso fica no evento logo abaixo, que também corrige o
 -- r~10 fora do primeiro bloco
@@ -456,7 +442,7 @@ local GAME_ELSEWHERE = { tag = "game", class = "negative:^(gamescope|" .. LICHII
 F.window("game-workspace", GAME_ELSEWHERE, { workspace = "r~" .. W.GAMES_SLOT })
 
 -- Confere, na abertura, o workspace dos jogos que ganham a tag por regra
--- (Proton, .exe, content) e do ES-DE, menos o gamescope e o Lichii (caminho
+-- (Proton, .exe, content), menos o gamescope e o Lichii (caminho
 -- próprio):
 --   o r~10 da regra erra fora do primeiro bloco. Ele conta como livres os ids
 --     presos a uma tela desligada: com o DP-2 (11–20) sem cabo, o r~10 da TV
@@ -466,39 +452,14 @@ F.window("game-workspace", GAME_ELSEWHERE, { workspace = "r~" .. W.GAMES_SLOT })
 --   com o Big Picture ou o ES-DE abertos, o jogo vai para o 10 da tela deles,
 --     como os jogos nativos da Steam (evento mais acima).
 hl.on("window.open", function(w)
-	if not w then
+	if not F.has_tag(w, "game") or L.is_launcher(w) or w.class == LICHII then
 		return
 	end
-	local esde = w.class == "es-de"
-	if not (esde or (F.has_tag(w, "game") and w.class ~= "gamescope" and w.class ~= LICHII)) then
-		return
-	end
-	-- o ES-DE vai sempre para o 10 (regra es-de-workspace)
 	local from = find_window(big_picture_window) or esde_window()
-	if esde then
-		from = from or w
-	end
 	local target = game_workspace(w, from)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
-end)
-
--- O gamescope do steam-bigpicture vai para o workspace da tela pedida (recado
--- "gamescope" do script, F.hint_take). Sem isto ele nascia na tela em foco
--- quando a janela aparece: o script põe o foco na TV, mas até o gamescope abrir
--- (segundos) o foco pode ter voltado ao monitor (o mouse ainda está lá) e ele
--- abria no monitor com o tamanho da TV. Sem recado (gamescope aberto à mão),
--- fica onde abriu
-hl.on("window.open", function(w)
-	if not w or w.class ~= "gamescope" then
-		return
-	end
-	local ws = F.hint_take("gamescope")
-	if not ws or (w.workspace and w.workspace.id == ws) then
-		return
-	end
-	hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(ws), follow = true }))
 end)
 
 -- splash e launcher de jogo da Steam (título vazio ao abrir): flutuam no centro (CachyOS)
@@ -518,8 +479,8 @@ F.window("game-confine-pointer", { tag = "game", fullscreen = true, class = "neg
 -- mexe o mouse, e o cursor ficaria parado em cima da tela (Omarchy, #21619,
 -- default/hypr/apps/games.lua; lá vale só para a tag game, e com 2 s).
 --
--- Valem: toda janela da tag game, o gamescope, o ES-DE e o Big Picture (tag
--- big_picture, de apps/steam.lua), que também se navegam pelo controle.
+-- Valem: toda janela da tag game e os launchers (o gamescope, o ES-DE e o Big
+-- Picture; apps/launchers.lua), que também se navegam pelo controle.
 --
 -- O gamescope foi o primeiro caso: dentro do Hyprland, quem desenha o cursor é
 -- o Hyprland, com a imagem que o jogo pede (o gamescope aninhado só repassa a
@@ -532,8 +493,7 @@ local GAME_CURSOR_TIMEOUT = 3
 ---@param w? HL.Window
 ---@return boolean
 local function hides_cursor(w)
-	return w ~= nil
-		and (w.class == "gamescope" or w.class == "es-de" or F.has_tag(w, "game") or F.has_tag(w, "big_picture"))
+	return F.has_tag(w, "game") or L.is_launcher(w)
 end
 
 -- Muda a opção só quando o foco entra numa dessas janelas ou sai delas, e na
@@ -556,7 +516,7 @@ end
 
 hl.on("window.active", cursor_timeout_for)
 -- a tag pode chegar com a janela já em foco: o Lichii vira game pelo título, e
--- o Big Picture ganha a big_picture na mudança de título. As regras de tag são
+-- o Big Picture ganha a launcher na mudança de título. As regras de tag são
 -- reavaliadas nesse momento; só interessa a janela em foco
 hl.on("window.update_rules", function(w)
 	local active = hl.get_active_window()

@@ -28,8 +28,9 @@ local W = {}
 
 local SLOTS = 10
 
--- O slot de cada tela que é só dos jogos e do ES-DE (hyprland/apps/games.lua,
--- SUPER+0). O Big Picture não fica nele (hyprland/apps/steam.lua)
+-- O slot de cada tela que é só dos jogos (hyprland/apps/games.lua, SUPER+0).
+-- Os launchers (Big Picture, ES-DE, gamescope) não ficam nele
+-- (hyprland/apps/launchers.lua)
 W.GAMES_SLOT = 10
 
 ---@class WorkspaceBlock
