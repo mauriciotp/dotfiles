@@ -598,7 +598,7 @@ for s in 16 24 32 48 64 128 256 512; do
 done
 ```
 
-Para atualizar, baixe a versão nova por cima do `bruno.AppImage`. O atalho abre o Bruno em X11 (`--ozone-platform=x11`): no Wayland, a versão 4.3.0 (Electron 37) não abre a janela.
+Para atualizar, baixe a versão nova por cima do `bruno.AppImage`. O atalho abre o Bruno no Wayland, o padrão desde a versão 4.4.0 (Electron 43, testado em 2026-12-18). Até a 4.3.0 ele precisava de `--ozone-platform=x11`, porque no Wayland a janela não abria com a placa NVIDIA; se isso voltar, ponha a flag de volta no `Exec` do `bruno.desktop.tmpl`.
 
 ### 10. Tela de login: Noctalia Greeter (opcional)
 

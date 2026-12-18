@@ -3,13 +3,15 @@
 # ~/Applications/bruno.AppImage, com nome fixo: para atualizar, baixe a versão
 # nova por cima desse arquivo. Ícone extraído do AppImage (README, Bruno).
 # - fuse2: o AppImage do Bruno usa o runtime antigo, que precisa da libfuse.so.2.
-# - --ozone-platform=x11: X11 pelo XWayland. No Wayland, o Bruno 4.3.0
-#   (Electron 37) não abre a janela: com a RTX 5080, a GPU do Electron cai
-#   em loop ("Cannot create bo"), e sem a GPU a janela também não aparece
-#   (testado em 2026-11-20). Numa versão com Electron mais novo, teste sem a flag.
+# - Wayland, o padrão do Electron: o Bruno 4.4.0 (Electron 43) abre e funciona
+#   (testado em 2026-12-18). O aviso "'--ozone-platform=wayland' is not
+#   compatible with Vulkan" no terminal é só aviso. Até o 4.3.0 (Electron 37)
+#   precisava de --ozone-platform=x11: com a RTX 5080, a GPU do Electron caía
+#   em loop ("Cannot create bo") e a janela não aparecia (2026-11-20). Se
+#   voltar a acontecer, ponha a flag de volta no Exec.
 # - Sem --no-sandbox (o .desktop do pacote usa): o Arch libera user namespaces
 #   sem privilégio, e o sandbox do Chromium funciona.
-# - O nome do arquivo é a classe da janela (bruno, no X11).
+# - O nome do arquivo é o app id da janela (bruno).
 # - TryExec: a entrada só aparece no menu com o AppImage no lugar.
 [Desktop Entry]
 Type=Application
@@ -18,7 +20,7 @@ GenericName=API Client
 Comment=Opensource API Client for Exploring and Testing APIs
 Icon=bruno
 TryExec={{ $app }}
-Exec={{ $app }} --ozone-platform=x11 %U
+Exec={{ $app }} %U
 Categories=Development;
 MimeType=x-scheme-handler/bruno;
 StartupWMClass=bruno
