@@ -235,7 +235,11 @@ function L.fullscreen(mode)
 			end
 			local dx = math.floor(x - now.at.x + 0.5)
 			if dx ~= 0 then
+				-- o move também passa o foco para outra coluna (na última, para a
+				-- penúltima): o foco volta à janela, que já está toda à vista, e
+				-- a fita não anda de novo
 				hl.dispatch(hl.dsp.layout("move " .. (dx > 0 and "+" or "") .. dx))
+				hl.dispatch(hl.dsp.focus({ window = F.selector(now) }))
 			end
 		end)
 	end
