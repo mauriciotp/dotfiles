@@ -173,8 +173,7 @@ end
 
 --- O 10 da tela de quem abriu o jogo (o ES-DE ou o Big Picture), se ele está
 --- aberto: com o foco ou o mouse na outra tela, o jogo iria para o 10 dela.
---- Senão, o 10 da tela da própria janela (a em foco). As regras r~10 (ES-DE e
---- jogos da lista) não chamam Lua e continuam com a tela em foco
+--- Senão, o 10 da tela da própria janela (a em foco)
 ---@param w HL.Window
 ---@param from? HL.Window a janela de quem abriu, nil se ele não está aberto
 ---@return integer
@@ -455,7 +454,8 @@ F.create_tag("game", {
 -- atual, por cima da Steam (Omarchy, default/hypr/apps/steam.lua: steam_app_
 -- flutua; a Steam principal está em tiling, apps/steam.lua), e o jogo pede a
 -- tela cheia. A regra não sabe se o Big Picture ou o ES-DE estão abertos:
--- isso fica no evento logo abaixo
+-- isso fica no evento logo abaixo, que também corrige o r~10 fora do
+-- primeiro bloco
 local GAME_ELSEWHERE = { tag = "game", class = "negative:^(gamescope|" .. LICHII .. ")$" }
 if IN_PLACE then
 	F.window("game-float", GAME_ELSEWHERE, { float = true, center = true })
@@ -463,26 +463,39 @@ else
 	F.window("game-workspace", GAME_ELSEWHERE, { workspace = "r~" .. W.GAMES_SLOT })
 end
 
--- "current" com o Big Picture ou o ES-DE abertos: o jogo vai para o 10 da tela
--- deles, como no "slot". Os jogos nativos da Steam já fazem isso no evento
--- deles (mais acima); aqui ficam os que ganham a tag por regra (Proton, .exe,
--- content). Pela regra o jogo já nasceu flutuando, o que não atrapalha: ele
--- pede a tela cheia ao abrir.
-if IN_PLACE then
-	hl.on("window.open", function(w)
-		if not w or not F.has_tag(w, "game") or w.class == "gamescope" or w.class == LICHII then
-			return
-		end
-		local from = find_window(big_picture_window) or esde_window()
-		if not from then
-			return
-		end
-		local target = game_workspace(w, from)
-		if not (w.workspace and w.workspace.id == target) then
-			hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
-		end
-	end)
-end
+-- Confere, na abertura, o workspace dos jogos que ganham a tag por regra
+-- (Proton, .exe, content) e do ES-DE, menos o gamescope e o Lichii (caminho
+-- próprio):
+--   "slot": o r~10 da regra erra fora do primeiro bloco. Ele conta como livres
+--     os ids presos a uma tela desligada: com o DP-2 (11–20) sem cabo, o r~10
+--     da TV dava o 20, que aparecia na barra como "Monitor 10", antes do 1 da
+--     TV (testado num Hyprland aninhado, 2026-12-17). Aqui ele vai para o 10
+--     da própria tela (W.id), o mesmo número do SUPER+0.
+--   os dois modos: com o Big Picture ou o ES-DE abertos, o jogo vai para o 10
+--     da tela deles, como os jogos nativos da Steam (evento mais acima). Pela
+--     regra do "current" o jogo já nasceu flutuando, o que não atrapalha: ele
+--     pede a tela cheia ao abrir.
+hl.on("window.open", function(w)
+	if not w then
+		return
+	end
+	local esde = w.class == "es-de"
+	if not (esde or (F.has_tag(w, "game") and w.class ~= "gamescope" and w.class ~= LICHII)) then
+		return
+	end
+	-- o ES-DE vai sempre para o 10 (regra es-de-workspace), nos dois modos
+	local from = find_window(big_picture_window) or esde_window()
+	if esde then
+		from = from or w
+	end
+	if IN_PLACE and not from then
+		return
+	end
+	local target = game_workspace(w, from)
+	if not (w.workspace and w.workspace.id == target) then
+		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
+	end
+end)
 
 -- O gamescope do steam-bigpicture vai para o workspace da tela pedida (recado
 -- "gamescope" do script, F.hint_take). Sem isto ele nascia na tela em foco
