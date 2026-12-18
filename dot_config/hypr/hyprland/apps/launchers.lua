@@ -144,9 +144,11 @@ end)
 --      ES-DE, mas uma janela dele que sobrou no 10 (a do "Close Lichii?") pede
 --      o foco ao fechar, o Hyprland aceita, e ela e a principal fecham sem a
 --      tag game (visto na sessão real, 2026-12-18)
---   2. um launcher em tela cheia fechou e há outro no mesmo workspace (o ES-DE
---      aberto pelo Big Picture, por cima dele): esse ganha o foco e a tela
---      cheia. Fechar o ES-DE aberto pelo menu não leva o foco ao Big Picture de
+--   2. um launcher fechou e há outro no mesmo workspace (o ES-DE aberto pelo
+--      Big Picture, por cima dele): esse ganha o foco e a tela cheia. Sem olhar
+--      se o que fechou estava em tela cheia: o ES-DE sai dela sozinho antes de
+--      fechar, e o Big Picture ficava flutuando (visto na sessão real,
+--      2026-12-18). Fechar o ES-DE aberto pelo menu não leva o foco ao Big Picture de
 --      outro workspace
 -- Testadas num Hyprland aninhado (2026-12-18).
 
@@ -210,14 +212,12 @@ local function other_on(workspace, except, pred)
 end
 
 -- O destroy é o momento certo (a janela já saiu da tela), mas ali ela vem sem
--- workspace e sem tela cheia (visto num Hyprland aninhado, 2026-12-18); o
--- close tem os dois. Então o close guarda o que o destroy precisa, por
+-- workspace (visto num Hyprland aninhado, 2026-12-18); o close o tem. Então o close guarda o que o destroy precisa, por
 -- endereço, e o destroy apaga. Dura uma fração de segundo: um reload no meio,
 -- que zera o Lua, só perde aquela volta (limite aceito).
 ---@class ClosingWindow
 ---@field workspace integer
 ---@field launcher boolean
----@field fullscreen boolean
 ---@field games_shown boolean estava no 10 da tela, com o 10 à mostra
 ---@field screen? string
 local closing = {} ---@type table<string, ClosingWindow>
@@ -238,7 +238,6 @@ hl.on("window.close", function(w)
 	closing[w.address] = {
 		workspace = id,
 		launcher = launcher,
-		fullscreen = (w.fullscreen or 0) ~= 0,
 		games_shown = games_shown,
 		screen = m and m.name,
 	}
@@ -251,7 +250,7 @@ hl.on("window.destroy", function(w)
 	end
 	closing[w.address] = nil
 	if c.launcher then
-		local other = c.fullscreen and other_on(c.workspace, w.address, M.is_launcher)
+		local other = other_on(c.workspace, w.address, M.is_launcher)
 		if other then
 			bring_back(other)
 		end
