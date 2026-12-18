@@ -2,8 +2,8 @@
 -- faz (o padrão de tags do hyprland/rules.lua), por regras, como no CachyOS
 -- (github.com/CachyOS/cachyos-hyprland-settings, config/windowrules.conf).
 -- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo
--- ES-DE, os jogos nativos da Steam, a volta ao ES-DE e ao Big Picture e o
--- cursor.
+-- ES-DE e o fim do jogo nele, os jogos nativos da Steam e o cursor. A volta ao
+-- launcher quando o jogo fecha é de apps/launchers.lua.
 -- Onde o jogo abre: no 10 da tela (SUPER+0), um workspace só dos jogos; com um
 -- launcher aberto (o Big Picture, o ES-DE; apps/launchers.lua), no 10 da tela
 -- dele: só cabe uma janela em tela cheia por workspace, e o jogo tiraria a do
@@ -137,47 +137,14 @@ local function find_window(match)
 	end
 end
 
---- A janela do ES-DE, se ele está aberto (o filtro class do get_windows casa
---- a classe exata; LuaBindingsQuery.cpp do Hyprland 0.57)
----@return HL.Window?
-local function esde_window()
-	return (hl.get_windows({ class = "es-de" }) or {})[1]
-end
-
---- A janela do Big Picture: pelo título ou, por garantia, a janela da Steam em
---- tela cheia, que só pode ser ele. Com um jogo rodando, o título continua
---- "Steam Big Picture Mode" (visto com o Onimusha, 2026-12-02); a tela cheia
---- cobre um título diferente que não foi visto. Mais largo que o
---- is_big_picture do apps/steam.lua, que só aceita o título e serve para ver
---- quando a janela vira Big Picture
----@param o HL.Window
----@return boolean
-local function big_picture_window(o)
-	local titled = (o.title or ""):find("Big Picture", 1, true) ~= nil
-	return o.class == "steam" and (titled or (o.fullscreen or 0) ~= 0)
-end
-
---- O 10 da tela de quem abriu o jogo (o ES-DE ou o Big Picture), se ele está
+--- O 10 da tela do launcher usado por último (quem abriu o jogo), se há um
 --- aberto: com o foco ou o mouse na outra tela, o jogo iria para o 10 dela.
 --- Senão, o 10 da tela da própria janela (a em foco)
 ---@param w HL.Window
----@param from? HL.Window a janela de quem abriu, nil se ele não está aberto
 ---@return integer
-local function game_workspace(w, from)
+local function game_workspace(w)
+	local from = L.last_used()
 	return W.id(W.GAMES_SLOT, from and from.monitor or w.monitor)
-end
-
---- Fim do jogo: o foco volta ao ES-DE, de novo em tela cheia (o jogo a tirou)
-local function back_to_esde()
-	local esde = esde_window()
-	if not esde then
-		return
-	end
-	local sel = F.selector(esde)
-	hl.dispatch(hl.dsp.focus({ window = sel }))
-	if (esde.fullscreen or 0) == 0 then
-		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
-	end
 end
 
 hl.on("window.open", function(w)
@@ -189,7 +156,7 @@ hl.on("window.open", function(w)
 		return o.pid == pid and o.address ~= address and F.has_tag(o, LICHII_ESDE)
 	end)
 	tag_window(w, "+" .. LICHII_ESDE)
-	local target = game_workspace(w, esde_window())
+	local target = game_workspace(w)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = first }))
 	end
@@ -199,7 +166,8 @@ end)
 -- processo: o Lichii pode abrir um diálogo antes dela (Vulkan, firmware;
 -- main_window.cpp do Lichii). Quando o título perde o jogo, o jogo acabou: o
 -- Lichii volta à biblioteca, fora da tela cheia, por uns segundos antes de
--- fechar (visto em 2026-12-01), e o ES-DE volta já nesse momento.
+-- fechar (visto em 2026-12-01), e o foco volta ao launcher (o ES-DE) já nesse
+-- momento.
 --
 -- Toda janela do Lichii (pelo ES-DE ou pelo launcher) ganha e perde a tag
 -- lichii_running, e não só para a volta ao ES-DE: a tag game, que vem pela
@@ -226,39 +194,10 @@ hl.on("window.title", function(w)
 			return
 		end
 		tag_window(lichii, (running and "+" or "-") .. LICHII_RUNNING)
-		if not running and F.has_tag(lichii, LICHII_ESDE) then
-			back_to_esde()
+		if not running and F.has_tag(lichii, LICHII_ESDE) and lichii.monitor then
+			L.back_from_game(lichii.monitor.name)
 		end
 	end)
-end)
-
--- O jogo fechou sem passar pela biblioteca (o Lichii caiu, por exemplo): volta
--- ao ES-DE. O ES-DE fechou: volta ao Big Picture da mesma tela. No destroy, e
--- não no close: no close a janela ainda está na tela (animação de saída) e em
--- tela cheia. No destroy a janela ainda responde: o evento sai do destrutor
--- dela, com a referência ainda válida (Window.cpp do Hyprland, WeakPtr.hpp da
--- hyprutils).
-hl.on("window.destroy", function(w)
-	if not w then
-		return
-	end
-	if w.class == LICHII then
-		-- só o Lichii aberto pelo ES-DE: o do launcher também tem a
-		-- lichii_running, e fechá-lo não deve levar o foco ao ES-DE
-		if F.has_tag(w, LICHII_RUNNING) and F.has_tag(w, LICHII_ESDE) then
-			back_to_esde()
-		end
-	elseif w.class == "es-de" then
-		-- só o Big Picture da mesma tela: o ES-DE aberto pelo menu, com o Big
-		-- Picture na outra tela, não leva o foco para lá
-		local screen = w.monitor and w.monitor.name
-		local bp = find_window(function(o)
-			return big_picture_window(o) and o.monitor ~= nil and o.monitor.name == screen
-		end)
-		if bp then
-			hl.dispatch(hl.dsp.focus({ window = F.selector(bp) }))
-		end
-	end
 end)
 
 -- Jogos nativos da Steam (Linux): mantêm a classe deles, e não steam_app_*,
@@ -362,7 +301,7 @@ hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
 	end
-	local target = game_workspace(w, find_window(big_picture_window))
+	local target = game_workspace(w)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
@@ -455,8 +394,7 @@ hl.on("window.open", function(w)
 	if not F.has_tag(w, "game") or L.is_launcher(w) or w.class == LICHII then
 		return
 	end
-	local from = find_window(big_picture_window) or esde_window()
-	local target = game_workspace(w, from)
+	local target = game_workspace(w)
 	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end

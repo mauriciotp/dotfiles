@@ -134,4 +134,126 @@ hl.on("window.move_to_workspace", function(w, ws)
 	end)
 end)
 
+-- ===== A volta ao launcher =====
+-- Duas regras para todos os launchers, no lugar das voltas caso a caso:
+--   1. o jogo fechou e o 10 ficou vazio: o foco volta ao launcher usado por
+--      último naquela tela, em tela cheia (o jogo a tirou). Sem isto o foco
+--      fica no 10 vazio; só a Steam voltava sozinha, porque pede o foco
+--      (misc.focus_on_activate)
+--   2. um launcher em tela cheia fechou e há outro no mesmo workspace (o ES-DE
+--      aberto pelo Big Picture, por cima dele): esse ganha o foco e a tela
+--      cheia. Fechar o ES-DE aberto pelo menu não leva o foco ao Big Picture de
+--      outro workspace
+-- Testadas num Hyprland aninhado (2026-12-18).
+
+--- Quanto menor, mais recente: o focus_history_id é a posição no histórico de
+--- foco (0 é a janela em foco); quem nunca teve foco fica por último
+---@param w HL.Window
+---@return number
+local function recency(w)
+	local id = w.focus_history_id
+	return (id and id >= 0) and id or math.huge
+end
+
+--- O launcher usado por último: na tela dada, ou em qualquer uma
+---@param screen? string o nome da tela (monitor.name)
+---@return HL.Window?
+function M.last_used(screen)
+	local best
+	for _, w in ipairs(hl.get_windows() or {}) do
+		local here = not screen or (w.monitor ~= nil and w.monitor.name == screen)
+		if here and M.is_launcher(w) and (not best or recency(w) < recency(best)) then
+			best = w
+		end
+	end
+	return best
+end
+
+--- Foco no launcher, de novo em tela cheia
+---@param w HL.Window
+local function bring_back(w)
+	local sel = F.selector(w)
+	hl.dispatch(hl.dsp.focus({ window = sel }))
+	if (w.fullscreen or 0) == 0 then
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
+	end
+end
+
+--- O jogo acabou na tela dada: o foco volta ao launcher usado por último nela,
+--- se há um (regra 1; o Lichii que para o jogo sem fechar também passa por
+--- aqui, apps/games.lua)
+---@param screen string
+function M.back_from_game(screen)
+	local launcher = M.last_used(screen)
+	if launcher then
+		bring_back(launcher)
+	end
+end
+
+--- Outra janela no workspace, que não a de endereço except (e que passa no
+--- teste, se há um), a usada por último
+---@param workspace integer
+---@param except string
+---@param pred? fun(w: HL.Window): boolean
+---@return HL.Window?
+local function other_on(workspace, except, pred)
+	local best
+	for _, w in ipairs(hl.get_workspace_windows(tostring(workspace)) or {}) do
+		if w.address ~= except and (not pred or pred(w)) and (not best or recency(w) < recency(best)) then
+			best = w
+		end
+	end
+	return best
+end
+
+-- O destroy é o momento certo (a janela já saiu da tela), mas ali ela vem sem
+-- workspace e sem tela cheia (visto num Hyprland aninhado, 2026-12-18); o
+-- close tem os dois. Então o close guarda o que o destroy precisa, por
+-- endereço, e o destroy apaga. Dura uma fração de segundo: um reload no meio,
+-- que zera o Lua, só perde aquela volta (limite aceito).
+---@class ClosingWindow
+---@field workspace integer
+---@field launcher boolean
+---@field fullscreen boolean
+---@field game_shown boolean um jogo no 10 da tela, com o 10 à mostra
+---@field screen? string
+local closing = {} ---@type table<string, ClosingWindow>
+
+hl.on("window.close", function(w)
+	if not (w and w.workspace) then
+		return
+	end
+	local launcher = M.is_launcher(w)
+	if not (launcher or F.has_tag(w, "game")) then
+		return
+	end
+	local m, id = w.monitor, w.workspace.id
+	-- só com o 10 à mostra: o jogo que cai com você em outro workspace não
+	-- puxa o foco para o launcher
+	local shown = m ~= nil and m.active_workspace ~= nil and m.active_workspace.id == id
+	closing[w.address] = {
+		workspace = id,
+		launcher = launcher,
+		fullscreen = (w.fullscreen or 0) ~= 0,
+		game_shown = not launcher and shown and id == W.id(W.GAMES_SLOT, m),
+		screen = m and m.name,
+	}
+end)
+
+hl.on("window.destroy", function(w)
+	local c = w and closing[w.address]
+	if not c then
+		return
+	end
+	closing[w.address] = nil
+	if c.launcher then
+		local other = c.fullscreen and other_on(c.workspace, w.address, M.is_launcher)
+		if other then
+			bring_back(other)
+		end
+	elseif c.game_shown and c.screen and not other_on(c.workspace, w.address) then
+		M.back_from_game(c.screen)
+	end
+end)
+
 return M
