@@ -54,14 +54,17 @@ F.tagged_rule("game", {
 })
 
 -- Emulador (Lichii): só a janela principal com um jogo rodando, pelo título,
--- que ganha o nome do jogo (visto em 2026-11-13):
---   sem jogo  "Lichii | build-160 | Clang 23.1.6"
---   com jogo  "Lichii | build-160 | Clang 23.1.6 | Donkey Kong Bananza (64-bit) | Nvidia"
+-- que ganha o nome do jogo (versão 2026.12.1, visto em 2026-12-18):
+--   sem jogo  "Lichii 2026.12.1"
+--   com jogo  "Lichii 2026.12.1 | Donkey Kong Bananza (64-bit) | 3.2.0 | Nvidia"
+-- O título muda entre versões: até o build-160 era "Lichii | build-160 | Clang
+-- 23.1.6" sem jogo (2 separadores) e com 4 rodando. Com 3 separadores e o texto
+-- livre depois de "Lichii", o critério vale para os dois formatos.
 -- A tag é dinâmica: vale quando o título muda, já com o jogo rodando. O
 -- running_game, mais abaixo, usa o mesmo número de separadores.
-local LICHII_GAME_SEPARATORS = 4
+local LICHII_GAME_SEPARATORS = 3
 F.tagged_rule("game", {
-	{ class = LICHII_CLASS, title = string.format("^Lichii( \\| [^|]+){%d,}$", LICHII_GAME_SEPARATORS) },
+	{ class = LICHII_CLASS, title = string.format("^Lichii[^|]*( \\| [^|]+){%d,}$", LICHII_GAME_SEPARATORS) },
 })
 
 -- O content "game" (VRR e direct scanout, hyprland/monitors.lua) só vale se a
