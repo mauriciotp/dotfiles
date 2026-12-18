@@ -1,0 +1,8 @@
+# Esconde do launcher o "Qt V4L2 video capture utility", que vem com um pacote instalado por outro
+# (lista do Omarchy, default/omarchy/launcher.hides). Este arquivo tem
+# prioridade sobre o de /usr/share/applications; o pacote continua instalado
+[Desktop Entry]
+Type=Application
+Name=Qt V4L2 video capture utility
+Exec=true
+Hidden=true

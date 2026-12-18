@@ -1,0 +1,8 @@
+# Esconde do launcher o "OpenJDK Java 27 Console", que vem com um pacote instalado por outro
+# (lista do Omarchy, default/omarchy/launcher.hides). Este arquivo tem
+# prioridade sobre o de /usr/share/applications; o pacote continua instalado
+[Desktop Entry]
+Type=Application
+Name=OpenJDK Java 27 Console
+Exec=true
+Hidden=true

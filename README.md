@@ -123,7 +123,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 └── private_dot_local/
     ├── bin/                     ~/.local/bin: scripts próprios (abaixo)
     └── private_share/
-        ├── applications/        atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty
+        ├── applications/        atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty; e os escondidos do launcher (Hidden=true: Java, utilitários Qt do v4l-utils, uuctl e LibreOffice Base, Draw, Math e Start Center), como no launcher.hides do Omarchy
         ├── chrome-extensions/   extensões do Omarchy para o Chrome: WhatsApp Slim (o WhatsApp Web no tema do sistema e,
         │                        em janela estreita, a lista de conversas só com as fotos) e Download Video (Alt+Shift+D, yt-dlp)
         └── noctalia/plugins/
