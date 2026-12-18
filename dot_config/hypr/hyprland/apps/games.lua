@@ -52,22 +52,9 @@ F.tagged_rule("game", {
 	{ class = "^mkw-recomp$", title = "^MKW Recomp$" },
 })
 
--- Emulador (Lichii): só a janela principal com um jogo rodando, pelo título,
--- que ganha o nome do jogo (versão 2026.12.1, visto em 2026-12-18):
---   sem jogo  "Lichii 2026.12.1"
---   com jogo  "Lichii 2026.12.1 | Donkey Kong Bananza (64-bit) | 3.2.0 | Nvidia"
--- O título muda entre versões: até o build-160 era "Lichii | build-160 | Clang
--- 23.1.6" sem jogo (2 separadores) e com 4 rodando. Com 3 separadores e o texto
--- livre depois de "Lichii", o critério vale para os dois formatos.
--- A tag é dinâmica: vale quando o título muda, já com o jogo rodando. O
--- running_game, mais abaixo, usa o mesmo número de separadores.
-local LICHII_GAME_SEPARATORS = 3
-F.tagged_rule("game", {
-	{ class = LICHII_CLASS, title = string.format("^Lichii[^|]*( \\| [^|]+){%d,}$", LICHII_GAME_SEPARATORS) },
-})
-
 -- O content "game" (VRR e direct scanout, hyprland/monitors.lua) só vale se a
--- janela já o tem ao abrir, e a tag game do Lichii vem depois, pelo título.
+-- janela já o tem ao abrir, e a tag game do Lichii vem depois, pelo título
+-- (evento window.title, mais abaixo).
 -- Então toda janela do Lichii o recebe na abertura, sem a tag: os dois só
 -- ligam em tela cheia, e no Lichii a tela cheia é o jogo rodando (a biblioteca
 -- e os diálogos ficam em janela)
@@ -94,7 +81,6 @@ F.tagged_rule("game", { { xdg_tag = "proton-game" } })
 -- 0.57; ideia do Omarchy, que guarda a transparência e o jogo nativo assim), e
 -- morrem com a janela, sem limpeza.
 local LICHII_ESDE = "lichii_esde" -- janela de um Lichii aberto com -g
-local LICHII_RUNNING = "lichii_running" -- janela com um jogo rodando
 
 ---@param w HL.Window
 ---@param tag string "+nome" ou "-nome"
@@ -119,12 +105,21 @@ local function opened_with_game(pid)
 	return false
 end
 
---- O título tem o nome do jogo (o mesmo critério da tag game, acima)
+--- Um jogo rodando: o título não é mais o de quando a janela abriu. O Lichii
+--- abre com o título da biblioteca, e o jogo acrescenta o nome dele (versão
+--- 2026.12.1, vista em 2026-12-18; o registro de eventos mostra a janela
+--- aparecendo já como "Lichii 2026.12.1"):
+---   sem jogo  "Lichii 2026.12.1"
+---   com jogo  "Lichii 2026.12.1 | Donkey Kong Bananza (64-bit) | 3.2.0 | Nvidia"
+--- Não depende do formato, que muda entre versões (até o build-160 era "Lichii
+--- | build-160 | Clang 23.1.6"; contar separadores quebrou em 2026-12-18). Se
+--- uma versão abrir a janela com outro título e trocá-lo antes do jogo, a
+--- biblioteca vira "jogo": ganha os efeitos sem precisar, e a volta ao launcher
+--- fica para quando a janela fechar (apps/launchers.lua)
 ---@param w HL.Window
 ---@return boolean
 local function running_game(w)
-	local _, separators = (w.title or ""):gsub(" | ", "")
-	return separators >= LICHII_GAME_SEPARATORS
+	return w.initial_title ~= nil and w.title ~= w.initial_title
 end
 
 ---@param match fun(w: HL.Window): boolean
@@ -169,16 +164,14 @@ end)
 -- fechar (visto em 2026-12-01), e o foco volta ao launcher (o ES-DE) já nesse
 -- momento.
 --
--- Toda janela do Lichii (pelo ES-DE ou pelo launcher) ganha e perde a tag
--- lichii_running, e não só para a volta ao ES-DE: a tag game, que vem pela
--- regra do título, não traz sozinha os efeitos da definição dela. Na mudança
--- de título, o Hyprland só reavalia as regras que olham título ou classe, e a
--- definição (create_tag, abaixo) olha só a tag (WindowRuleApplicator.cpp do
--- Hyprland 0.57, propertiesChanged); tag pelo dispatcher reavalia as regras de
--- tag (ConfigActions.cpp, tag). E depois do evento (F.later): ele sai antes de
--- as regras do novo título serem aplicadas (Window.cpp, onUpdateMeta), e a tag
--- dada dentro dele reavaliava as regras sem a game ainda na janela (testado
--- num Hyprland aninhado, 2026-12-02)
+-- Toda janela do Lichii (pelo ES-DE ou pelo menu) ganha e perde a tag game
+-- aqui, pelo dispatcher: a tag pelo dispatcher reavalia as regras de tag, e a
+-- definição (create_tag, abaixo) traz os efeitos (ConfigActions.cpp do
+-- Hyprland 0.57, tag). Como as de dispatcher, ela sobrevive ao reload. Depois
+-- do evento (F.later): ele sai antes de o Hyprland terminar a mudança de
+-- título (Window.cpp, onUpdateMeta; testado num Hyprland aninhado, 2026-12-02).
+-- O jogo parado sem fechar (Emulation → Stop) também é o fim: a janela da
+-- biblioteca fica no 10, e o foco volta ao launcher
 hl.on("window.title", function(w)
 	if not w or w.class ~= LICHII then
 		return
@@ -190,10 +183,10 @@ hl.on("window.title", function(w)
 			return
 		end
 		local running = running_game(lichii)
-		if running == F.has_tag(lichii, LICHII_RUNNING) then
+		if running == F.has_tag(lichii, "game") then
 			return
 		end
-		tag_window(lichii, (running and "+" or "-") .. LICHII_RUNNING)
+		tag_window(lichii, (running and "+" or "-") .. "game")
 		if not running and F.has_tag(lichii, LICHII_ESDE) and lichii.monitor then
 			L.back_from_game(lichii.monitor.name)
 		end
