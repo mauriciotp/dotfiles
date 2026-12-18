@@ -136,10 +136,14 @@ end)
 
 -- ===== A volta ao launcher =====
 -- Duas regras para todos os launchers, no lugar das voltas caso a caso:
---   1. o jogo fechou e o 10 ficou vazio: o foco volta ao launcher usado por
---      último naquela tela, em tela cheia (o jogo a tirou). Sem isto o foco
---      fica no 10 vazio; só a Steam voltava sozinha, porque pede o foco
---      (misc.focus_on_activate)
+--   1. o 10 à mostra ficou vazio: o foco volta ao launcher usado por último
+--      naquela tela, em tela cheia (o jogo a tirou). Sem isto o foco fica no
+--      10 vazio; só a Steam voltava sozinha, porque pede o foco
+--      (misc.focus_on_activate). Vale para a última janela do 10, seja qual
+--      for, e não só para o jogo: no fim do jogo o Lichii já devolveu o foco ao
+--      ES-DE, mas uma janela dele que sobrou no 10 (a do "Close Lichii?") pede
+--      o foco ao fechar, o Hyprland aceita, e ela e a principal fecham sem a
+--      tag game (visto na sessão real, 2026-12-18)
 --   2. um launcher em tela cheia fechou e há outro no mesmo workspace (o ES-DE
 --      aberto pelo Big Picture, por cima dele): esse ganha o foco e a tela
 --      cheia. Fechar o ES-DE aberto pelo menu não leva o foco ao Big Picture de
@@ -215,7 +219,7 @@ end
 ---@field workspace integer
 ---@field launcher boolean
 ---@field fullscreen boolean
----@field game_shown boolean um jogo no 10 da tela, com o 10 à mostra
+---@field games_shown boolean estava no 10 da tela, com o 10 à mostra
 ---@field screen? string
 local closing = {} ---@type table<string, ClosingWindow>
 
@@ -224,18 +228,19 @@ hl.on("window.close", function(w)
 		return
 	end
 	local launcher = M.is_launcher(w)
-	if not (launcher or F.has_tag(w, "game")) then
-		return
-	end
 	local m, id = w.monitor, w.workspace.id
 	-- só com o 10 à mostra: o jogo que cai com você em outro workspace não
 	-- puxa o foco para o launcher
 	local shown = m ~= nil and m.active_workspace ~= nil and m.active_workspace.id == id
+	local games_shown = not launcher and shown and id == W.id(W.GAMES_SLOT, m)
+	if not (launcher or games_shown) then
+		return
+	end
 	closing[w.address] = {
 		workspace = id,
 		launcher = launcher,
 		fullscreen = (w.fullscreen or 0) ~= 0,
-		game_shown = not launcher and shown and id == W.id(W.GAMES_SLOT, m),
+		games_shown = games_shown,
 		screen = m and m.name,
 	}
 end)
@@ -251,7 +256,7 @@ hl.on("window.destroy", function(w)
 		if other then
 			bring_back(other)
 		end
-	elseif c.game_shown and c.screen and not other_on(c.workspace, w.address) then
+	elseif c.games_shown and c.screen and not other_on(c.workspace, w.address) then
 		M.back_from_game(c.screen)
 	end
 end)
