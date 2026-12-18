@@ -2,7 +2,7 @@
 -- faz (o padrão de tags do hyprland/rules.lua), por regras, como no CachyOS
 -- (github.com/CachyOS/cachyos-hyprland-settings, config/windowrules.conf).
 -- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo
--- ES-DE e o fim do jogo nele, os jogos nativos da Steam e o cursor. A volta ao
+-- ES-DE e o jogo rodando nele, os jogos nativos da Steam e o cursor. A volta ao
 -- launcher quando o jogo fecha é de apps/launchers.lua.
 -- Onde o jogo abre: no 10 da tela (SUPER+0), um workspace só dos jogos; com um
 -- launcher aberto (o Big Picture, o ES-DE; apps/launchers.lua), no 10 da tela
@@ -161,8 +161,8 @@ end)
 -- processo: o Lichii pode abrir um diálogo antes dela (Vulkan, firmware;
 -- main_window.cpp do Lichii). Quando o título perde o jogo, o jogo acabou: o
 -- Lichii volta à biblioteca, fora da tela cheia, por uns segundos antes de
--- fechar (visto em 2026-12-01), e o foco volta ao launcher (o ES-DE) já nesse
--- momento.
+-- fechar (visto em 2026-12-01); o foco volta ao launcher (o ES-DE) quando a
+-- janela fecha.
 --
 -- Toda janela do Lichii (pelo ES-DE ou pelo menu) ganha e perde a tag game
 -- aqui, pelo dispatcher: a tag pelo dispatcher reavalia as regras de tag, e a
@@ -170,8 +170,10 @@ end)
 -- Hyprland 0.57, tag). Como as de dispatcher, ela sobrevive ao reload. Depois
 -- do evento (F.later): ele sai antes de o Hyprland terminar a mudança de
 -- título (Window.cpp, onUpdateMeta; testado num Hyprland aninhado, 2026-12-02).
--- O jogo parado sem fechar (Emulation → Stop) também é o fim: a janela da
--- biblioteca fica no 10, e o foco volta ao launcher
+-- O jogo parado sem fechar (Emulation → Stop) só tira a tag: o foco fica na
+-- biblioteca, no 10. O ES-DE espera o processo do Lichii terminar e fica preto
+-- até lá (visto em 2026-12-18), então a volta a ele é só quando o Lichii fecha
+-- (apps/launchers.lua)
 hl.on("window.title", function(w)
 	if not w or w.class ~= LICHII then
 		return
@@ -187,9 +189,6 @@ hl.on("window.title", function(w)
 			return
 		end
 		tag_window(lichii, (running and "+" or "-") .. "game")
-		if not running and F.has_tag(lichii, LICHII_ESDE) and lichii.monitor then
-			L.back_from_game(lichii.monitor.name)
-		end
 	end)
 end)
 

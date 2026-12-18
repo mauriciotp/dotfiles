@@ -184,10 +184,9 @@ local function bring_back(w)
 end
 
 --- O jogo acabou na tela dada: o foco volta ao launcher usado por último nela,
---- se há um (regra 1; o Lichii que para o jogo sem fechar também passa por
---- aqui, apps/games.lua)
+--- se há um (regra 1)
 ---@param screen string
-function M.back_from_game(screen)
+local function back_from_game(screen)
 	local launcher = M.last_used(screen)
 	if launcher then
 		bring_back(launcher)
@@ -257,7 +256,7 @@ hl.on("window.destroy", function(w)
 			bring_back(other)
 		end
 	elseif c.games_shown and c.screen and not other_on(c.workspace, w.address) then
-		M.back_from_game(c.screen)
+		back_from_game(c.screen)
 	end
 end)
 
