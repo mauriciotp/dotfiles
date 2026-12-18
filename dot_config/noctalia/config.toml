@@ -83,9 +83,11 @@ start    = ["launcher", "workspaces", "media"]
 center   = ["indicators", "recorder", "reminders", "pomodoro", "clock", "weather", "updates"]
 end      = ["tray", "privacy", "headroom", "bluetooth", "volume", "network", "notifications", "session"]
 
-# fundo de vidro: a cor do tema a 40% e o blur do Hyprland atrás (o mesmo das
-# janelas, decoration.lua), pelo ext-background-effect-v1
-background_opacity = 0.4
+# fundo opaco, na cor do tema, como a barra do Omarchy (bar.background-alpha
+# 1.0, default/themed/shell.toml.tpl). Era vidro a 40%, mas um papel de parede
+# claro atrás apagava as cápsulas dos workspaces. O blur do Hyprland
+# (ext-background-effect-v1) fica ligado para quando a opacidade baixar
+background_opacity = 1.0
 compositor_blur    = true
 shadow             = false
 
