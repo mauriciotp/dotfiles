@@ -83,11 +83,10 @@ start    = ["launcher", "workspaces", "media"]
 center   = ["indicators", "recorder", "reminders", "pomodoro", "clock", "weather", "updates"]
 end      = ["tray", "privacy", "headroom", "bluetooth", "volume", "network", "notifications", "session"]
 
-# fundo opaco, na cor do tema, como a barra do Omarchy (bar.background-alpha
-# 1.0, default/themed/shell.toml.tpl). Era vidro a 40%, mas um papel de parede
-# claro atrás apagava as cápsulas dos workspaces. O blur do Hyprland
-# (ext-background-effect-v1) fica ligado para quando a opacidade baixar
-background_opacity = 1.0
+# fundo de vidro, como a barra "glassy" do Omarchy: a cor do tema a 35%
+# (glassBackground em shell/plugins/bar/Bar.qml) e o blur do Hyprland atrás (o
+# mesmo das janelas, decoration.lua), pelo ext-background-effect-v1
+background_opacity = 0.35
 compositor_blur    = true
 shadow             = false
 
@@ -99,9 +98,12 @@ radius         = 0
 padding        = 10   # dos cantos da tela até o primeiro e o último widget
 widget_spacing = 12   # entre um widget e outro, sem cápsula para separar
 
-# sem ilhas: ícones e textos soltos, na cor do texto do tema
-capsule = false
-color   = "on_surface"
+# sem ilhas: ícones e textos soltos, na cor do texto do tema. Peso 600 (o
+# padrão é 500): sobre o vidro, com o papel de parede atrás, o texto mais
+# grosso continua legível
+capsule     = false
+color       = "on_surface"
+font_weight = 600
 
 # Workspaces em pílulas (o visual da barra em ilhas, que ficou): número só nas
 # com janela e na ativa, a ativa mais larga e na cor de destaque. Sem a ilha
