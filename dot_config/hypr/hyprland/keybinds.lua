@@ -27,6 +27,14 @@ local vars = require("variables")
 local bind, run, open_app, ipc, toggle = F.bind, F.run, F.open_app, F.ipc, F.toggle
 local on_active_window = F.on_active_window
 
+-- Não perturbe e caffeine não avisam quando mudam: o plugin de indicadores
+-- (mauriciotp/indicators) os relê a cada 2 s. Depois do atalho, pede a
+-- releitura na hora, como o clique no glifo, para o ícone não atrasar
+local function ipc_indicator(cmd)
+	return hl.dsp.exec_cmd("noctalia msg " .. cmd
+		.. " && noctalia msg plugin mauriciotp/indicators:state all refresh")
+end
+
 local LOCKED = { locked = true }
 local REPEATING = { repeating = true }
 local LOCKED_REPEATING = { locked = true, repeating = true }
@@ -159,11 +167,11 @@ bind("SUPER + CTRL + ALT + W", "Shell: wallpaper picker (Noctalia grid)", ipc("p
 bind("SUPER + CTRL + T", "Shell: theme picker", ipc("panel-toggle mauriciotp/themes:picker"))
 bind("SUPER + CTRL + SHIFT + D", "Shell: dark/light theme", ipc("theme-mode-toggle"))
 bind("SUPER + CTRL + N", "Shell: night light", ipc("nightlight-toggle"))
-bind("SUPER + CTRL + I", "Shell: keep awake (caffeine)", ipc("caffeine-toggle"))
+bind("SUPER + CTRL + I", "Shell: keep awake (caffeine)", ipc_indicator("caffeine-toggle"))
 
 -- Notificações: SUPER + vírgula e variantes
 bind("SUPER + SHIFT + comma", "Notifications: clear", ipc("notification-clear-active"))
-bind("SUPER + CTRL + comma", "Notifications: do not disturb", ipc("notification-dnd-toggle"))
+bind("SUPER + CTRL + comma", "Notifications: do not disturb", ipc_indicator("notification-dnd-toggle"))
 bind("SUPER + ALT + comma", "Notifications: open the latest", ipc("notification-invoke-latest"))
 bind("SUPER + SHIFT + ALT + comma", "Notifications: history", ipc("panel-toggle control-center notifications"))
 
