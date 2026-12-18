@@ -74,7 +74,7 @@ sidebar_section = "none"
 # os indicadores do que está acontecendo (não perturbe, night light, caffeine,
 # gravação, lembrete, pomodoro; somem quando não há nada), o relógio, o clima
 # e as atualizações (somem sem nenhuma). Fim: tray, quem usa microfone, câmera
-# ou captura de tela (privacy), os limites do Claude Code (o
+# ou captura de tela (privacy, some sem uso), os limites do Claude Code (o
 # agents do Omarchy), bluetooth, volume e rede, notificações e sessão. A área
 # de transferência saiu (SUPER+V). O widget de rede precisa do NetworkManager
 [bar.default]
@@ -209,13 +209,12 @@ show_label = false
 [widget.network]
 show_label = false
 
-# Microfone, câmera e captura de tela (privacy): parados, na cor dos outros
-# ícones da barra (o padrão outline_variant some no vidro); em uso, em
+# Microfone, câmera e captura de tela (privacy): só aparecem em uso, em
 # vermelho, como os módulos que pedem atenção no Omarchy (bar.active = red,
 # default/themed/shell.toml.tpl)
 [widget.privacy]
-inactive_color = "on_surface"
-active_color   = "error"
+hide_inactive = true
+active_color  = "error"
 
 # Indicadores (mauriciotp/indicators, plugin local): não perturbe, night light
 # e caffeine, cada um só enquanto ligado, como o omarchy.indicators. Clique no
