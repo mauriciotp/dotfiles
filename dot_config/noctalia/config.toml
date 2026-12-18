@@ -116,7 +116,7 @@ active_pill_size   = 2.6                # largura da ativa, em vezes a altura
 inactive_pill_size = 1.5                # largura das outras (padrão 1.0)
 focused_color    = "primary"            # a ativa
 occupied_color   = "secondary"          # com janela
-empty_color      = "surface_container_highest"  # vazia: a mais clara das superfícies, para não sumir atrás da barra translúcida com um papel de parede claro
+empty_color      = "surface_container"  # vazia
 
 # Botão do launcher com o logo do Arch, como nas capturas. A fonte de ícones do
 # Noctalia (Tabler) não tem o logo; a imagem vem do pacote filesystem do Arch.
