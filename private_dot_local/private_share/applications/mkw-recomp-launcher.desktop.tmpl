@@ -1,0 +1,20 @@
+{{- $game := .mkw.game -}}
+{{- $builder := .mkw.builder -}}
+# O launcher do mkw-recomp (Mario Kart World): configurações, mods, atualização
+# e montar o jogo de novo. É o mesmo AppImage do jogo (mkw-recomp.desktop.tmpl),
+# sem o --play. Nome com "Launcher" para não confundir com o jogo no menu.
+# - Substitui o "Mario Kart World.desktop" que o botão "Menu shortcut" do
+#   launcher cria, com o mesmo nome do jogo (apagado pelo .chezmoiremove).
+# - Sem StartupWMClass: a janela tem a mesma classe do jogo (mkw-recomp), que
+#   fica com a entrada do jogo.
+# - TryExec: aparece com o AppImage no lugar, antes de o jogo ser montado.
+[Desktop Entry]
+Type=Application
+Name=Mario Kart World Launcher
+GenericName=mkw-recomp settings, mods and updates
+Comment=Configure, update and rebuild the Mario Kart World recompilation
+Icon={{ $game }}/mkw-recomp.png
+TryExec={{ $builder }}
+Exec={{ $builder }}
+Categories=Game;
+Terminal=false

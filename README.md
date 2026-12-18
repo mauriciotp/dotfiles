@@ -547,9 +547,9 @@ Saves em `~/.local/share/longshot/save`, fora da pasta do jogo: copie antes de c
 | Para quê | Como |
 |---|---|
 | jogar | a entrada **Mario Kart World** do menu (`mkw-recomp.desktop`, deste repositório): roda o AppImage com `--play`, que abre o jogo direto, com `gamemoderun` |
-| configurar, mods, atualizar | o AppImage em `/mnt/games/recomps/launchers/`, que abre o launcher |
+| configurar, mods, atualizar | a entrada **Mario Kart World Launcher** do menu (`mkw-recomp-launcher.desktop`, deste repositório): o mesmo AppImage, sem o `--play`. Não use o botão **Menu shortcut** do launcher: ele cria outro "Mario Kart World" no menu, que abre o launcher (o `.chezmoiremove` o apaga no próximo `apply`) |
 
-O nome do AppImage leva a versão: se ela mudar, troque o `$builder` no `mkw-recomp.desktop.tmpl`. O mesmo vale para o Longshot (`dev.magicbean.Longshot.desktop.tmpl`).
+O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` no `.chezmoidata.toml` (vale para as duas entradas). No Longshot, o `$builder` no `dev.magicbean.Longshot.desktop.tmpl`.
 
 **Na Steam** (jogo não-Steam adicionado pela entrada do menu): a Steam copia o comando e o ícone do `.desktop` só ao adicionar e nunca mais o lê. Se o caminho ou a versão do AppImage mudar, remova o jogo da biblioteca e adicione de novo pela entrada do menu (ou corrija o ícone e as opções de inicialização em Propriedades). O ID do atalho vem do comando e do nome, que não mudam (`gamemoderun` e o nome da entrada), então a capa, o fundo e o logo continuam.
 

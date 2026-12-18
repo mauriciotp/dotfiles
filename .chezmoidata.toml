@@ -7,3 +7,10 @@
 [lichii]
 appimage = "/mnt/games/emulation/emulators/lichii.AppImage" # caminho absoluto (disco games)
 env = "QT_QPA_PLATFORM=xcb" # X11 pelo XWayland, como recomenda o manual do Eden
+
+# mkw-recomp (Mario Kart World): o AppImage é o launcher e também o jogo. As
+# duas entradas do menu (private_share/applications/mkw-recomp.desktop.tmpl, o
+# jogo, e mkw-recomp-launcher.desktop.tmpl, o launcher) usam os mesmos caminhos
+[mkw]
+builder = "/mnt/games/recomps/launchers/mkw-recomp-0.1.13-x86_64.AppImage" # o nome leva a versão: troque ao atualizar
+game = "/mnt/games/recomps/mkw-recomp" # a pasta que o launcher monta
