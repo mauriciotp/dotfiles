@@ -22,6 +22,14 @@ default_for() {
 		xargs -r xdg-mime default "$1"
 }
 
+# navegador: Google Chrome (desde 2026-12-18; antes o Firefox), para links e
+# páginas. O xdg-settings da Chrome grava as mesmas linhas, mas o Firefox
+# também se oferece como padrão: daqui o Chrome fica no apply
+if [ -f /usr/share/applications/google-chrome.desktop ]; then
+	xdg-mime default google-chrome.desktop text/html application/xhtml+xml \
+		x-scheme-handler/http x-scheme-handler/https
+fi
+
 # vídeos: mpv, em todos os tipos video/* que ele declara (as gravações do
 # Screen Recorder, os replays, mp4, mkv, webm...)
 default_for mpv.desktop '^video/'

@@ -28,8 +28,8 @@ local vars = {
 	-- Abrem sempre uma janela nova (run, hyprland/keybinds.lua)
 	terminal = "ghostty",
 	tmux_terminal = "ghostty -e tmux new-session -A -s main",
-	browser = "firefox",
-	private_browser = "firefox --private-window",
+	browser = "google-chrome-stable",
+	private_browser = "google-chrome-stable --incognito",
 	file_explorer = "luciole", -- o yazi fica no terminal
 	editor = "ghostty -e nvim",
 

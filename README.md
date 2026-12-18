@@ -150,7 +150,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
 | `capture-text` | texto (OCR, `tesseract` em português e inglês) ou QR code (`zbarimg`, com `--qr`) de uma região, para o clipboard; recebe a imagem do seletor de região do Noctalia | **SUPER+CTRL+X** (texto), **SUPER+CTRL+SHIFT+X** (QR); `capture-text < print.png`. Pacotes: `tesseract tesseract-data-por tesseract-data-eng zbar` |
 | `timer` | lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal ou o Noctalia fecharem) | `timer 25 "Pausa"`, `timer show`, `timer cancel <unidade>`, `timer clear`; **SUPER+CTRL+R** abre o painel do plugin `mauriciotp/reminders` |
-| `webapp-install`, `webapp-launch` | **webapp**: um atalho no launcher que abre um site numa janela própria do **Google Chrome** (`--app`, sem abas), como no Omarchy. O Chrome fica só para os webapps (o Firefox não tem o `--app`); o Firefox continua o navegador | `webapp-install WhatsApp web.whatsapp.com <url-do-ícone>`; `webapp-install --class <url>` mostra a classe da janela, para regras e para um atalho com o launch-or-focus (`apps` em `variables.lua`). Pacote: `google-chrome` (AUR) |
+| `webapp-install`, `webapp-launch` | **webapp**: um atalho no launcher que abre um site numa janela própria do **Google Chrome** (`--app`, sem abas), como no Omarchy. O Chrome é também o navegador padrão (SUPER+SHIFT+B e os links, desde 2026-12-18); o Firefox continua instalado | `webapp-install WhatsApp web.whatsapp.com <url-do-ícone>`; `webapp-install --class <url>` mostra a classe da janela, para regras e para um atalho com o launch-or-focus (`apps` em `variables.lua`). Pacote: `google-chrome` (AUR) |
 | `tui-install` | **TUI**: um atalho no launcher para um programa de terminal, no Ghostty. `float` usa a classe `com.mauricio.float` (flutua em 60% × 70%); `tile` dá a classe `com.mauricio.tui.<nome>` | `tui-install Lazydocker lazydocker tile` |
 | `webapp-remove` | apaga um webapp ou TUI criado pelos dois acima; sem nome, lista os que existem | `webapp-remove WhatsApp`, `webapp-remove` |
 | `chrome-ytdlp-host` | baixa com o `yt-dlp` o vídeo da aba do Chrome (YouTube e [muitos outros sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)), para `~/Videos/Downloads` (ou `$YTDLP_DIR`): o progresso numa notificação que se atualiza no lugar e, no fim, a miniatura e o botão **Open** (mpv). É o host nativo da extensão Download Video (abaixo) | **Alt+Shift+D** no Chrome, ou o ícone da extensão; `chrome-ytdlp-host --download <url>` sem o Chrome |
@@ -384,7 +384,7 @@ Um ajudante para o AUR, o repositório da comunidade (paru), e os pacotes que s�
 ```sh
 sudo pacman -S --needed base-devel
 git clone https://aur.archlinux.org/paru.git /tmp/paru && (cd /tmp/paru && makepkg -si)
-paru -S fzf-tab heroic-games-launcher-bin localsend-bin google-chrome   # localsend: enviar arquivos para o celular na rede local; google-chrome: só para os webapps (Omarchy)
+paru -S fzf-tab heroic-games-launcher-bin localsend-bin google-chrome   # localsend: enviar arquivos para o celular na rede local; google-chrome: o navegador padrão e os webapps (Omarchy)
 ```
 
 Opcionais, para desenvolvimento:
