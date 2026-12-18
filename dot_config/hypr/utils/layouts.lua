@@ -199,6 +199,48 @@ function L.split(dwindle_msg, scrolling_msg)
 	end
 end
 
+-- Posição (x) de cada janela antes de ir para tela cheia ou maximizada no
+-- scrolling, pelo endereço
+local before_fullscreen = {} ---@type table<string, number>
+
+--- Tela cheia ou maximizar (SUPER+F, SUPER+ALT+F) que devolve a fita do
+--- scrolling ao lugar. Ao maximizar a coluna da direita, a fita anda até ela;
+--- ao voltar, ficava ali: a coluna em foco na borda esquerda e a da esquerda
+--- fora da tela. Por isso guarda o x da janela ao entrar e, ao sair, move a fita
+--- (layoutmsg move) até a janela voltar ao mesmo x. No dwindle, só alterna.
+---@param mode string "fullscreen" ou "maximized"
+---@return function
+function L.fullscreen(mode)
+	return function()
+		local w = hl.get_active_window()
+		local ws = focused_workspace()
+		local scrolling = w and not w.floating and ws and ws.tiled_layout == "scrolling"
+		local entering = w and (w.fullscreen or 0) == 0
+		if scrolling and entering then
+			before_fullscreen[w.address] = w.at.x
+		end
+		hl.dispatch(hl.dsp.window.fullscreen({ mode = mode, action = "toggle" }))
+		local x = w and before_fullscreen[w.address]
+		if not scrolling or entering or not x then
+			return
+		end
+		local address = w.address
+		before_fullscreen[address] = nil
+		-- depois do dispatch (F.later): antes, a janela ainda está na tela toda.
+		-- O at já é o destino, mesmo com a animação em curso
+		F.later(function()
+			local now = hl.get_active_window()
+			if not now or now.address ~= address or (now.fullscreen or 0) ~= 0 then
+				return
+			end
+			local dx = math.floor(x - now.at.x + 0.5)
+			if dx ~= 0 then
+				hl.dispatch(hl.dsp.layout("move " .. (dx > 0 and "+" or "") .. dx))
+			end
+		end)
+	end
+end
+
 -- O número de colunas muda quando uma janela abre, fecha, flutua ou troca de
 -- workspace. O window.active pega o que mudou enquanto o foco estava em outro
 -- workspace ou numa flutuante. Depois do evento (F.later): dentro dele, o

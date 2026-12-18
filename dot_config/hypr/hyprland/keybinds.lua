@@ -257,8 +257,9 @@ bind("SUPER + CTRL + Q", "Window: close all on this workspace", function()
 		end
 	end
 end)
-bind("SUPER + F", "Window: fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-bind("SUPER + ALT + F", "Window: maximize", hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+-- no scrolling, a fita volta ao lugar ao sair (utils/layouts.lua)
+bind("SUPER + F", "Window: fullscreen", require("utils.layouts").fullscreen("fullscreen"))
+bind("SUPER + ALT + F", "Window: maximize", require("utils.layouts").fullscreen("maximized"))
 -- o app acha que está em tela cheia e a janela continua no tiling: vídeo do
 -- navegador sem barras, dentro da janela (Omarchy)
 bind(
