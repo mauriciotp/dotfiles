@@ -4,17 +4,15 @@
 -- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo ES-DE,
 -- os jogos nativos da Steam, a volta ao ES-DE e ao Big Picture, o gamescope do
 -- steam-bigpicture e o cursor no gamescope.
--- Onde o jogo abre: games_workspace em variables.lua. Em "slot" (padrão), no
--- 10 da tela (SUPER+0), um workspace só dos jogos; em "current" (como o
--- Omarchy), no workspace em foco, flutuando por cima da Steam, e o jogo pede a
--- tela cheia. Nos dois, com o Big Picture ou o ES-DE abertos o jogo vai para o 10 da
--- tela deles: só cabe uma janela em tela cheia por workspace, e o jogo tiraria a
--- deles. O gamescope ganha os efeitos de jogo, mas fica onde abriu: o Big
+-- Onde o jogo abre: no 10 da tela (SUPER+0), um workspace só dos jogos. Com o
+-- Big Picture ou o ES-DE abertos, no 10 da tela deles: só cabe uma janela em
+-- tela cheia por workspace, e o jogo tiraria a deles. (O modo "current" do
+-- Omarchy, o jogo flutuando no workspace em foco, saiu em 2026-12-18: sem uso
+-- desde 2026-12-17, dobrava os caminhos de cada evento.) O gamescope ganha os efeitos de jogo, mas fica onde abriu: o Big
 -- Picture no gamescope (steam-bigpicture) nasce no workspace que a tela pedida
 -- mostra (decisão de 2026-11-18).
 local F = require("utils.functions")
 local W = require("utils.workspaces")
-local IN_PLACE = require("variables").games_workspace ~= "slot"
 
 -- Classe do Lichii, como o hyprctl clients mostra: texto nos eventos, regex nas
 -- regras
@@ -379,10 +377,8 @@ hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
 	end
-	-- no workspace atual (IN_PLACE), só vai para o 10 com o Big Picture aberto
-	local bp = find_window(big_picture_window)
-	local target = (bp or not IN_PLACE) and game_workspace(w, bp)
-	if target and not (w.workspace and w.workspace.id == target) then
+	local target = game_workspace(w, find_window(big_picture_window))
+	if not (w.workspace and w.workspace.id == target) then
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
 	end
 	if game_sized(w) then
@@ -452,32 +448,23 @@ F.create_tag("game", {
 })
 
 -- Onde o jogo abre (veja o topo), menos o gamescope e o Lichii, que têm
--- caminho próprio (o gamescope fica onde abriu; o Lichii com -g segue o ES-DE).
--- "slot": por regra, no 10 da tela em foco. "current": flutua no workspace
--- atual, por cima da Steam (Omarchy, default/hypr/apps/steam.lua: steam_app_
--- flutua; a Steam principal está em tiling, apps/steam.lua), e o jogo pede a
--- tela cheia. A regra não sabe se o Big Picture ou o ES-DE estão abertos:
--- isso fica no evento logo abaixo, que também corrige o r~10 fora do
--- primeiro bloco
+-- caminho próprio (o gamescope fica onde abriu; o Lichii com -g segue o ES-DE):
+-- por regra, no 10 da tela em foco. A regra não sabe se o Big Picture ou o
+-- ES-DE estão abertos: isso fica no evento logo abaixo, que também corrige o
+-- r~10 fora do primeiro bloco
 local GAME_ELSEWHERE = { tag = "game", class = "negative:^(gamescope|" .. LICHII .. ")$" }
-if IN_PLACE then
-	F.window("game-float", GAME_ELSEWHERE, { float = true, center = true })
-else
-	F.window("game-workspace", GAME_ELSEWHERE, { workspace = "r~" .. W.GAMES_SLOT })
-end
+F.window("game-workspace", GAME_ELSEWHERE, { workspace = "r~" .. W.GAMES_SLOT })
 
 -- Confere, na abertura, o workspace dos jogos que ganham a tag por regra
 -- (Proton, .exe, content) e do ES-DE, menos o gamescope e o Lichii (caminho
 -- próprio):
---   "slot": o r~10 da regra erra fora do primeiro bloco. Ele conta como livres
---     os ids presos a uma tela desligada: com o DP-2 (11–20) sem cabo, o r~10
---     da TV dava o 20, que aparecia na barra como "Monitor 10", antes do 1 da
---     TV (testado num Hyprland aninhado, 2026-12-17). Aqui ele vai para o 10
---     da própria tela (W.id), o mesmo número do SUPER+0.
---   os dois modos: com o Big Picture ou o ES-DE abertos, o jogo vai para o 10
---     da tela deles, como os jogos nativos da Steam (evento mais acima). Pela
---     regra do "current" o jogo já nasceu flutuando, o que não atrapalha: ele
---     pede a tela cheia ao abrir.
+--   o r~10 da regra erra fora do primeiro bloco. Ele conta como livres os ids
+--     presos a uma tela desligada: com o DP-2 (11–20) sem cabo, o r~10 da TV
+--     dava o 20, que aparecia na barra como "Monitor 10", antes do 1 da TV
+--     (testado num Hyprland aninhado, 2026-12-17). Aqui ele vai para o 10 da
+--     própria tela (W.id), o mesmo número do SUPER+0.
+--   com o Big Picture ou o ES-DE abertos, o jogo vai para o 10 da tela deles,
+--     como os jogos nativos da Steam (evento mais acima).
 hl.on("window.open", function(w)
 	if not w then
 		return
@@ -486,13 +473,10 @@ hl.on("window.open", function(w)
 	if not (esde or (F.has_tag(w, "game") and w.class ~= "gamescope" and w.class ~= LICHII)) then
 		return
 	end
-	-- o ES-DE vai sempre para o 10 (regra es-de-workspace), nos dois modos
+	-- o ES-DE vai sempre para o 10 (regra es-de-workspace)
 	local from = find_window(big_picture_window) or esde_window()
 	if esde then
 		from = from or w
-	end
-	if IN_PLACE and not from then
-		return
 	end
 	local target = game_workspace(w, from)
 	if not (w.workspace and w.workspace.id == target) then

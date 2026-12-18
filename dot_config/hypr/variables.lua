@@ -73,16 +73,6 @@ local vars = {
 	blur_passes = 3,
 	dim_special = 0.6, -- escurece o que está embaixo de um workspace especial aberto (Omarchy)
 
-	-- ===== Jogos =====
-	-- onde o jogo abre (hyprland/apps/games.lua):
-	--   "current"  no workspace em foco, flutuando por cima da Steam; o próprio
-	--              jogo pede a tela cheia (Omarchy; usado de 2026-12-13 a 12-17)
-	--   "slot"     no 10 da tela, um workspace só dos jogos (decisão de 2026-12-17,
-	--              na revisão da onda 1: de volta ao jeito anterior)
-	-- Nos dois, com o Big Picture ou o ES-DE abertos o jogo vai para o 10 da tela
-	-- deles, para não tirar a tela cheia deles. SUPER+SHIFT+0 leva ao 10 à mão
-	games_workspace = "slot",
-
 	-- ===== Diversos =====
 	-- workspaces de cada tela que aparecem sempre na barra, mesmo vazios (1–5);
 	-- os outros só com janela. 0 = só os com janela
