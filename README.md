@@ -369,6 +369,8 @@ sudo pacman -S --needed \
   imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr luciole
 ```
 
+O `gamemode` só ajusta o processador (governor em performance, `split_lock_mitigate`) para quem está no grupo dele: a regra de polkit do pacote libera os ajustes sem senha só para o grupo `gamemode`. Fora dele, o `gamemoderun` roda o jogo, mas os ajustes falham ("Not authorized" no journal). `sudo usermod -aG gamemode "$USER"` e um novo login.
+
 O `libva-nvidia-driver` é a aceleração de vídeo (VA-API) na NVIDIA, que o `~/.config/uwsm/env` liga (`LIBVA_DRIVER_NAME=nvidia`): sem ele, navegadores e o mpv decodificam vídeo na CPU. As duas linhas antes da última são a base do desktop, que o `pacstrap` não traz: som (PipeWire, com as camadas para apps de ALSA, PulseAudio e JACK), Bluetooth (o widget do Noctalia), `polkit` (pedidos de senha de administrador nos apps), fontes com acentos, japonês/chinês e emoji, as pastas `~/Documents`, `~/Downloads`… (`xdg-user-dirs`) a janela de "Abrir arquivo" dos apps (`xdg-desktop-portal-gtk`; o portal do Hyprland não tem uma) e o `openssh` (o `ssh` e o agente que guarda a senha da chave: o `~/.config/uwsm/env` aponta o `SSH_AUTH_SOCK` para o socket dele). Depois de instalar:
 
 ```sh
