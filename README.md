@@ -375,7 +375,7 @@ sudo pacman -S --needed \
   steam lib32-nvidia-utils libva-nvidia-driver gamescope gamemode mangohud \
   pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber bluez bluez-utils polkit \
   noto-fonts noto-fonts-cjk noto-fonts-emoji xdg-user-dirs xdg-desktop-portal-gtk openssh \
-  imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr luciole playerctl
+  imv zathura zathura-pdf-mupdf gnome-calculator libreoffice-fresh yt-dlp tldr luciole playerctl xorg-xrandr
 ```
 
 O `gamemode` só ajusta o processador (governor em performance, `split_lock_mitigate`) para quem está no grupo dele: a regra de polkit do pacote libera os ajustes sem senha só para o grupo `gamemode`. Fora dele, o `gamemoderun` roda o jogo, mas os ajustes falham ("Not authorized" no journal). `sudo usermod -aG gamemode "$USER"` e um novo login.
