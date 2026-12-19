@@ -14,7 +14,7 @@ hl.config({
 		-- o bloqueio mostra o fundo em vez de preto enquanto o Noctalia desenha
 		-- a tela de bloqueio (Caelestia, dots-hyprland). O4
 		session_lock_xray = true,
-		-- o app que pede foco é focado: um link no Discord leva ao Firefox.
+		-- o app que pede foco é focado: um link no Discord leva ao navegador.
 		-- O Discord não pode pedir foco (hyprland/apps/discord.lua). H2, Q7
 		focus_on_activate = true,
 		-- sem som no "bip" do terminal (Omarchy). A guarda para um Hyprland

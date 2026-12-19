@@ -1,7 +1,8 @@
 #!/bin/bash
 # Abre um site como app: janela própria do Google Chrome, sem abas nem barra de
-# endereço (--app, que o Firefox não tem). Os webapps usam o Chrome e o resto
-# continua no Firefox (decisão de 2026-12-14; antes era o Chromium). A classe
+# endereço (--app, que o Firefox não tem). Os webapps usam o Chrome desde
+# 2026-12-14 (antes, o Chromium); desde 2026-12-18 ele é também o navegador
+# padrão, no lugar do Firefox. A classe
 # da janela é a do webapp-class, para as regras do Hyprland e o
 # launch-or-focus.
 # Uso: webapp-launch <url> [opções do chrome...]
