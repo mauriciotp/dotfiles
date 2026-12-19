@@ -1,0 +1,44 @@
+#!/bin/bash
+# Volta ou avança o player de mídia alguns segundos, sem tirar o foco da
+# janela atual: para acompanhar um tutorial no outro monitor enquanto se
+# programa (SUPER+CTRL+[ e SUPER+CTRL+], hyprland/keybinds.lua).
+# Uso: media-seek <-N|+N>   ex.: media-seek -5, media-seek +5
+#
+# Sem o playerctld, o playerctl manda o comando ao primeiro player que acha,
+# que pode ser o Spotify em vez do vídeo do Chrome. Por isso o player é
+# escolhido aqui: o que está tocando, senão o pausado (o vídeo que acabou de
+# ser pausado para digitar), senão o primeiro. Pacote: playerctl.
+set -euo pipefail
+
+usage() {
+    echo "Usage: media-seek <-SECONDS|+SECONDS>   (e.g. media-seek -5)" >&2
+    exit 1
+}
+
+[[ ${1:-} =~ ^([+-])([0-9]+)$ ]] || usage
+sign=${BASH_REMATCH[1]}
+seconds=${BASH_REMATCH[2]}
+
+if ! command -v playerctl >/dev/null; then
+    notify-send -a media-seek -u low "media-seek" "playerctl is not installed"
+    exit 1
+fi
+
+# o primeiro player com o estado pedido
+player_with() {
+    local p
+    while read -r p; do
+        if [[ $(playerctl -p "$p" status 2>/dev/null) == "$1" ]]; then
+            echo "$p"
+            return
+        fi
+    done < <(playerctl -l 2>/dev/null)
+}
+
+player=$(player_with Playing)
+[[ -n $player ]] || player=$(player_with Paused)
+[[ -n $player ]] || player=$(playerctl -l 2>/dev/null | head -n1)
+[[ -n $player ]] || exit 0 # nada tocando: o atalho não faz nada
+
+# o position do playerctl recebe o deslocamento com o sinal depois: 5- ou 5+
+playerctl -p "$player" position "$seconds$sign"

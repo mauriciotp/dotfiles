@@ -565,6 +565,10 @@ bind({ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" }, "Media: play
 bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
 bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
 bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
+-- voltar e avançar 5 s sem tirar o foco do editor (tutorial no outro monitor);
+-- o Noctalia não tem seek, então vai pelo playerctl (script media-seek)
+bind("SUPER + CTRL + bracketleft", "Media: back 5 seconds", hl.dsp.exec_cmd("media-seek -5"), REPEATING)
+bind("SUPER + CTRL + bracketright", "Media: forward 5 seconds", hl.dsp.exec_cmd("media-seek +5"), REPEATING)
 
 -- Desliga todos os atalhos até apertar SUPER+ALT+F1 de novo: para VM, área de
 -- trabalho remota e jogo que usa a tecla SUPER (dots-hyprland)
