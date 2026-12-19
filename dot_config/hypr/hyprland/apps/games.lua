@@ -151,6 +151,17 @@ local function game_workspace(w)
 	return W.id(W.GAMES_SLOT, from and from.monitor or last_non_game_monitor or w.monitor)
 end
 
+--- Manda a janela ao 10 do jogo (game_workspace), se ela ainda não está lá
+---@param w HL.Window
+---@param follow boolean o foco vai junto
+local function send_to_games(w, follow)
+	local target = game_workspace(w)
+	if w.workspace and w.workspace.id == target then
+		return
+	end
+	hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = follow }))
+end
+
 hl.on("window.open", function(w)
 	if not w or w.class ~= LICHII or not opened_with_game(w.pid) then
 		return
@@ -160,10 +171,7 @@ hl.on("window.open", function(w)
 		return o.pid == pid and o.address ~= address and F.has_tag(o, LICHII_ESDE)
 	end)
 	tag_window(w, "+" .. LICHII_ESDE)
-	local target = game_workspace(w)
-	if not (w.workspace and w.workspace.id == target) then
-		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = first }))
-	end
+	send_to_games(w, first)
 end)
 
 -- A janela do jogo é a que ganha o nome do jogo no título, e não a primeira do
@@ -302,10 +310,7 @@ hl.on("window.open", function(w)
 	if not w or not steam_game_window(w) then
 		return
 	end
-	local target = game_workspace(w)
-	if not (w.workspace and w.workspace.id == target) then
-		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
-	end
+	send_to_games(w, true)
 	if game_sized(w) then
 		make_game(w)
 	else
@@ -438,10 +443,7 @@ hl.on("window.open", function(w)
 	if not F.has_tag(w, "game") or L.is_launcher(w) or w.class == LICHII then
 		return
 	end
-	local target = game_workspace(w)
-	if not (w.workspace and w.workspace.id == target) then
-		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = true }))
-	end
+	send_to_games(w, true)
 end)
 
 -- splash e launcher de jogo da Steam (título vazio ao abrir): flutuam no centro (CachyOS)
