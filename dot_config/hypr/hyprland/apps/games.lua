@@ -133,18 +133,12 @@ local function find_window(match)
 end
 
 --- Tela da última janela em foco que não é jogo: onde se clicou para abrir o
---- jogo (o launcher do Vodka, a Steam, um terminal). O jogo do Wine pode puxar
---- o foco para outra tela antes de abrir a janela de verdade: o Vodka abre uma
---- janela no QHD, o foco pula para o vertical e a janela do jogo nasce lá
---- (socket de eventos, 2026-12-19). Pela tela da própria janela, ia para o 10
---- do vertical
+--- jogo (o launcher do Vodka, a Steam, um terminal). É ela que decide o 10 do
+--- jogo, e não a tela em foco quando a janela abre: o jogo do Wine pode puxar
+--- o foco para outra tela antes disso (veja a regra game-workspace, mais
+--- abaixo, onde ela é atualizada)
 ---@type HL.Monitor?
 local last_non_game_monitor
-hl.on("window.active", function(w)
-	if w and w.monitor and not F.has_tag(w, "game") then
-		last_non_game_monitor = w.monitor
-	end
-end)
 
 --- O 10 da tela do launcher usado por último (quem abriu o jogo), se há um
 --- aberto: com o foco ou o mouse na outra tela, o jogo iria para o 10 dela.
@@ -380,23 +374,66 @@ F.create_tag("game", {
 
 -- Onde o jogo abre (veja o topo), menos o gamescope e o Lichii, que têm
 -- caminho próprio (o gamescope é launcher, apps/launchers.lua; o Lichii com -g
--- segue o ES-DE):
--- por regra, no 10 da tela em foco. A regra não sabe se o Big Picture ou o
--- ES-DE estão abertos: isso fica no evento logo abaixo, que também corrige o
--- r~10 fora do primeiro bloco
+-- segue o ES-DE).
+--
+-- Por regra, para a janela já nascer no lugar: no 10 da tela onde se clicou
+-- para abrir o jogo (last_non_game_monitor, no topo). Com o r~10, a regra
+-- usava a tela em foco quando a janela abre, e o jogo do Wine puxa o foco: o
+-- Vodka abre uma janela no QHD, o foco pula sozinho para o vertical e a janela
+-- do jogo nasce lá, no 20 (socket de eventos, 2026-12-19). Suspeita, sem
+-- prova: o Wine põe a janela a partir do (0,0) do X11, que é a tela mais à
+-- esquerda (a janela nasceu em x=-1472 com 2552 de largura, colada à borda
+-- direita do vertical); o xrandr --primary (hyprland/monitors.lua) não muda
+-- isso.
+--
+-- A regra é estática, só vale na abertura, então o workspace é escrito por
+-- extenso e a regra é registrada de novo quando a tela muda: o mesmo nome
+-- substitui a anterior, e ela continua vendo a tag game das regras de antes
+-- (testado num Hyprland aninhado, 2026-12-19). Sem tela conhecida (a partida
+-- do Hyprland, antes do primeiro foco), vale o r~10.
 local GAME_ELSEWHERE = { tag = "game", class = "negative:^(gamescope|" .. LICHII .. ")$" }
-F.window("game-workspace", GAME_ELSEWHERE, { workspace = "r~" .. W.GAMES_SLOT })
+local game_rule_workspace ---@type string? o workspace que a regra usa agora
+
+--- Registra a regra de novo se o 10 da tela guardada mudou
+local function update_game_rule()
+	local m = last_non_game_monitor
+	local workspace = m and tostring(W.id(W.GAMES_SLOT, m)) or ("r~" .. W.GAMES_SLOT)
+	if workspace == game_rule_workspace then
+		return
+	end
+	game_rule_workspace = workspace
+	F.window("game-workspace", GAME_ELSEWHERE, { workspace = workspace })
+end
+
+hl.on("window.active", function(w)
+	if w and w.monitor and not F.has_tag(w, "game") then
+		last_non_game_monitor = w.monitor
+		update_game_rule()
+	end
+end)
+-- os blocos de workspaces mudam com as telas (utils/workspaces.lua): o 10 de
+-- uma tela pode mudar de id. Depois do evento (F.later), com os blocos novos
+for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
+	hl.on(event, function()
+		F.later(update_game_rule)
+	end)
+end
+
+-- Na carga da config (a partida e todo reload, que zera o Lua): a tela da
+-- janela em foco, se não é jogo; senão, a tela em foco
+local active = hl.get_active_window()
+if active and active.monitor and not F.has_tag(active, "game") then
+	last_non_game_monitor = active.monitor
+else
+	last_non_game_monitor = hl.get_active_monitor()
+end
+update_game_rule()
 
 -- Confere, na abertura, o workspace dos jogos que ganham a tag por regra
--- (Proton, .exe, content), menos o gamescope e o Lichii (caminho
--- próprio):
---   o r~10 da regra erra fora do primeiro bloco. Ele conta como livres os ids
---     presos a uma tela desligada: com o DP-2 (11–20) sem cabo, o r~10 da TV
---     dava o 20, que aparecia na barra como "Monitor 10", antes do 1 da TV
---     (testado num Hyprland aninhado, 2026-12-17). Aqui ele vai para o 10 da
---     própria tela (W.id), o mesmo número do SUPER+0.
---   com o Big Picture ou o ES-DE abertos, o jogo vai para o 10 da tela deles,
---     como os jogos nativos da Steam (evento mais acima).
+-- (Proton, .exe, content), menos o gamescope e o Lichii (caminho próprio). A
+-- regra não sabe se o Big Picture ou o ES-DE estão abertos: com eles, o jogo
+-- vai para o 10 da tela deles (game_workspace), como os jogos nativos da Steam
+-- (evento mais acima)
 hl.on("window.open", function(w)
 	if not F.has_tag(w, "game") or L.is_launcher(w) or w.class == LICHII then
 		return
