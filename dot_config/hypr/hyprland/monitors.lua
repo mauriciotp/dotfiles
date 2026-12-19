@@ -9,13 +9,14 @@ local M = {}
 -- Layout (posições lógicas, em pixels depois da escala e da rotação):
 --
 --                   [ TV 1920x1080 ]          TV 4K com escala 2, centrada em cima do QHD
---   [ Full HD  ] [   QHD 2560x1440    ]
---   [ vertical ]                              1080x1920, centrado na altura do QHD
+--   [ Full HD  ]
+--   [ vertical ] [   QHD 2560x1440    ]       1080x1920, com a base alinhada à do QHD
+--   [          ] [                    ]       (assim estão na mesa)
 --
 -- A posição usa o tamanho já com escala e rotação (wiki, positioning): o
 -- vertical ocupa 1080 de largura. Mudou um tamanho, refaça as contas daqui.
 local QHD_POSITION = "1080x1080" -- à direita do vertical, embaixo da TV
-local VERTICAL_POSITION = "0x840" -- 1080 + (1440 - 1920) / 2: centro alinhado ao do QHD
+local VERTICAL_POSITION = "0x600" -- 1080 + 1440 - 1920: base alinhada à do QHD
 local TV_POSITION = "1400x0" -- 1080 + (2560 - 1920) / 2: centrada sobre o QHD
 -- O modo da TV (4K de maior taxa) quem escolhe é o tv-toggle, pela lista do driver.
 local TV_SCALE = 2
