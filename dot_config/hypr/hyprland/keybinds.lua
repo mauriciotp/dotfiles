@@ -31,8 +31,7 @@ local on_active_window = F.on_active_window
 -- (mauriciotp/indicators) os relê a cada 2 s. Depois do atalho, pede a
 -- releitura na hora, como o clique no glifo, para o ícone não atrasar
 local function ipc_indicator(cmd)
-	return hl.dsp.exec_cmd("noctalia msg " .. cmd
-		.. " && noctalia msg plugin mauriciotp/indicators:state all refresh")
+	return hl.dsp.exec_cmd("noctalia msg " .. cmd .. " && noctalia msg plugin mauriciotp/indicators:state all refresh")
 end
 
 local LOCKED = { locked = true }
@@ -106,11 +105,7 @@ bind(
 )
 -- tira a janela do especial e a põe no workspace normal em foco (Caelestia).
 -- Era SUPER+CTRL+SHIFT+↓, que agora leva a janela para a tela de baixo (Omarchy)
-bind(
-	"SUPER + SHIFT + S",
-	"Special: move window out to the workspace",
-	hl.dsp.window.move({ workspace = "e+0" })
-)
+bind("SUPER + SHIFT + S", "Special: move window out to the workspace", hl.dsp.window.move({ workspace = "e+0" }))
 
 -- ===== Jogos =====
 ---@param args string
@@ -574,7 +569,9 @@ local function youtube_window()
 	local best, best_id
 	for _, w in ipairs(hl.get_windows() or {}) do
 		local class, title = w.class or "", w.title or ""
-		if class == "chrome-youtube.com__-Default" or (class == "google-chrome" and title:find("- YouTube", 1, true)) then
+		if
+			class == "chrome-youtube.com__-Default" or (class == "google-chrome" and title:find("- YouTube", 1, true))
+		then
 			local id = (w.focus_history_id and w.focus_history_id >= 0) and w.focus_history_id or math.huge
 			if not best or id < best_id then
 				best, best_id = w, id
