@@ -565,10 +565,40 @@ bind({ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" }, "Media: play
 bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
 bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
 bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
--- voltar e avançar 5 s sem tirar o foco do editor (tutorial no outro monitor);
--- o Noctalia não tem seek, então vai pelo playerctl (script media-seek)
-bind("SUPER + CTRL + bracketleft", "Media: back 5 seconds", hl.dsp.exec_cmd("media-seek -5"), REPEATING)
-bind("SUPER + CTRL + bracketright", "Media: forward 5 seconds", hl.dsp.exec_cmd("media-seek +5"), REPEATING)
+-- Voltar e avançar 5 s sem tirar o foco do editor (tutorial no outro monitor).
+-- No YouTube, o Chrome anuncia seek pelo MPRIS mas ignora o comando (testado
+-- em 2026-12-19, com o playerctl e direto pelo D-Bus): o atalho manda a seta
+-- (5 s no YouTube) à janela dele, sem focá-la. É o webapp do YouTube ou uma
+-- janela do Chrome com uma aba do YouTube em primeiro plano (o título termina
+-- em "- YouTube"); com mais de uma, a usada por último. Sem YouTube (mpv,
+-- Spotify), vai pelo playerctl (script media-seek)
+local function youtube_window()
+	local best, best_id
+	for _, w in ipairs(hl.get_windows() or {}) do
+		local class, title = w.class or "", w.title or ""
+		if class == "chrome-youtube.com__-Default" or (class == "google-chrome" and title:find("- YouTube", 1, true)) then
+			local id = (w.focus_history_id and w.focus_history_id >= 0) and w.focus_history_id or math.huge
+			if not best or id < best_id then
+				best, best_id = w, id
+			end
+		end
+	end
+	return best
+end
+---@param key string "Left" ou "Right"
+---@param offset string o argumento do media-seek
+local function seek(key, offset)
+	return function()
+		local w = youtube_window()
+		if w then
+			hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = key, window = F.selector(w) }))
+		else
+			hl.exec_cmd("media-seek " .. offset)
+		end
+	end
+end
+bind("SUPER + CTRL + bracketleft", "Media: back 5 seconds", seek("Left", "-5"), REPEATING)
+bind("SUPER + CTRL + bracketright", "Media: forward 5 seconds", seek("Right", "+5"), REPEATING)
 
 -- Desliga todos os atalhos até apertar SUPER+ALT+F1 de novo: para VM, área de
 -- trabalho remota e jogo que usa a tecla SUPER (dots-hyprland)
