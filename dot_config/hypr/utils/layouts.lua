@@ -216,7 +216,7 @@ function L.fullscreen(mode)
 		local ws = focused_workspace()
 		local scrolling = w and not w.floating and ws and ws.tiled_layout == "scrolling"
 		local entering = w and (w.fullscreen or 0) == 0
-		if scrolling and entering then
+		if w and scrolling and entering then
 			before_fullscreen[w.address] = w.at.x
 		end
 		hl.dispatch(hl.dsp.window.fullscreen({ mode = mode, action = "toggle" }))
