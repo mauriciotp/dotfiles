@@ -80,17 +80,16 @@ hl.monitor({
 })
 
 -- Tela principal do X11: o QHD. Sem isso, o XWayland põe primeiro a tela mais
--- à esquerda (o vertical, em +0+0), e o Wine abre os jogos em tela cheia nela:
--- o jogo do Vodka, aberto no QHD, ia para o 10 do vertical (o games.lua manda
--- o jogo para o 10 da tela onde ele abriu). Receita do FAQ do Hyprland
--- ("Fullscreen applications open with secondary monitor's resolution").
+-- à esquerda (o vertical, em +0+0), e jogos e apps X11 em tela cheia podem
+-- abrir nela ou com a resolução dela. Receita do FAQ do Hyprland ("Fullscreen
+-- applications open with secondary monitor's resolution"). Não resolveu o
+-- jogo do Vodka nascendo no vertical: ele se posiciona pelo (0,0) do X11, e
+-- não pela tela principal (hyprland/apps/games.lua, regra game-workspace).
 -- Na partida, o XWayland pode ainda não ter subido: tenta por até 5 s. Uma tela
 -- que entra (a TV) pode trocar a ordem, então roda de novo. Pacote: xorg-xrandr
 local function x11_primary()
 	hl.exec_cmd(
-		"for i in 1 2 3 4 5; do xrandr --output "
-			.. screens.qhd
-			.. " --primary 2>/dev/null && break; sleep 1; done"
+		"for i in 1 2 3 4 5; do xrandr --output " .. screens.qhd .. " --primary 2>/dev/null && break; sleep 1; done"
 	)
 end
 hl.on("hyprland.start", x11_primary)
