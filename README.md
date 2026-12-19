@@ -516,7 +516,7 @@ Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder d
   emulation/          emuladores e jogos por sistema (veja a seção 6)
   recomps/
     launchers/        AppImages dos builders, com o nome original (o launcher usa o arquivo para atualizar)
-    vodka/            Vodka: o programa (a versão anterior fica em vodka-vX.Y.Z)
+    vodka/            Vodka: o programa (trocado inteiro a cada versão)
     longshot/         Zelda: Ocarina of Time
     mkw-recomp/       Mario Kart World
     <project>/        um por recomp, em minúsculas
@@ -570,7 +570,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` n
 | Para quê | Como |
 |---|---|
 | jogar | `/mnt/games/recomps/vodka/vodka-launcher` → **Play** (F10 configurações no jogo). Feche o jogo antes do launcher |
-| atualizar | à mão (o Linux não tem atualizador): baixe e confira o `tar.gz` novo, extraia numa pasta nova, troque pela `vodka/` (guarde a anterior como `vodka-vX.Y.Z`) e, no launcher, **Use bundled core** se ele apontar o core antigo |
+| atualizar | à mão (o Linux não tem atualizador), com o jogo e o launcher fechados: baixe e confira o `tar.gz` novo e extraia numa pasta nova. O pacote não traz o que o launcher baixou depois: copie da `vodka/` atual para a nova o `d3dcompiler_47.dll`, o `SDL3.dll` (com o `sdl3-license.txt`) e as pastas `dlss/`, `streamline/` e `mfg/`. Depois apague a `vodka/` e ponha a nova no lugar. No launcher, **Use bundled core** se ele apontar o core antigo |
 | problemas | **Logs** no launcher; pelo terminal, `~/.cache/vodka/last-run.log` |
 
 **Antes de atualizar**, leia nas notas da release o aviso do cache: algumas versões recompilam todos os shaders uma vez. Depois de atualizar o driver NVIDIA, apague `/mnt/games/vodka/cache/*` se aparecerem engasgos (os saves ficam em `data/`).
