@@ -561,17 +561,15 @@ bind("ALT + XF86AudioLowerVolume", "Media: volume down by 1", ipc("volume-down 1
 -- espaço, igual, menos, BackSpace (Caelestia)
 bind({ "XF86AudioMute", "SUPER + CTRL + M" }, "Media: mute", ipc("volume-mute"), LOCKED)
 bind({ "XF86AudioMicMute", "SUPER + CTRL + SHIFT + M" }, "Media: microphone mute", ipc("mic-mute"), LOCKED)
-bind({ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" }, "Media: play/pause", ipc("media toggle"), LOCKED)
-bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
-bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
-bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
--- Voltar e avançar 5 s sem tirar o foco do editor (tutorial no outro monitor).
--- No YouTube, o Chrome anuncia seek pelo MPRIS mas ignora o comando (testado
--- em 2026-12-19, com o playerctl e direto pelo D-Bus): o atalho manda a seta
--- (5 s no YouTube) à janela dele, sem focá-la. É o webapp do YouTube ou uma
--- janela do Chrome com uma aba do YouTube em primeiro plano (o título termina
--- em "- YouTube"); com mais de uma, a usada por último. Sem YouTube (mpv,
--- Spotify), vai pelo playerctl (script media-seek)
+-- YouTube: o play/pause e o voltar/avançar 5 s vão como tecla à janela dele
+-- (k e as setas), sem focá-la, para acompanhar um tutorial no outro monitor
+-- sem tirar o foco do editor. Pelo MPRIS, o Chrome ignora o seek e informa um
+-- estado desatualizado ("Playing" com o vídeo parado), e o play/pause se perdia
+-- (testado em 2026-12-19, com o Noctalia, o playerctl e direto pelo D-Bus).
+-- Vale o webapp do YouTube ou uma janela do Chrome com a aba do YouTube na
+-- frente (o título termina em "- YouTube"); com mais de uma, a usada por
+-- último. Sem YouTube (Spotify, mpv), vai pelo Noctalia ou, no seek, pelo
+-- playerctl (script media-seek), que nesses players funcionam
 local function youtube_window()
 	local best, best_id
 	for _, w in ipairs(hl.get_windows() or {}) do
@@ -585,20 +583,30 @@ local function youtube_window()
 	end
 	return best
 end
----@param key string "Left" ou "Right"
----@param offset string o argumento do media-seek
-local function seek(key, offset)
+--- Manda a tecla ao YouTube, se houver; senão, roda o comando
+---@param key string tecla do YouTube ("k", "Left", "Right")
+---@param fallback string comando para os outros players
+local function youtube_or(key, fallback)
 	return function()
 		local w = youtube_window()
 		if w then
 			hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = key, window = F.selector(w) }))
 		else
-			hl.exec_cmd("media-seek " .. offset)
+			hl.exec_cmd(fallback)
 		end
 	end
 end
-bind("SUPER + CTRL + bracketleft", "Media: back 5 seconds", seek("Left", "-5"), REPEATING)
-bind("SUPER + CTRL + bracketright", "Media: forward 5 seconds", seek("Right", "+5"), REPEATING)
+bind(
+	{ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" },
+	"Media: play/pause",
+	youtube_or("k", "noctalia msg media toggle"),
+	LOCKED
+)
+bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
+bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
+bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
+bind("SUPER + CTRL + bracketleft", "Media: back 5 seconds", youtube_or("Left", "media-seek -5"), REPEATING)
+bind("SUPER + CTRL + bracketright", "Media: forward 5 seconds", youtube_or("Right", "media-seek +5"), REPEATING)
 
 -- Desliga todos os atalhos até apertar SUPER+ALT+F1 de novo: para VM, área de
 -- trabalho remota e jogo que usa a tecla SUPER (dots-hyprland)
