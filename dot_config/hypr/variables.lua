@@ -13,8 +13,8 @@ local vars = {
 	-- Nomes e modos: hyprctl monitors all
 	screens = {
 		qhd = "DP-3", -- QHD 240 Hz (ASUS), o principal, no meio
-		-- Full HD 144 Hz com G-Sync, na vertical à esquerda do QHD. Desconectado
-		-- até chegar o cabo DisplayPort: se ele voltar noutra porta, troque o nome
+		-- Full HD 144 Hz com G-Sync (LG UltraGear), na vertical à esquerda do QHD,
+		-- no DisplayPort (desde 2026-12-19): se mudar de porta, troque o nome
 		current = "DP-2",
 		tv = "HDMI-A-1", -- LG OLED C4, ligada e desligada pelo SUPER+ALT+O (script tv-toggle)
 		-- ordem dos blocos de 10 workspaces (utils/workspaces.lua): a primeira
