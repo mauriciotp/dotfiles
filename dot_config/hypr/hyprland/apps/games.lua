@@ -132,14 +132,29 @@ local function find_window(match)
 	end
 end
 
+--- Tela da última janela em foco que não é jogo: onde se clicou para abrir o
+--- jogo (o launcher do Vodka, a Steam, um terminal). O jogo do Wine pode puxar
+--- o foco para outra tela antes de abrir a janela de verdade: o Vodka abre uma
+--- janela no QHD, o foco pula para o vertical e a janela do jogo nasce lá
+--- (socket de eventos, 2026-12-19). Pela tela da própria janela, ia para o 10
+--- do vertical
+---@type HL.Monitor?
+local last_non_game_monitor
+hl.on("window.active", function(w)
+	if w and w.monitor and not F.has_tag(w, "game") then
+		last_non_game_monitor = w.monitor
+	end
+end)
+
 --- O 10 da tela do launcher usado por último (quem abriu o jogo), se há um
 --- aberto: com o foco ou o mouse na outra tela, o jogo iria para o 10 dela.
---- Senão, o 10 da tela da própria janela (a em foco)
+--- Senão, o 10 da tela da última janela que não é jogo (acima) e, sem ela, o
+--- da tela da própria janela
 ---@param w HL.Window
 ---@return integer
 local function game_workspace(w)
 	local from = L.last_used()
-	return W.id(W.GAMES_SLOT, from and from.monitor or w.monitor)
+	return W.id(W.GAMES_SLOT, from and from.monitor or last_non_game_monitor or w.monitor)
 end
 
 hl.on("window.open", function(w)
