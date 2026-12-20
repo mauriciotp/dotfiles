@@ -14,7 +14,10 @@ local vars = {
 	screens = {
 		qhd = "DP-3", -- QHD 240 Hz (ASUS), o principal, no meio
 		-- Full HD 144 Hz com G-Sync (LG UltraGear), na vertical à esquerda do QHD,
-		-- no DisplayPort (desde 2026-12-19): se mudar de porta, troque o nome
+		-- no DisplayPort (desde 2026-12-19): se mudar de porta, troque o nome.
+		-- A chave "current" vem de quando ele era o monitor de agora, antes do
+		-- QHD; não muda porque é a chave dos blocos de workspaces, gravada no
+		-- arquivo de estado (utils/workspaces.lua), e o MONITOR dos scripts
 		current = "DP-2",
 		tv = "HDMI-A-1", -- LG OLED C4, ligada e desligada pelo SUPER+ALT+O (script tv-toggle)
 		-- ordem dos blocos de 10 workspaces (utils/workspaces.lua): a primeira
