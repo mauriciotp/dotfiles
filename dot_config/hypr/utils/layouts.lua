@@ -6,7 +6,7 @@
 --
 -- A escolha fica salva em $XDG_STATE_HOME/hypr/workspace-layouts e volta a
 -- cada carga da config, inclusive depois de reiniciar. A chave é a tela e o
--- slot ("monitor:3"), e não o id: o id muda se o bloco da tela mudar
+-- slot ("qhd:3"), e não o id: o id muda se o bloco da tela mudar
 -- (utils/workspaces.lua). Só os workspaces em scrolling são gravados.
 --
 -- Adaptado do Omarchy (bin/omarchy-hyprland-workspace-layout-toggle e
@@ -20,7 +20,7 @@ local SLOTS = 10
 local STATE_DIR = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/hypr"
 local STATE_FILE = STATE_DIR .. "/workspace-layouts"
 
---- "monitor:3" de um id de workspace normal, ou nil se o bloco não é conhecido
+--- "qhd:3" de um id de workspace normal, ou nil se o bloco não é conhecido
 ---@param id integer
 ---@return string?
 local function key_of(id)
@@ -34,7 +34,7 @@ local function key_of(id)
 	return nil
 end
 
---- Id de uma chave "monitor:3", ou nil se a tela saiu do variables.lua
+--- Id de uma chave "qhd:3", ou nil se a tela saiu do variables.lua
 ---@param key string
 ---@return integer?
 local function id_of(key)
