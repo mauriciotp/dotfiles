@@ -215,7 +215,7 @@ Na prática:
 
 ### Tela de bloqueio e tela de login
 
-**Tela de bloqueio** (SUPER+Escape, e sozinha aos 10 min): widgets do Noctalia, no bloco `[lockscreen_widgets]` do `noctalia/config.toml`, iguais no monitor principal (DP-3, com posições e tamanhos ×4/3, por ser QHD) e na TV. Inspiração: dois prints de outro setup.
+**Tela de bloqueio** (SUPER+Escape, e sozinha aos 10 min): widgets do Noctalia, no bloco `[lockscreen_widgets]` do `noctalia/config.toml`, iguais no monitor principal (DP-3, com posições e tamanhos ×4/3, por ser QHD) e na TV, e rearranjados em retrato no vertical (DP-2). Inspiração: dois prints de outro setup.
 
 - No meio, a hora empilhada (horas na cor de destaque, minutos claros), o único elemento grande.
 - Em cima, à esquerda, a data e o clima com previsão de 3 dias; à direita, suspender, reiniciar e desligar.
