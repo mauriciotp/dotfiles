@@ -1,0 +1,8 @@
+# Esconde do launcher o "CMake", que vem com o pacote cmake (instalado como
+# dependência de build). Este arquivo tem prioridade sobre o de
+# /usr/share/applications; o pacote continua instalado
+[Desktop Entry]
+Type=Application
+Name=CMake
+Exec=true
+Hidden=true
