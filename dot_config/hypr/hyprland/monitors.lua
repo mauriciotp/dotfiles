@@ -162,13 +162,13 @@ function M.tv_off()
 	hl.monitor({ output = screens.tv, disabled = true })
 end
 
--- Nomes das telas para os scripts em shell (tv-toggle, hdr, steam-bigpicture):
+-- Nome da TV para os scripts em shell (tv-toggle, hdr, steam-bigpicture):
 -- o hyprctl eval não devolve valores, então o Lua grava um arquivo que eles
--- leem com source. Regravado a cada carga da config; a fonte continua sendo o
--- variables.lua.
+-- leem com source. Só a TV: é a única tela que os scripts procuram pelo nome.
+-- Regravado a cada carga da config; a fonte continua sendo o variables.lua.
 local env = io.open(F.runtime_file("hypr-screens.env"), "w")
 if env then
-	env:write(string.format("TV='%s'\nMONITOR='%s'\n", screens.tv or "", screens.vertical or ""))
+	env:write(string.format("TV='%s'\n", screens.tv or ""))
 	env:close()
 end
 

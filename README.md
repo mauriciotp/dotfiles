@@ -270,7 +270,7 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
   - **Big Picture no gamescope** (`steam-bigpicture --gamescope`): o HDR vem do próprio gamescope, com qualquer Proton e sem nada por jogo. Um jogo com o `hdr` nas opções também abre normal aqui.
 - **Telas:** o QHD no meio, o Full HD na vertical à esquerda (`transform = 1`; de cabeça para baixo, troque por 3) e a TV centrada em cima do QHD. As posições e as contas ficam no topo de `hyprland/monitors.lua`.
 
-**Numa máquina com outras telas, edite `screens` no `variables.lua` e os modos em `hyprland/monitors.lua`.** Os nomes das conexões aparecem em `hyprctl monitors all`. Os scripts (`tv-toggle`, `hdr`, `steam-bigpicture`) não têm o nome da TV escrito: o `monitors.lua` grava os nomes em `$XDG_RUNTIME_DIR/hypr-screens.env` a cada carga da config, e eles leem dali. A posição e a escala da TV ligada também ficam no `monitors.lua` (`tv_on`), usado pelo `tv-toggle`.
+**Numa máquina com outras telas, edite `screens` no `variables.lua` e os modos em `hyprland/monitors.lua`.** Os nomes das conexões aparecem em `hyprctl monitors all`. Os scripts (`tv-toggle`, `hdr`, `steam-bigpicture`) não têm o nome da TV escrito: o `monitors.lua` grava o nome dela em `$XDG_RUNTIME_DIR/hypr-screens.env` a cada carga da config, e eles leem dali. A posição e a escala da TV ligada também ficam no `monitors.lua` (`tv_on`), usado pelo `tv-toggle`.
 
 ### Atalhos principais
 
