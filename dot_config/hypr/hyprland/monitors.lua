@@ -85,12 +85,24 @@ hl.monitor({
 -- applications open with secondary monitor's resolution"). Não resolveu o
 -- jogo do Vodka nascendo no vertical: ele se posiciona pelo (0,0) do X11, e
 -- não pela tela principal (hyprland/apps/games.lua, regra game-workspace).
--- Na partida, o XWayland pode ainda não ter subido: tenta por até 5 s. Uma tela
--- que entra (a TV) pode trocar a ordem, então roda de novo. Pacote: xorg-xrandr
+-- A janela inicial da Steam também se centraliza pela tela principal: sem ela,
+-- abria fora do centro do QHD (visto em 2026-12-20).
+-- Na partida, o XWayland pode ainda não ter subido ou não listar o QHD. O
+-- código de saída do xrandr não serve de prova: com uma tela que ele não
+-- conhece, avisa "not found", sai com 0 e ainda desmarca a principal. Por isso
+-- o laço confere a marca (*) no --listmonitors e tenta por até 30 s; não
+-- conseguindo, deixa um aviso no journal (journalctl --user -t hypr-x11-primary).
+-- Uma tela que entra (a TV) pode trocar a ordem, então roda de novo. Pacote: xorg-xrandr
+local X11_PRIMARY_CMD = string.format(
+	"for i in $(seq 30); do xrandr --output %s --primary 2>/dev/null;"
+		.. " xrandr --listmonitors 2>/dev/null | grep -q '[*]%s ' && exit 0; sleep 1; done;"
+		.. " logger -t hypr-x11-primary '%s não virou a tela principal do X11'",
+	screens.qhd,
+	screens.qhd,
+	screens.qhd
+)
 local function x11_primary()
-	hl.exec_cmd(
-		"for i in 1 2 3 4 5; do xrandr --output " .. screens.qhd .. " --primary 2>/dev/null && break; sleep 1; done"
-	)
+	hl.exec_cmd(X11_PRIMARY_CMD)
 end
 hl.on("hyprland.start", x11_primary)
 hl.on("monitor.added", x11_primary)
