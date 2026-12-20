@@ -365,9 +365,11 @@ local function merge(list)
 		local here = block_on(ws.monitor, list)
 		local to = here and free_slot(here.base, slot_of(ws.id))
 		if to then
-			local old = ws.id
+			-- o is_regular e o from da lista garantem o id e o bloco de origem
+			local old = ws.id --[[@as integer]]
+			local origin = block_of(old, list) --[[@as WorkspaceBlock]]
 			-- um que já veio de outra tela antes continua lembrando a primeira
-			merged[to] = merged[old] or { id = old, key = block_of(old, list).key }
+			merged[to] = merged[old] or { id = old, key = origin.key }
 			merged[old] = nil
 			renumber(old, to)
 			changed = true
@@ -411,7 +413,7 @@ local function restore(list)
 				local there = hl.get_workspace(id)
 				return not there or there.windows == 0
 			end
-			local to = origin.id
+			local to = origin.id ---@type integer?
 			if not free(to) then
 				to = nil
 				for slot = 1, SLOTS do

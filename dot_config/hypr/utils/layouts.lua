@@ -221,7 +221,7 @@ function L.fullscreen(mode)
 		end
 		hl.dispatch(hl.dsp.window.fullscreen({ mode = mode, action = "toggle" }))
 		local x = w and before_fullscreen[w.address]
-		if not scrolling or entering or not x then
+		if not w or not scrolling or entering or not x then
 			return
 		end
 		local address = w.address
