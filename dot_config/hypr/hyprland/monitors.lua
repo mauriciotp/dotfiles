@@ -92,7 +92,9 @@ hl.monitor({
 -- conhece, avisa "not found", sai com 0 e ainda desmarca a principal. Por isso
 -- o laço confere a marca (*) no --listmonitors e tenta por até 30 s; não
 -- conseguindo, deixa um aviso no journal (journalctl --user -t hypr-x11-primary).
--- Uma tela que entra (a TV) pode trocar a ordem, então roda de novo. Pacote: xorg-xrandr
+-- Uma tela que entra (a TV) pode trocar a ordem, então roda de novo, 2 s depois:
+-- o XWayland recria as telas dele no tempo dele, e logo no evento o laço veria
+-- a marca de antes e sairia cedo. Pacote: xorg-xrandr
 local X11_PRIMARY_CMD = string.format(
 	"for i in $(seq 30); do xrandr --output %s --primary 2>/dev/null;"
 		.. " xrandr --listmonitors 2>/dev/null | grep -q '[*]%s ' && exit 0; sleep 1; done;"
@@ -101,11 +103,12 @@ local X11_PRIMARY_CMD = string.format(
 	screens.qhd,
 	screens.qhd
 )
-local function x11_primary()
+hl.on("hyprland.start", function()
 	hl.exec_cmd(X11_PRIMARY_CMD)
-end
-hl.on("hyprland.start", x11_primary)
-hl.on("monitor.added", x11_primary)
+end)
+hl.on("monitor.added", function()
+	hl.exec_cmd("sleep 2; " .. X11_PRIMARY_CMD)
+end)
 
 -- Qualquer outra tela (e a VM): resolução preferida, posição automática
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
