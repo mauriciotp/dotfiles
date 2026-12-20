@@ -68,7 +68,7 @@ hl.monitor({
 -- Full HD na vertical, à esquerda do QHD. transform 1 = girado 90° (wiki):
 -- se a imagem ficar de cabeça para baixo, troque por 3 (270°)
 hl.monitor({
-	output = screens.current,
+	output = screens.vertical,
 	mode = "1920x1080@144",
 	position = VERTICAL_POSITION,
 	scale = 1,
@@ -168,7 +168,7 @@ end
 -- variables.lua.
 local env = io.open(F.runtime_file("hypr-screens.env"), "w")
 if env then
-	env:write(string.format("TV='%s'\nMONITOR='%s'\n", screens.tv or "", screens.current or ""))
+	env:write(string.format("TV='%s'\nMONITOR='%s'\n", screens.tv or "", screens.vertical or ""))
 	env:close()
 end
 

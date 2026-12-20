@@ -148,7 +148,7 @@ end
 
 --- Bloco de um id (o 13 é do bloco que começa no 10), ou nil se é de sobra.
 --- Sem nenhuma tela configurada ligada (a VM), a tela de fora divide a base 0
---- com o monitor desligado: vale a ligada, senão o 3 dela viraria "Monitor 3"
+--- com o monitor desligado: vale a ligada, senão o 3 dela viraria "Vertical 3"
 ---@param id integer
 ---@param list WorkspaceBlock[]
 ---@return WorkspaceBlock?
