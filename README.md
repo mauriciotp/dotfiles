@@ -76,6 +76,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── run_onchange_after_es-de-theme.sh.tmpl  monta o tema Linear do ES-DE com os extras (Switch 2)
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (seção 10)
 ├── system/wayland-sessions/hyprland-uwsm-quiet.desktop   sessão do greeter com a saída do uwsm no journal; idem
+├── tests/hypr-jogos.sh          testes dos jogos e launchers num Hyprland aninhado; não vai para ~
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
 ├── ES-DE/theme-extras/          ~/ES-DE: logo, arte e metadados que faltam no tema Linear (Switch 2)
 ├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh, commits assinados por SSH, ajustes do Omarchy)

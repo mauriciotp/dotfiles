@@ -1,0 +1,255 @@
+#!/bin/bash
+# Testes de regressão dos jogos e launchers do Hyprland (hypr/hyprland/games/),
+# num Hyprland aninhado e isolado: nada toca a sessão real.
+#
+# Uso: tests/hypr-jogos.sh   (dentro de uma sessão do Hyprland)
+#
+# Como funciona:
+#   - a config é a da fonte do chezmoi (chezmoi archive), com uma entrada
+#     própria (test.lua) que carrega só o que os jogos usam: sem execs, sem
+#     monitors.lua, sem atalhos;
+#   - o estado dos workspaces vai para uma pasta temporária (F.runtime_file e
+#     XDG_STATE_HOME trocados), e não para os arquivos da sessão real;
+#   - as telas são headless com os nomes do variables.lua (DP-3, DP-2,
+#     HDMI-A-1), e as janelas de teste são do Ghostty, com classes inventadas
+#     (o Ghostty exige ponto na classe; por isso o launcher de teste é
+#     com.teste.launcher, posto na lista da tag launcher só aqui).
+#
+# Rodar antes e depois de mexer em games/, apps/steam.lua ou utils/workspaces.lua.
+set -uo pipefail
+
+readonly TIMEOUT=8 # segundos esperando uma janela abrir ou fechar
+
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/hypr-jogos.XXXXXX")
+HYPR_PID=""
+INSTANCE=""
+WL=""
+FAILS=0
+PASSES=0
+
+cleanup() {
+    [[ -n ${HYPR_PID} ]] && kill "${HYPR_PID}" 2>/dev/null
+    pkill -f -- "--class=com\.teste\." 2>/dev/null
+    rm -rf "${WORK}"
+}
+trap cleanup EXIT
+
+die() {
+    echo "$*" >&2
+    exit 2
+}
+
+hc() { hyprctl -i "${INSTANCE}" "$@"; }
+
+# ===== A instância de teste =====
+
+start_hyprland() {
+    command -v ghostty >/dev/null || die "ghostty not found: the test windows need it."
+    [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || die "Run this inside a Hyprland session."
+
+    chezmoi archive --format tar "${HOME}/.config/hypr" | tar x -m -C "${WORK}" ||
+        die "chezmoi archive failed."
+    local cfg="${WORK}/.config/hypr"
+    mkdir -p "${WORK}/state"
+    cat >"${cfg}/test.lua" <<EOF
+-- Entrada dos testes (tests/hypr-jogos.sh): só o que os jogos usam
+hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
+local F = require("utils.functions")
+-- estado isolado da sessão real
+F.runtime_file = function(name)
+	return "${WORK}/state/" .. name
+end
+-- launcher de teste (o Ghostty exige ponto na classe)
+F.tagged_rule("launcher", { "^com\\\\.teste\\\\.launcher\$" }, "class")
+require("utils.workspaces")
+require("hyprland.rules")
+$(game_modules)
+require("hyprland.tags")
+EOF
+
+    local before
+    before=$(hyprctl instances -j | jq -r '.[].instance')
+    env -u HYPRLAND_INSTANCE_SIGNATURE XDG_STATE_HOME="${WORK}/state" \
+        Hyprland -c "${cfg}/test.lua" >"${WORK}/hyprland.out" 2>&1 &
+    HYPR_PID=$!
+
+    local try
+    for ((try = 0; try < TIMEOUT * 4; try++)); do
+        INSTANCE=$(hyprctl instances -j | jq -r --arg before "${before}" \
+            '.[] | select(.instance as $i | ($before | split("\n") | index($i)) | not) | .instance' | head -n 1)
+        [[ -n ${INSTANCE} ]] && hc monitors -j >/dev/null 2>&1 && break
+        sleep 0.25
+    done
+    [[ -n ${INSTANCE} ]] || die "The nested Hyprland did not start (log: ${WORK}/hyprland.out)."
+    WL=$(hyprctl instances -j | jq -r --arg i "${INSTANCE}" '.[] | select(.instance == $i) | .wl_socket')
+
+    local errors
+    errors=$(hc configerrors)
+    [[ -z ${errors//[[:space:]]/} ]] || die "Config errors in the test instance: ${errors}"
+
+    # as três telas do variables.lua: QHD 1–10, vertical 11–20, TV 21–30
+    hc output create headless DP-3 >/dev/null
+    hc output create headless DP-2 >/dev/null
+    hc output create headless HDMI-A-1 >/dev/null
+    sleep 1
+}
+
+# Os módulos dos jogos, na ordem do hyprland.lua (a lista APPS)
+game_modules() {
+    local cfg="${WORK}/.config/hypr"
+    grep -o 'local APPS = {[^}]*}' "${cfg}/hyprland.lua" | grep -o '"[^"]*"' | tr -d '"' |
+        while read -r app; do
+            [[ -f ${cfg}/hyprland/apps/${app}.lua ]] && echo "require(\"hyprland.apps.${app}\")"
+        done
+    # a pasta games/, quando existir, vem do próprio hyprland.lua
+    grep -o 'require("hyprland\.games[^"]*")' "${cfg}/hyprland.lua" || true
+}
+
+# ===== Janelas =====
+
+# open <classe> [VAR=valor...]: abre uma janela de teste e espera ela aparecer
+open() {
+    local class=$1
+    shift
+    env "$@" WAYLAND_DISPLAY="${WL}" DISPLAY= setsid -f ghostty --class="${class}" >/dev/null 2>&1
+    wait_for "${class}" 1 || echo "  (window ${class} did not open)"
+}
+
+close() {
+    hc dispatch "hl.dsp.window.close({ window = 'class:$1' })" >/dev/null
+    wait_for "$1" 0
+}
+
+# wait_for <classe> <1|0>: espera a janela existir (1) ou sumir (0)
+wait_for() {
+    local try n
+    for ((try = 0; try < TIMEOUT * 4; try++)); do
+        n=$(hc clients -j | jq --arg c "$1" '[.[] | select(.class == $c)] | length')
+        if [[ $2 == 1 && ${n} -gt 0 ]] || [[ $2 == 0 && ${n} -eq 0 ]]; then
+            sleep 0.5 # os eventos (F.later) terminam
+            return 0
+        fi
+        sleep 0.25
+    done
+    return 1
+}
+
+# field <classe> <expressão jq sobre o cliente>
+field() { hc clients -j | jq -r --arg c "$1" "[.[] | select(.class == \$c)][0] | $2"; }
+
+ws_of() { field "$1" '.workspace.id'; }
+tags_of() { field "$1" '.tags | sort | join(",")'; }
+fullscreen_of() { field "$1" '.fullscreen'; }
+active_class() { hc activewindow -j | jq -r '.class // ""'; }
+focus_monitor() {
+    hc dispatch "hl.dsp.focus({ monitor = '$1' })" >/dev/null
+    sleep 0.3
+}
+focused_monitor() { hc monitors -j | jq -r '.[] | select(.focused) | .name'; }
+
+# O 10 de cada tela (blocos do variables.lua; WAYLAND-1 é a janela do aninhado)
+games_ws_of() {
+    case $1 in
+        DP-3) echo 10 ;;
+        DP-2) echo 20 ;;
+        HDMI-A-1) echo 30 ;;
+        *) echo 40 ;;
+    esac
+}
+
+check() {
+    local name=$1 got=$2 want=$3
+    if [[ ${got} == "${want}" ]]; then
+        PASSES=$((PASSES + 1))
+        echo "  ok    ${name}"
+    else
+        FAILS=$((FAILS + 1))
+        echo "  FAIL  ${name}: got '${got}', want '${want}'"
+    fi
+}
+
+# ===== Cenários =====
+
+scenario_classes() {
+    echo "Games by class (on the QHD, after a normal window had focus)"
+    focus_monitor DP-3
+    open com.teste.janela
+    open com.teste.exe
+    check "class game gets the rule tag" "$(tags_of com.teste.exe)" "game*"
+    check "class game opens on the QHD 10" "$(ws_of com.teste.exe)" 10
+    close com.teste.exe
+
+    open com.teste.setup.exe
+    check "installer .exe is not a game" "$(tags_of com.teste.setup.exe)" ""
+    close com.teste.setup.exe
+}
+
+scenario_steam_native() {
+    echo "Native Steam games (SteamGameId)"
+    hc dispatch "hl.dsp.focus({ window = 'class:com.teste.janela' })" >/dev/null
+    open com.teste.nativo SteamGameId=730
+    check "store game gets the tag" "$(tags_of com.teste.nativo)" "game"
+    check "store game opens on the QHD 10" "$(ws_of com.teste.nativo)" 10
+
+    hc reload >/dev/null
+    sleep 1.5
+    check "the tag survives a reload" "$(tags_of com.teste.nativo)" "game"
+    check "no config errors after the reload" "$(hc configerrors | tr -d '[:space:]')" ""
+    close com.teste.nativo
+
+    hc dispatch "hl.dsp.focus({ window = 'class:com.teste.janela' })" >/dev/null
+    open com.teste.atalho SteamGameId=14023878694687211520
+    check "non-Steam shortcut is not a game" "$(tags_of com.teste.atalho)" ""
+    close com.teste.atalho
+}
+
+scenario_screen_off() {
+    echo "The remembered screen turns off (the TV)"
+    focus_monitor HDMI-A-1
+    open com.teste.tv
+    close com.teste.tv
+    hc output remove HDMI-A-1 >/dev/null
+    sleep 1
+    local focused
+    focused=$(focused_monitor)
+    open com.teste.exe
+    check "game opens on the 10 of the focused screen (${focused})" "$(ws_of com.teste.exe)" "$(games_ws_of "${focused}")"
+    close com.teste.exe
+    hc output create headless HDMI-A-1 >/dev/null
+    sleep 1
+}
+
+scenario_launchers() {
+    echo "Launchers"
+    focus_monitor DP-2
+    open com.teste.launcher
+    check "launcher opens fullscreen" "$(fullscreen_of com.teste.launcher)" 2
+
+    hc dispatch "hl.dsp.window.move({ window = 'class:com.teste.launcher', workspace = '20', follow = true })" >/dev/null
+    sleep 1
+    check "launcher moved to the 10 goes to the 9" "$(ws_of com.teste.launcher)" 19
+    check "and stays fullscreen" "$(fullscreen_of com.teste.launcher)" 2
+
+    hc dispatch "hl.dsp.focus({ window = 'class:com.teste.janela' })" >/dev/null
+    sleep 0.3
+    open com.teste.exe
+    check "game goes to the 10 of the launcher's screen" "$(ws_of com.teste.exe)" 20
+    close com.teste.exe
+    sleep 0.5
+    check "closing the game brings the launcher back" "$(active_class)" com.teste.launcher
+    check "fullscreen again" "$(fullscreen_of com.teste.launcher)" 2
+    close com.teste.launcher
+}
+
+main() {
+    start_hyprland
+    scenario_classes
+    scenario_steam_native
+    scenario_screen_off
+    scenario_launchers
+    echo
+    echo "${PASSES} passed, ${FAILS} failed"
+    ((FAILS == 0))
+}
+
+main "$@"
