@@ -8,11 +8,6 @@ F.window("pip", { title = F.PIP_TITLE }, {
 	pin = true,
 	keep_aspect_ratio = true,
 	border_size = 0, -- sem borda, como um vídeo solto na tela (Omarchy). Q6
-	-- Opaca e sem blur: fixada, ela quase nunca tem o foco e herdaria a
-	-- transparência das janelas sem foco (decoration.inactive_opacity), com o
-	-- blur aparecendo atrás do vídeo
-	opaque = true,
-	no_blur = true,
 	size = { "monitor_w*0.3", "monitor_h*0.3" },
 	move = { "monitor_w-window_w-24", "monitor_h*0.06" },
 })
