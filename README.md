@@ -847,7 +847,7 @@ O LuaLS usa os stubs da API `hl` (`/usr/share/hypr/stubs`) e deve terminar em "n
 #### Fazer um app flutuar, ou abrir num especial
 Descubra a classe da janela com `hyprctl clients` (campo `class:`). As regras diferenciam maiúsculas de minúsculas.
 - **Flutuar:** acrescente a classe numa das listas de tag do `hypr/hyprland/rules.lua` (`float`, `float_60_70`...). O que cada tag faz está em `hypr/hyprland/tags.lua`.
-- **App com janelas extras sem janela-pai** (configurações, chat), como a Steam e o Obsidian: no `hypr/hyprland/apps/<app>.lua`, `F.tagged_rule("float", ...)` para todas as janelas e `F.tagged_rule("tile", ...)` para a principal, pelo título inicial (se outra janela do app abre com o mesmo título, a regra não basta: veja a Steam).
+- **App com janelas extras sem janela-pai** (configurações, chat), como a Steam e o Obsidian: no `hypr/hyprland/apps/<app>.lua`, `F.tagged_rule("float", ...)` (ou uma tag de tamanho, como a `float_60_70` do Obsidian) para todas as janelas e `F.tagged_rule("tile", ...)` para a principal, pelo título inicial (se outra janela do app abre com o mesmo título, a regra não basta: veja a Steam).
 - **Num especial** (só app de olhar e fechar, como música e btop): acrescente o app na tabela `toggles` do `hypr/variables.lua`. App de trabalhar junto com outras janelas fica num workspace normal, com uma tecla de `launch-or-focus`: acrescente o app na tabela `apps` do `hypr/variables.lua` (classes e comando) e uma linha `bind(..., open_app("<nome>"))` no `keybinds.lua`. As regras do app usam a mesma classe com `F.app_class("<nome>")`.
 - **Regra só daquele app** (workspace fixo, foco, tamanho): crie `hypr/hyprland/apps/<app>.lua` com `F.window(...)` e ponha o nome na lista do `hypr/hyprland.lua`.
 

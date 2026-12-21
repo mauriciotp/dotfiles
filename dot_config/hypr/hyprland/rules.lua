@@ -52,7 +52,8 @@ window(
 -- Janelas que o Hyprland faz flutuar sozinho (diálogos) nascem centralizadas,
 -- menos as do XWayland: no XWayland, menus e popups também são janelas
 -- (Caelestia). R7. As que flutuam por tag não casam aqui (o float da regra
--- entra depois deste match); elas se centralizam pela definição da tag.
+-- entra depois deste match): as de tamanho (float_*) se centralizam pela
+-- definição da tag; as da tag "float" ficam onde o app as põe.
 window("center-floating", { float = true, xwayland = false }, { center = true })
 
 -- Janela fixada em todos os workspaces (pin) com a borda em outra cor
