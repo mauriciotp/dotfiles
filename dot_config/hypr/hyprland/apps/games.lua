@@ -416,11 +416,33 @@ hl.on("window.active", function(w)
 		update_game_rule()
 	end
 end)
+--- A tela está ligada? hl.get_monitors() lista só as ligadas; uma que saiu
+--- devolve nil no name (LuaMonitor.cpp do Hyprland 0.57)
+---@param m? HL.Monitor
+---@return boolean
+local function monitor_on(m)
+	local name = m and m.name
+	for _, on in ipairs(hl.get_monitors() or {}) do
+		if on.name == name then
+			return true
+		end
+	end
+	return false
+end
+
 -- os blocos de workspaces mudam com as telas (utils/workspaces.lua): o 10 de
--- uma tela pode mudar de id. Depois do evento (F.later), com os blocos novos
+-- uma tela pode mudar de id. Depois do evento (F.later), com os blocos novos.
+-- A tela guardada que desligou (a TV pelo SUPER+ALT+O) vira a tela em foco:
+-- sem bloco, o W.id devolvia o 10 cru, o do QHD, e o foco que cai num
+-- workspace vazio não dispara o window.active que a trocaria
 for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
 	hl.on(event, function()
-		F.later(update_game_rule)
+		F.later(function()
+			if not monitor_on(last_non_game_monitor) then
+				last_non_game_monitor = hl.get_active_monitor()
+			end
+			update_game_rule()
+		end)
 	end)
 end
 
