@@ -685,7 +685,7 @@ function W.move_to_direction(dir)
 end
 
 --- Janela em foco para o workspace que a tela da direção mostra, e o foco vai
---- junto (SUPER+SHIFT+CTRL+hjkl; Omarchy, o.workspaces.move_window_to_monitor)
+--- junto (SUPER+CTRL+SHIFT+hjkl; Omarchy, o.workspaces.move_window_to_monitor)
 ---@param dir string
 function W.move_window_to_direction(dir)
 	local m = screen_at(dir)

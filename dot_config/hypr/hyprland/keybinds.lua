@@ -5,7 +5,8 @@
 --                                abre o app do especial: SUPER+M = Spotify)
 --   SUPER + SHIFT + letra        abre um app que não vive num especial (letra em
 --                                inglês: B = Browser, F = Files, O = Obsidian...)
---   SUPER + SHIFT + ALT + letra  variante do mesmo app, ou um app vizinho (G: Heroic)
+--   SUPER + SHIFT + ALT + letra  variante do mesmo app, ou um app vizinho (G: Heroic);
+--                                com uma direção, leva o workspace para outra tela
 --   SUPER + CTRL + tecla         sistema, shell, capturas e mídia; e a versão "mais forte"
 --                                de uma ação de janela (fechar todas, trocar de
 --                                lugar, mover sem seguir)
@@ -231,6 +232,7 @@ bind("SUPER + CTRL + SHIFT + ALT + V", "Capture: replay buffer on/off", recorder
 bind("SUPER + CTRL + R", "Reminders: set a reminder", ipc("panel-toggle mauriciotp/reminders:panel"))
 -- P de pomodoro: plugin thepunkoff/pomodoro, da comunidade.
 -- SHIFT inicia ou pausa sem abrir o painel; ALT volta à primeira sessão
+---@param event string comando do serviço do plugin
 local function pomodoro(event)
 	return ipc("plugin thepunkoff/pomodoro:pomodoro all " .. event)
 end
@@ -386,8 +388,9 @@ bind(
 	end)
 )
 
--- Alterna o foco entre janelas em tiling e flutuantes; apertando de novo nas
--- flutuantes, passa para a próxima (snippet da doc do Hyprland, i3 "focus mode_toggle").
+-- Alterna o foco entre tiling e flutuantes: numa janela em tiling, vai a uma
+-- flutuante; numa flutuante, volta ao tiling (snippet da doc do Hyprland, i3
+-- "focus mode_toggle").
 -- SUPER+Space é o launcher, por isso o ALT.
 bind(
 	"SUPER + ALT + space",
@@ -406,7 +409,7 @@ bind(
 --   SUPER + SHIFT + dir        move a janela naquela direção
 --   SUPER + ALT + dir          entra no grupo vizinho
 --   SUPER + CTRL + h/l         aba anterior/próxima do grupo
---   SUPER + SHIFT + CTRL + dir leva a janela para a tela daquele lado
+--   SUPER + CTRL + SHIFT + dir leva a janela para a tela daquele lado
 --   SUPER + SHIFT + ALT + dir  leva o workspace para a tela daquele lado
 -- Redimensionar fica no SUPER+menos/igual (abaixo), como no Omarchy.
 for _, dir in ipairs(DIRECTIONS) do
@@ -421,7 +424,7 @@ for _, dir in ipairs(DIRECTIONS) do
 		"Group: move window into the group " .. dir.name,
 		hl.dsp.window.move({ into_group = dir.name })
 	)
-	bind(keys("SUPER + SHIFT + CTRL + "), "Monitor: move window to the screen " .. dir.name, function()
+	bind(keys("SUPER + CTRL + SHIFT + "), "Monitor: move window to the screen " .. dir.name, function()
 		W.move_window_to_direction(dir.short)
 	end)
 	bind(keys("SUPER + SHIFT + ALT + "), "Monitor: move workspace to the screen " .. dir.name, function()
@@ -497,7 +500,7 @@ bind({ "SUPER + SHIFT + Page_Up", "SUPER + ALT + mouse_up" }, "Workspace: move w
 end)
 
 -- Monitores (O = output; CTRL+ALT+Tab do Omarchy também foca a próxima). Por
--- direção, no laço das direções (SUPER+SHIFT+CTRL e SUPER+SHIFT+ALT + hjkl).
+-- direção, no laço das direções (SUPER+CTRL+SHIFT e SUPER+SHIFT+ALT + hjkl).
 -- "A outra" é a próxima na ordem das telas do
 -- variables.lua (screens.order), a mesma do SUPER+ALT+número e do SUPER+CTRL+O
 -- (W.next_screen); o "+1" do Hyprland seguiria a ordem de conexão
