@@ -564,16 +564,19 @@ bind({ "XF86AudioMicMute", "SUPER + CTRL + SHIFT + M" }, "Media: microphone mute
 -- estado desatualizado ("Playing" com o vídeo parado), e o play/pause se perdia
 -- (testado em 2026-12-19, com o Noctalia, o playerctl e direto pelo D-Bus).
 -- Vale o webapp do YouTube ou uma janela do Chrome com a aba do YouTube na
--- frente (o título termina em "- YouTube"); com mais de uma, a usada por
--- último. Sem YouTube (Spotify, mpv), vai pelo Noctalia ou, no seek, pelo
--- playerctl (script media-seek), que nesses players funcionam
+-- frente, só numa página de vídeo: o título tem "- YouTube" ("Vídeo -
+-- YouTube"; a home é "YouTube", e o webapp parado nela não rouba a tecla do
+-- Spotify). Com mais de uma, a usada por último. Sem YouTube (Spotify, mpv),
+-- vai pelo Noctalia ou, no seek, pelo playerctl (script media-seek), que
+-- nesses players funcionam
+local YOUTUBE_CLASSES = { ["chrome-youtube.com__-Default"] = true, ["google-chrome"] = true }
+local YOUTUBE_VIDEO_TITLE = "- YouTube"
+
 local function youtube_window()
 	local best, best_id
 	for _, w in ipairs(hl.get_windows() or {}) do
 		local class, title = w.class or "", w.title or ""
-		if
-			class == "chrome-youtube.com__-Default" or (class == "google-chrome" and title:find("- YouTube", 1, true))
-		then
+		if YOUTUBE_CLASSES[class] and title:find(YOUTUBE_VIDEO_TITLE, 1, true) then
 			local id = (w.focus_history_id and w.focus_history_id >= 0) and w.focus_history_id or math.huge
 			if not best or id < best_id then
 				best, best_id = w, id
