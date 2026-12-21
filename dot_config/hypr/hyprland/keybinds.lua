@@ -22,6 +22,7 @@
 --                      mangohudctl): roda direto, pelo sh, sem criar unidade
 local F = require("utils.functions")
 local W = require("utils.workspaces")
+local layouts = require("utils.layouts")
 local vars = require("variables")
 
 local bind, run, open_app, ipc, toggle = F.bind, F.run, F.open_app, F.ipc, F.toggle
@@ -31,7 +32,7 @@ local on_active_window = F.on_active_window
 -- (mauriciotp/indicators) os relê a cada 2 s. Depois do atalho, pede a
 -- releitura na hora, como o clique no glifo, para o ícone não atrasar
 local function ipc_indicator(cmd)
-	return hl.dsp.exec_cmd("noctalia msg " .. cmd .. " && noctalia msg plugin mauriciotp/indicators:state all refresh")
+	return ipc(cmd .. " && noctalia msg plugin mauriciotp/indicators:state all refresh")
 end
 
 local LOCKED = { locked = true }
@@ -258,8 +259,8 @@ bind("SUPER + CTRL + Q", "Window: close all on this workspace", function()
 	end
 end)
 -- no scrolling, a fita volta ao lugar ao sair (utils/layouts.lua)
-bind("SUPER + F", "Window: fullscreen", require("utils.layouts").fullscreen("fullscreen"))
-bind("SUPER + ALT + F", "Window: maximize", require("utils.layouts").fullscreen("maximized"))
+bind("SUPER + F", "Window: fullscreen", layouts.fullscreen("fullscreen"))
+bind("SUPER + ALT + F", "Window: maximize", layouts.fullscreen("maximized"))
 -- o app acha que está em tela cheia e a janela continua no tiling: vídeo do
 -- navegador sem barras, dentro da janela (Omarchy)
 bind(
@@ -290,7 +291,6 @@ bind(
 )
 -- layout do workspace em foco: dwindle ↔ scrolling, salvo entre reboots
 -- (utils/layouts.lua, do Omarchy)
-local layouts = require("utils.layouts")
 bind("SUPER + backslash", "Workspace: layout dwindle/scrolling", layouts.toggle)
 -- Divisão e largura, conforme o layout (layouts.split): no dwindle, direção e
 -- proporção da divisão em passos de 10% (dots-hyprland), só com 2+ janelas lado
@@ -428,8 +428,6 @@ for _, dir in ipairs(DIRECTIONS) do
 		W.move_to_direction(dir.short)
 	end)
 end
-bind({ "SUPER + CTRL + h", "SUPER + CTRL + left" }, "Group: previous tab", hl.dsp.group.prev())
-bind({ "SUPER + CTRL + l", "SUPER + CTRL + right" }, "Group: next tab", hl.dsp.group.next())
 
 -- SUPER+menos/igual na largura, SUPER+SHIFT+menos/igual na altura (Omarchy),
 -- em % do tamanho da janela (Caelestia)
@@ -449,10 +447,15 @@ bind("SUPER + G", "Group: on/off", hl.dsp.group.toggle())
 bind("SUPER + ALT + G", "Group: take window out", hl.dsp.window.move({ out_of_group = true }))
 -- travado, nenhuma janela entra ou sai do grupo (Caelestia)
 bind("SUPER + CTRL + G", "Group: lock/unlock", hl.dsp.group.lock({ action = "toggle" }))
-bind("SUPER + ALT + SHIFT + Tab", "Group: previous tab", hl.dsp.group.prev())
-bind("SUPER + ALT + Tab", "Group: next tab", hl.dsp.group.next())
--- entrar no grupo vizinho e trocar de aba por direção: no laço das direções
--- (SUPER+ALT+hjkl e SUPER+CTRL+h/l)
+-- aba anterior/próxima pelo Tab ou, por direção, pelo SUPER+CTRL+h/l (o
+-- quadro antes do laço das direções); entrar no grupo vizinho fica no laço
+-- (SUPER+ALT+hjkl)
+bind(
+	{ "SUPER + CTRL + h", "SUPER + CTRL + left", "SUPER + SHIFT + ALT + Tab" },
+	"Group: previous tab",
+	hl.dsp.group.prev()
+)
+bind({ "SUPER + CTRL + l", "SUPER + CTRL + right", "SUPER + ALT + Tab" }, "Group: next tab", hl.dsp.group.next())
 
 -- ===== Workspaces e monitores (veja utils/workspaces.lua) =====
 -- SUPER + 1…0: workspace da tela em foco (a tecla 0 é o 10);
@@ -610,8 +613,13 @@ bind(
 bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
 bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
 bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
-bind("SUPER + CTRL + bracketleft", "Media: back 5 seconds", youtube_or("Left", "media-seek -5"), REPEATING)
-bind("SUPER + CTRL + bracketright", "Media: forward 5 seconds", youtube_or("Right", "media-seek +5"), REPEATING)
+bind("SUPER + CTRL + bracketleft", "Media: back 5 seconds", youtube_or("Left", F.bin .. "media-seek -5"), REPEATING)
+bind(
+	"SUPER + CTRL + bracketright",
+	"Media: forward 5 seconds",
+	youtube_or("Right", F.bin .. "media-seek +5"),
+	REPEATING
+)
 
 -- Desliga todos os atalhos até apertar SUPER+ALT+F1 de novo: para VM, área de
 -- trabalho remota e jogo que usa a tecla SUPER (dots-hyprland)
