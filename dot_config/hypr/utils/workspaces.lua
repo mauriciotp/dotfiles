@@ -380,9 +380,19 @@ local function merge(list)
 	end
 end
 
+--- Vazio conta como livre: ao religar, a tela já recriou os primeiros
+--- (persistent_workspaces), e o renumber leva as janelas até ele
+---@param id integer
+---@return boolean
+local function is_free(id)
+	local there = hl.get_workspace(id)
+	return not there or there.windows == 0
+end
+
 --- Workspaces cuja tela de origem religou voltam ao número antigo, se estiver
---- livre (ou vazio), ou ao primeiro livre do bloco dela (Omarchy, restore). A passada que
---- vem depois (place) os leva até ela
+--- livre (ou vazio), ou ao primeiro livre do bloco dela fora o slot dos jogos,
+--- como no free_slot (Omarchy, restore). A passada que vem depois (place) os
+--- leva até ela
 ---@param list WorkspaceBlock[]
 local function restore(list)
 	local merged = load_merged()
@@ -407,17 +417,11 @@ local function restore(list)
 		elseif home and home.monitor then
 			merged[id] = nil
 			changed = true
-			-- vazio conta como livre: ao religar, a tela já recriou os primeiros
-			-- (persistent_workspaces), e o renumber leva as janelas até ele
-			local function free(id)
-				local there = hl.get_workspace(id)
-				return not there or there.windows == 0
-			end
 			local to = origin.id ---@type integer?
-			if not free(to) then
+			if not is_free(origin.id) then
 				to = nil
-				for slot = 1, SLOTS do
-					if free(home.base + slot) then
+				for slot = 1, W.GAMES_SLOT - 1 do
+					if is_free(home.base + slot) then
 						to = home.base + slot
 						break
 					end
