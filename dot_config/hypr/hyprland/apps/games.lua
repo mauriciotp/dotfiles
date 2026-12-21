@@ -251,7 +251,7 @@ local NOT_STEAM_GAME = {
 ---@param w HL.Window
 ---@return boolean
 local function game_sized(w)
-	if not w.floating or (w.fullscreen or 0) ~= 0 then
+	if not w.floating or F.is_fullscreen(w) then
 		return true
 	end
 	local m = w.monitor
@@ -319,7 +319,7 @@ hl.on("window.open", function(w)
 end)
 
 hl.on("window.fullscreen", function(w)
-	if w and F.has_tag(w, STEAM_CANDIDATE) and (w.fullscreen or 0) ~= 0 then
+	if w and F.has_tag(w, STEAM_CANDIDATE) and F.is_fullscreen(w) then
 		make_game(w)
 	end
 end)

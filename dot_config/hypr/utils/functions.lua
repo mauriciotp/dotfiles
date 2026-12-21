@@ -243,6 +243,17 @@ function F.has_tag(w, tag)
 	return contains(tags, tag) or contains(tags, tag .. "*")
 end
 
+-- O bit da tela cheia no w.fullscreen, que é a máscara do modo: 1 maximizada,
+-- 2 tela cheia, 3 as duas (LuaWindow.cpp do Hyprland 0.57, fullscreen)
+local FULLSCREEN_BIT = 2
+
+--- A janela está em tela cheia? Maximizada não conta
+---@param w HL.Window
+---@return boolean
+function F.is_fullscreen(w)
+	return ((w.fullscreen or 0) & FULLSCREEN_BIT) ~= 0
+end
+
 -- ===== Tamanhos =====
 
 --- Tamanho lógico da tela, o das coordenadas das janelas: width e height do

@@ -77,7 +77,7 @@ function M.settle(w, id, follow)
 	if id and id ~= (w.workspace and w.workspace.id) then
 		hl.dispatch(hl.dsp.window.move({ window = sel, workspace = tostring(id), follow = follow }))
 	end
-	if (w.fullscreen or 0) == 0 and not other_fullscreen_on(id or (w.workspace and w.workspace.id) or 0, w) then
+	if not F.is_fullscreen(w) and not other_fullscreen_on(id or (w.workspace and w.workspace.id) or 0, w) then
 		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
 	end
 end
@@ -128,7 +128,7 @@ hl.on("window.move_to_workspace", function(w, ws)
 		local active = hl.get_active_window()
 		M.settle(launcher, target, active ~= nil and active.address == launcher.address)
 		local game = displaced_sel and hl.get_window(displaced_sel)
-		if game and game.workspace and game.workspace.id == from and (game.fullscreen or 0) == 0 then
+		if game and game.workspace and game.workspace.id == from and not F.is_fullscreen(game) then
 			hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = displaced_sel }))
 		end
 	end)
@@ -180,7 +180,7 @@ end
 local function bring_back(w)
 	local sel = F.selector(w)
 	hl.dispatch(hl.dsp.focus({ window = sel }))
-	if (w.fullscreen or 0) == 0 then
+	if not F.is_fullscreen(w) then
 		hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = sel }))
 	end
 end
