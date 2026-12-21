@@ -89,6 +89,8 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │   ├── stylua.toml          formato do código (tabs, 120 colunas), para o StyLua
 │   │   ├── dot_styluaignore     o StyLua pula o noctalia.lua (gerado)
 │   │   ├── create_noctalia.lua  cores das bordas (gerado pelo Noctalia)
+│   │   ├── xdph.conf            portal de captura de tela (hyprlang): token de restauração
+│   │   │                        marcado, para o Chrome não pedir a tela duas vezes
 │   │   ├── hyprland/            um arquivo por seção: monitors, general, decoration,
 │   │   │                        animations, input, misc, execs, rules, tags, keybinds
 │   │   │                        (rules: regras gerais e listas de tag por categoria;
