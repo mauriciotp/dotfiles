@@ -1,5 +1,6 @@
--- Picture-in-picture (Firefox e outros navegadores): flutua, fixa em todos os
--- workspaces, canto superior direito. Pelo título, porque a classe é a do navegador.
+-- Picture-in-picture (Firefox e outros navegadores, e o do Google Meet): flutua,
+-- fixa em todos os workspaces, canto superior direito. Pelo título, porque a
+-- classe é a do navegador (F.PIP_TITLE).
 local F = require("utils.functions")
 
 F.window("pip", { title = F.PIP_TITLE }, {

@@ -313,7 +313,12 @@ end
 -- rules.lua a tira do tiling dos Chromium. A classe é a do navegador, então o
 -- título é o único jeito de achá-la. As regras casam o título inteiro
 -- (RE2::FullMatch, RegexMatchEngine.cpp do Hyprland 0.57)
-F.PIP_TITLE = "^(Picture.?in.?[Pp]icture)$"
+-- O PiP do Google Meet (Document Picture-in-Picture do Chrome) tem o título
+-- da reunião, "Meet: rqm-gety-zmg" (visto no hyprctl clients em 2026-12-21;
+-- ideia do Omarchy, que usa "Meet - ", e aqui não casava). Só o código da
+-- reunião, sem nada depois: a janela principal na aba do Meet termina em
+-- " - Google Chrome" e não casa
+F.PIP_TITLE = "^(Picture.?in.?[Pp]icture|Meet: [a-z]{3}-[a-z]{4}-[a-z]{3})$"
 
 --- Texto literal dentro de uma regex: "(Bitwarden)" → "\(Bitwarden\)"
 ---@param text string
