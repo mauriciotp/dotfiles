@@ -38,12 +38,14 @@ W.GAMES_SLOT = 10
 ---@field base integer o id antes do primeiro (0, 10, 20...)
 ---@field monitor HL.Monitor|nil nil se a tela está desligada
 
---- Posição de um id no bloco dele (o 13 é o slot 3)
+--- Posição de um id no bloco dele (o 13 é o slot 3). Também para a chave dos
+--- layouts salvos (utils/layouts.lua)
 ---@param id integer
 ---@return integer
-local function slot_of(id)
+function W.slot_of(id)
 	return (id - 1) % SLOTS + 1
 end
+local slot_of = W.slot_of
 
 --- Workspace normal: nem especial, nem com id negativo (os nomeados)
 ---@param ws? HL.Workspace

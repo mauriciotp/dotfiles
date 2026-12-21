@@ -16,7 +16,6 @@ local W = require("utils.workspaces")
 
 local L = {}
 
-local SLOTS = 10
 local STATE_DIR = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/hypr"
 local STATE_FILE = STATE_DIR .. "/workspace-layouts"
 
@@ -24,7 +23,7 @@ local STATE_FILE = STATE_DIR .. "/workspace-layouts"
 ---@param id integer
 ---@return string?
 local function key_of(id)
-	local slot = (id - 1) % SLOTS + 1
+	local slot = W.slot_of(id)
 	local base = id - slot
 	for _, block in ipairs(W.blocks()) do
 		if block.base == base then
