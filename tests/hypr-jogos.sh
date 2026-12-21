@@ -28,7 +28,12 @@ FAILS=0
 PASSES=0
 
 cleanup() {
-    [[ -n ${HYPR_PID} ]] && kill "${HYPR_PID}" 2>/dev/null
+    if [[ -n ${HYPR_PID} ]]; then
+        kill "${HYPR_PID}" 2>/dev/null
+        wait "${HYPR_PID}" 2>/dev/null
+    fi
+    # a pasta da instância (sockets) fica para trás quando o Hyprland é morto
+    [[ -n ${INSTANCE} ]] && rm -rf "${XDG_RUNTIME_DIR:?}/hypr/${INSTANCE}"
     pkill -f -- "--class=com\.teste\." 2>/dev/null
     rm -rf "${WORK}"
 }
