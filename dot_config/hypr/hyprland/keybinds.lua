@@ -607,11 +607,21 @@ local function youtube_or(key, fallback)
 		end
 	end
 end
--- As teclas de mídia do teclado vão sempre pelo Noctalia (o Spotify, em geral):
+-- As teclas de mídia do teclado vão sempre pelo Noctalia, ao player da barra:
 -- com um vídeo do YouTube aberto, o SUPER+CTRL+space escolhia o YouTube mesmo
 -- com o Spotify tocando, e não dá para saber quem toca (o Chrome informa o
 -- estado errado). Uma tecla para cada um
 bind({ "XF86AudioPlay", "XF86AudioPause" }, "Media: play/pause", ipc("media toggle"), LOCKED)
+-- Qual player as teclas de mídia controlam: o que a barra do Noctalia mostra.
+-- Com o Spotify e o Chrome abertos, ele escolhe o que está tocando; o SHIFT
+-- passa para o próximo player e o fixa (Omarchy, SHIFT+XF86AudioPlay = "Switch
+-- media source"; no Noctalia, media next-player)
+bind(
+	{ "SHIFT + XF86AudioPlay", "SHIFT + XF86AudioPause", "SUPER + CTRL + SHIFT + space" },
+	"Media: switch player",
+	ipc("media next-player"),
+	LOCKED
+)
 bind("SUPER + CTRL + space", "Media: play/pause (YouTube first)", youtube_or("k", "noctalia msg media toggle"), LOCKED)
 bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
 bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
