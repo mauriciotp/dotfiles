@@ -1,10 +1,9 @@
 -- Jogos: a lista diz quem recebe a tag "game"; a definição diz o que a tag
 -- faz (o padrão de tags do hyprland/rules.lua), por regras, como no CachyOS
 -- (github.com/CachyOS/cachyos-hyprland-settings, config/windowrules.conf).
--- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo
--- ES-DE e o jogo rodando nele, os jogos nativos da Steam, a regra do
--- workspace registrada de novo quando o foco ou as telas mudam, a conferência
--- do workspace com um launcher aberto e o cursor. A volta ao launcher quando
+-- Eventos só onde a regra não alcança (mais abaixo): os jogos nativos da
+-- Steam, a regra do workspace registrada de novo quando o foco ou as telas
+-- mudam, a conferência do workspace com um launcher aberto e o cursor. A volta ao launcher quando
 -- o jogo fecha é de apps/launchers.lua.
 -- Onde o jogo abre: no 10 da tela (SUPER+0), um workspace só dos jogos; com um
 -- launcher aberto (o Big Picture, o ES-DE; apps/launchers.lua), no 10 da tela
@@ -16,11 +15,6 @@
 local F = require("utils.functions")
 local W = require("utils.workspaces")
 local L = require("hyprland.apps.launchers")
-
--- Classe do Lichii, como o hyprctl clients mostra: texto nos eventos, regex nas
--- regras
-local LICHII = "Lichii"
-local LICHII_CLASS = F.exact_regex({ LICHII })
 
 -- Quem recebe a tag. Jogo novo: acrescente a classe, exatamente como o
 -- hyprctl clients mostra. As regras diferenciam maiúsculas.
@@ -34,15 +28,16 @@ F.tagged_rule("game", {
 	-- visto em 2026-12-02), e não o steam_proton que o Omarchy cita
 	"^.*\\.exe$",
 	"^dev\\.magicbean\\.Longshot$", -- recomp: Zelda: Ocarina of Time (Longshot)
+	-- Emulador: toda janela do Lichii é jogo desde a abertura, com a biblioteca
+	-- também (a tela não apaga com ela aberta; limite aceito em 2026-12-21). Pela
+	-- classe, e não pelo título, que mudou de formato duas vezes (build-160 e
+	-- 2026.12.1) e quebrou a detecção do jogo rodando
+	"^Lichii$",
 }, "class")
 
 -- Jogo que se declara jogo pelo Wayland (content-type "game"), sem precisar de
 -- lista (Omarchy). Como é regra, vale já na abertura e o jogo vai para o 10.
--- Menos o Lichii, que ganha o content por regra (lichii-content, abaixo): esta
--- regra enxerga o content dado por outra, antes ou depois dela
--- (WindowRuleApplicator.cpp do Hyprland 0.57, readStaticRules; testado num
--- Hyprland aninhado, 2026-12-02), e o Lichii viraria jogo já na biblioteca
-F.tagged_rule("game", { { content = "game", class = "negative:" .. LICHII_CLASS } })
+F.tagged_rule("game", { { content = "game" } })
 
 -- Mario Kart World (mkw-recomp): o launcher e o jogo são a mesma janela, que
 -- some e volta quando o jogo começa (o workspace é decidido de novo). Só o
@@ -54,84 +49,19 @@ F.tagged_rule("game", {
 	{ class = "^mkw-recomp$", title = "^MKW Recomp$" },
 })
 
--- O content "game" (VRR e direct scanout, hyprland/monitors.lua) só vale se a
--- janela já o tem ao abrir, e a tag game do Lichii vem depois, pelo título
--- (evento window.title, mais abaixo).
--- Então toda janela do Lichii o recebe na abertura, sem a tag: os dois só
--- ligam em tela cheia, e no Lichii a tela cheia é o jogo rodando (a biblioteca
--- e os diálogos ficam em janela)
-F.window("lichii-content", { class = LICHII_CLASS }, { content = "game" })
-
 -- Jogos do Proton pelo Wayland (o caminho do HDR, PROTON_ENABLE_WAYLAND=1): o
 -- winewayland do GE-Proton marca a janela com a xdg_tag "proton-game" (visto no
 -- winewayland.so, 2026-11-13), e a classe pode não ser nenhuma das de cima.
 -- Pelo XWayland, que é o padrão, não há marca: valem as classes (Reddit, 2026-07)
 F.tagged_rule("game", { { xdg_tag = "proton-game" } })
 
--- Lichii aberto já com o jogo (-g <jogo>, o comando do ES-DE): vai para o 10
--- da tela do ES-DE; aberto pelo menu, fica onde está, e o jogo escolhido depois só
--- ganha os efeitos. A regra de workspace não serve: ela só olha o título de
--- quando a janela abre, e o Lichii abre sem o nome do jogo (wiki do Hyprland,
--- window-rules, "Static effects"). Então decide na abertura, pela linha de
--- comando do processo (o AppRun do AppImage é um link direto para o binário,
--- os argumentos chegam inteiros; visto em 2026-12-01). Toda janela do processo
--- vai para o 10 (avisos e diálogos do Lichii são janelas próprias); só a
--- primeira muda a tela.
---
--- O estado fica nas próprias janelas, em tags dadas pelo dispatcher: elas
--- sobrevivem ao reload da config, que zera o Lua (TagKeeper.cpp do Hyprland
--- 0.57; ideia do Omarchy, que guarda a transparência e o jogo nativo assim), e
--- morrem com a janela, sem limpeza.
-local LICHII_ESDE = "lichii_esde" -- janela de um Lichii aberto com -g
-
+-- O estado dos eventos fica nas próprias janelas, em tags dadas pelo
+-- dispatcher: elas sobrevivem ao reload da config, que zera o Lua (TagKeeper.cpp
+-- do Hyprland 0.57; ideia do Omarchy), e morrem com a janela, sem limpeza.
 ---@param w HL.Window
 ---@param tag string "+nome" ou "-nome"
 local function tag_window(w, tag)
 	hl.dispatch(hl.dsp.window.tag({ tag = tag, window = F.selector(w) }))
-end
-
----@param pid integer
----@return boolean
-local function opened_with_game(pid)
-	local f = io.open("/proc/" .. pid .. "/cmdline", "rb")
-	if not f then
-		return false
-	end
-	local cmdline = f:read("a")
-	f:close()
-	for arg in cmdline:gmatch("[^%z]+") do
-		if arg == "-g" then
-			return true
-		end
-	end
-	return false
-end
-
---- Um jogo rodando: o título não é mais o de quando a janela abriu. O Lichii
---- abre com o título da biblioteca, e o jogo acrescenta o nome dele (versão
---- 2026.12.1, vista em 2026-12-18; o registro de eventos mostra a janela
---- aparecendo já como "Lichii 2026.12.1"):
----   sem jogo  "Lichii 2026.12.1"
----   com jogo  "Lichii 2026.12.1 | Donkey Kong Bananza (64-bit) | 3.2.0 | Nvidia"
---- Não depende do formato, que muda entre versões (até o build-160 era "Lichii
---- | build-160 | Clang 23.1.6"; contar separadores quebrou em 2026-12-18). Se
---- uma versão abrir a janela com outro título e trocá-lo antes do jogo, a
---- biblioteca vira "jogo": ganha os efeitos sem precisar, e a volta ao launcher
---- fica para quando a janela fechar (apps/launchers.lua)
----@param w HL.Window
----@return boolean
-local function running_game(w)
-	return w.initial_title ~= nil and w.title ~= w.initial_title
-end
-
----@param match fun(w: HL.Window): boolean
----@return HL.Window?
-local function find_window(match)
-	for _, w in ipairs(hl.get_windows() or {}) do
-		if match(w) then
-			return w
-		end
-	end
 end
 
 --- Tela da última janela em foco que não é jogo: onde se clicou para abrir o
@@ -164,53 +94,6 @@ local function send_to_games(w, follow)
 	hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = follow }))
 end
 
-hl.on("window.open", function(w)
-	if not w or w.class ~= LICHII or not opened_with_game(w.pid) then
-		return
-	end
-	local pid, address = w.pid, w.address
-	local first = not find_window(function(o)
-		return o.pid == pid and o.address ~= address and F.has_tag(o, LICHII_ESDE)
-	end)
-	tag_window(w, "+" .. LICHII_ESDE)
-	send_to_games(w, first)
-end)
-
--- A janela do jogo é a que ganha o nome do jogo no título, e não a primeira do
--- processo: o Lichii pode abrir um diálogo antes dela (Vulkan, firmware;
--- main_window.cpp do Lichii). Quando o título perde o jogo, o jogo acabou: o
--- Lichii volta à biblioteca, fora da tela cheia, por uns segundos antes de
--- fechar (visto em 2026-12-01); o foco volta ao launcher (o ES-DE) quando a
--- janela fecha.
---
--- Toda janela do Lichii (pelo ES-DE ou pelo menu) ganha e perde a tag game
--- aqui, pelo dispatcher: a tag pelo dispatcher reavalia as regras de tag, e a
--- definição (create_tag, abaixo) traz os efeitos (ConfigActions.cpp do
--- Hyprland 0.57, tag). Como as de dispatcher, ela sobrevive ao reload. Depois
--- do evento (F.later): ele sai antes de o Hyprland terminar a mudança de
--- título (Window.cpp, onUpdateMeta; testado num Hyprland aninhado, 2026-12-02).
--- O jogo parado sem fechar (Emulation → Stop) só tira a tag: o foco fica na
--- biblioteca, no 10. O ES-DE espera o processo do Lichii terminar e fica preto
--- até lá (visto em 2026-12-18), então a volta a ele é só quando o Lichii fecha
--- (apps/launchers.lua)
-hl.on("window.title", function(w)
-	if not w or w.class ~= LICHII then
-		return
-	end
-	local sel = F.selector(w)
-	F.later(function()
-		local lichii = hl.get_window(sel) -- nil se ela fechou nesse meio-tempo
-		if not lichii then
-			return
-		end
-		local running = running_game(lichii)
-		if running == F.has_tag(lichii, "game") then
-			return
-		end
-		tag_window(lichii, (running and "+" or "-") .. "game")
-	end)
-end)
-
 -- Jogos nativos da Steam (Linux): mantêm a classe deles, e não steam_app_*,
 -- então nenhuma classe de cima os pega. A Steam exporta SteamGameId para todo
 -- processo que abre (Omarchy, default/hypr/apps/steam.lua): uma janela de um
@@ -225,8 +108,8 @@ end)
 -- visto em 2026-12-01: 14023878694687211520); jogo da loja tem o appid,
 -- abaixo de 2^32. O id de atalho não cabe num inteiro com sinal: compara o
 -- tamanho antes de converter. Ficam de fora também as janelas que já são
--- jogo ou launcher pelas regras (as tags já existem na abertura), a Steam, o
--- Lichii (caminho próprio, acima) e as com a tag browser ou terminal
+-- jogo ou launcher pelas regras (as tags já existem na abertura), a Steam e as
+-- com a tag browser ou terminal
 -- (hyprland/rules.lua), abertas de dentro do jogo, que herdam a variável.
 --
 -- Quando decidir: muitos jogos abrem pequenos, flutuando, e só depois pedem a
@@ -271,7 +154,7 @@ local function steam_store_game(pid)
 	return id ~= nil and #id <= 10 and tonumber(id) > 0 and tonumber(id) < 2 ^ 32
 end
 
-local STEAM_CANDIDATE = "steam_candidate" -- janela de jogo da Steam ainda pequena (tag, como as do Lichii)
+local STEAM_CANDIDATE = "steam_candidate" -- janela de jogo da Steam ainda pequena (tag de dispatcher)
 
 --- Janela de um jogo da loja da Steam, fora as que já têm regra
 ---@param w HL.Window
@@ -281,7 +164,7 @@ local function steam_game_window(w)
 		return false
 	end
 	local class = w.class or ""
-	if class == "steam" or class == LICHII then
+	if class == "steam" then
 		return false
 	end
 	for _, pattern in ipairs(WINE_CLASSES) do
@@ -361,8 +244,7 @@ F.create_tag("game", {
 	-- liga o VRR e o direct scanout (hyprland/monitors.lua), mas só para quem já
 	-- tem a tag quando a janela abre: o content é estático (Window.cpp do
 	-- Hyprland 0.57) e o set_prop não o muda. O jogo nativo da Steam, que ganha a
-	-- tag depois, fica sem os dois; o Lichii ganha o content pela regra
-	-- lichii-content, acima
+	-- tag depois, fica sem os dois
 	content = "game",
 	-- a tela não apaga nem com o jogo em janela (o controle não conta como atividade)
 	idle_inhibit = "always",
@@ -376,9 +258,8 @@ F.create_tag("game", {
 	render_unfocused = true,
 })
 
--- Onde o jogo abre (veja o topo), menos o gamescope e o Lichii, que têm
--- caminho próprio (o gamescope é launcher, apps/launchers.lua; o Lichii com -g
--- segue o ES-DE).
+-- Onde o jogo abre (veja o topo), menos o gamescope, que é launcher
+-- (apps/launchers.lua).
 --
 -- Por regra, para a janela já nascer no lugar: no 10 da tela onde se clicou
 -- para abrir o jogo (last_non_game_monitor, no topo). Com o r~10, a regra
@@ -395,7 +276,7 @@ F.create_tag("game", {
 -- substitui a anterior, e ela continua vendo a tag game das regras de antes
 -- (testado num Hyprland aninhado, 2026-12-19). Sem tela conhecida (a partida
 -- do Hyprland, antes do primeiro foco), vale o r~10.
-local GAME_ELSEWHERE = { tag = "game", class = "negative:^(gamescope|" .. LICHII .. ")$" }
+local GAME_ELSEWHERE = { tag = "game", class = "negative:^gamescope$" }
 local game_rule_workspace ---@type string? o workspace que a regra usa agora
 
 --- Registra a regra de novo se o 10 da tela guardada mudou
@@ -456,12 +337,12 @@ end
 update_game_rule()
 
 -- Confere, na abertura, o workspace dos jogos que ganham a tag por regra
--- (Proton, .exe, content), menos o gamescope e o Lichii (caminho próprio). A
+-- (Proton, .exe, content, Lichii), menos os launchers (o gamescope). A
 -- regra não sabe se o Big Picture ou o ES-DE estão abertos: com eles, o jogo
 -- vai para o 10 da tela deles (game_workspace), como os jogos nativos da Steam
 -- (evento mais acima)
 hl.on("window.open", function(w)
-	if not F.has_tag(w, "game") or L.is_launcher(w) or w.class == LICHII then
+	if not F.has_tag(w, "game") or L.is_launcher(w) then
 		return
 	end
 	send_to_games(w, true)
@@ -520,8 +401,8 @@ local function cursor_timeout_for(w)
 end
 
 hl.on("window.active", cursor_timeout_for)
--- a tag pode chegar com a janela já em foco: o Lichii vira game pelo título, e
--- o Big Picture ganha a launcher na mudança de título. As regras de tag são
+-- a tag pode chegar com a janela já em foco: o jogo nativo da Steam que entra
+-- em tela cheia vira game, e o Big Picture ganha a launcher na mudança de título. As regras de tag são
 -- reavaliadas nesse momento; só interessa a janela em foco
 hl.on("window.update_rules", function(w)
 	local active = hl.get_active_window()
