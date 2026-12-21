@@ -608,8 +608,14 @@ end
 --- já tem janelas, as dos dois trocam de lugar. O workspace.move do Hyprland
 --- levaria o id 3 para a TV: lá ficariam dois "3", o SUPER+3 iria ao outro, e
 --- a próxima passada (place) o traria de volta ao monitor, que é o dono.
+--- Com um especial aberto, nada acontece: o hl.get_active_workspace devolve o
+--- normal escondido embaixo dele (LuaBindingsQuery.cpp do 0.57), e seria ele
+--- que mudaria de tela, como no SUPER+\ (utils/layouts.lua)
 ---@param target? HL.Monitor a tela de destino; sem ela, a próxima na ordem
 function W.move_to_other(target)
+	if hl.get_active_special_workspace() then
+		return
+	end
 	local ws = hl.get_active_workspace()
 	local from = ws and ws.id
 	if not (from and is_regular(ws)) then
