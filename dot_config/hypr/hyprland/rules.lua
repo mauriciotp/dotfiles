@@ -40,7 +40,14 @@ window("share-picker", "^hyprland-share-picker$", { float = true, center = true,
 
 -- Aviso "está compartilhando a tela" do navegador: vai para um especial que
 -- nunca é aberto (Omarchy); o Firefox já mostra o controle na barra dele. Q5
-window("sharing-indicator", { title = ".*is sharing.*" }, { workspace = "special:sharing silent" })
+-- Só o texto exato do aviso do Chromium ("<site> is sharing your screen."), e
+-- não qualquer "is sharing" (dots-hyprland): o efeito vale na abertura, e uma
+-- janela comum aberta com essas palavras no título sumiria no especial.
+window(
+	"sharing-indicator",
+	{ title = ".*is sharing (a window|your screen).*" },
+	{ workspace = "special:sharing silent" }
+)
 
 -- Janelas que o Hyprland faz flutuar sozinho (diálogos) nascem centralizadas,
 -- menos as do XWayland: no XWayland, menus e popups também são janelas
