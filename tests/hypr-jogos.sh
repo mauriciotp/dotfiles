@@ -53,7 +53,12 @@ start_hyprland() {
     mkdir -p "${WORK}/state"
     cat >"${cfg}/test.lua" <<EOF
 -- Entrada dos testes (tests/hypr-jogos.sh): só o que os jogos usam
-hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true } })
+-- o foco não segue o mouse: o mouse real, passando sobre a janela do
+-- aninhado (WAYLAND-1), mudaria a tela em foco no meio de um cenário
+hl.config({
+	misc = { disable_hyprland_logo = true, disable_splash_rendering = true },
+	input = { follow_mouse = 0, mouse_refocus = false },
+})
 local F = require("utils.functions")
 -- estado isolado da sessão real
 F.runtime_file = function(name)
