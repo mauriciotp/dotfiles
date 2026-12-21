@@ -117,8 +117,9 @@ local function fit_columns()
 	local default = hl.get_config("scrolling.column_width")
 	local widths, count = {}, 0
 	for _, w in ipairs(hl.get_workspace_windows(ws) or {}) do
+		-- o index falta numa coluna sendo desmontada (LuaWindow.cpp do 0.57)
 		local column = not w.floating and w.layout and w.layout.column
-		if column and not widths[column.index] then
+		if column and column.index and not widths[column.index] then
 			widths[column.index] = column.width
 			count = count + 1
 		end
