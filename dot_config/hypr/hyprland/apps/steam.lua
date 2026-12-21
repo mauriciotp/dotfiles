@@ -6,6 +6,8 @@
 local F = require("utils.functions")
 local L = require("hyprland.apps.launchers")
 
+--- O título tem "Big Picture". O ~/.local/bin/steam-bigpicture usa o mesmo
+--- critério (open_big_picture): mudou aqui, mude lá
 ---@param w HL.Window
 ---@return boolean
 local function is_big_picture(w)

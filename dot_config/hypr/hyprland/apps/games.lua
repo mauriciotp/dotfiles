@@ -2,8 +2,10 @@
 -- faz (o padrão de tags do hyprland/rules.lua), por regras, como no CachyOS
 -- (github.com/CachyOS/cachyos-hyprland-settings, config/windowrules.conf).
 -- Eventos só onde a regra não alcança (mais abaixo): o Lichii aberto pelo
--- ES-DE e o jogo rodando nele, os jogos nativos da Steam e o cursor. A volta ao
--- launcher quando o jogo fecha é de apps/launchers.lua.
+-- ES-DE e o jogo rodando nele, os jogos nativos da Steam, a regra do
+-- workspace registrada de novo quando o foco ou as telas mudam, a conferência
+-- do workspace com um launcher aberto e o cursor. A volta ao launcher quando
+-- o jogo fecha é de apps/launchers.lua.
 -- Onde o jogo abre: no 10 da tela (SUPER+0), um workspace só dos jogos; com um
 -- launcher aberto (o Big Picture, o ES-DE; apps/launchers.lua), no 10 da tela
 -- dele: só cabe uma janela em tela cheia por workspace, e o jogo tiraria a do

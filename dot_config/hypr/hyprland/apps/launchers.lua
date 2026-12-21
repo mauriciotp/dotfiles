@@ -148,8 +148,8 @@ end)
 --      Big Picture, por cima dele): esse ganha o foco e a tela cheia. Sem olhar
 --      se o que fechou estava em tela cheia: o ES-DE sai dela sozinho antes de
 --      fechar, e o Big Picture ficava flutuando (visto na sessão real,
---      2026-12-18). Fechar o ES-DE aberto pelo menu não leva o foco ao Big Picture de
---      outro workspace
+--      2026-12-18). Fechar o ES-DE aberto pelo menu não leva o foco ao Big
+--      Picture de outro workspace
 -- Testadas num Hyprland aninhado (2026-12-18).
 
 --- Quanto menor, mais recente: o focus_history_id é a posição no histórico de
@@ -212,9 +212,10 @@ local function other_on(workspace, except, pred)
 end
 
 -- O destroy é o momento certo (a janela já saiu da tela), mas ali ela vem sem
--- workspace (visto num Hyprland aninhado, 2026-12-18); o close o tem. Então o close guarda o que o destroy precisa, por
--- endereço, e o destroy apaga. Dura uma fração de segundo: um reload no meio,
--- que zera o Lua, só perde aquela volta (limite aceito).
+-- workspace (visto num Hyprland aninhado, 2026-12-18); o close o tem. Então o
+-- close guarda o que o destroy precisa, por endereço, e o destroy apaga. Dura
+-- uma fração de segundo: um reload no meio, que zera o Lua, só perde aquela
+-- volta (limite aceito).
 ---@class ClosingWindow
 ---@field workspace integer
 ---@field launcher boolean
