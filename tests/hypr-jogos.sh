@@ -12,8 +12,8 @@
 #     XDG_STATE_HOME trocados), e não para os arquivos da sessão real;
 #   - as telas são headless com os nomes do variables.lua (DP-3, DP-2,
 #     HDMI-A-1), e as janelas de teste são do Ghostty, com classes inventadas
-#     (o Ghostty exige ponto na classe; por isso o launcher de teste é
-#     com.teste.launcher, posto na lista da tag launcher só aqui).
+#     (o Ghostty exige ponto na classe; por isso os launchers de teste,
+#     com.teste.launcher e com.teste.gamelauncher, entram no catálogo só aqui).
 #
 # Rodar antes e depois de mexer em games/, apps/steam.lua ou utils/workspaces.lua.
 set -uo pipefail
@@ -65,8 +65,12 @@ local F = require("utils.functions")
 F.runtime_file = function(name)
 	return "${WORK}/state/" .. name
 end
--- launcher de teste (o Ghostty exige ponto na classe)
-F.tagged_rule("launcher", { "^com\\\\.teste\\\\.launcher\$" }, "class")
+-- launchers de teste no catálogo, antes das regras (o Ghostty exige ponto na
+-- classe): um só launcher, e um launcher que também é jogo, como o gamescope
+local catalog = require("hyprland.games.catalog")
+table.insert(catalog.launchers, "^com\\\\.teste\\\\.launcher\$")
+table.insert(catalog.games, "^com\\\\.teste\\\\.gamelauncher\$")
+table.insert(catalog.launchers, "^com\\\\.teste\\\\.gamelauncher\$")
 require("utils.workspaces")
 require("hyprland.rules")
 ${modules}
@@ -251,6 +255,15 @@ scenario_launchers() {
     check "closing the game brings the launcher back" "$(active_class)" com.teste.launcher
     check "fullscreen again" "$(fullscreen_of com.teste.launcher)" 2
     close com.teste.launcher
+
+    # launcher que também é jogo (como o gamescope): os efeitos de jogo, mas
+    # abre onde você está, e não no 10 (de onde iria para o 9)
+    hc dispatch "hl.dsp.focus({ workspace = '3' })" >/dev/null
+    sleep 0.3
+    open com.teste.gamelauncher
+    check "game launcher has both tags" "$(tags_of com.teste.gamelauncher)" "game*,launcher*"
+    check "game launcher opens where you are" "$(ws_of com.teste.gamelauncher)" 3
+    close com.teste.gamelauncher
 }
 
 main() {

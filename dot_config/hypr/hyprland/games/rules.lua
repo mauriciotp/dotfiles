@@ -8,8 +8,12 @@
 -- Ordem: a lista dá a tag, os não-jogos a tiram e só então a definição a lê
 -- (uma regra só enxerga as tags dadas antes dela). Por isso a tag game tem
 -- lista e definição juntas aqui, e não em hyprland/tags.lua.
+--
+-- Também é um módulo: games/placement.lua usa o NOT_LAUNCHER.
 local F = require("utils.functions")
 local catalog = require("hyprland.games.catalog")
+
+local M = {}
 
 local GAME, LAUNCHER = "game", "launcher"
 
@@ -44,6 +48,26 @@ end
 -- tratam (e o cursor, games/cursor.lua)
 F.tagged_rule(LAUNCHER, matches(catalog.launchers))
 
+--- Match de classe "não é launcher", para as regras da tag game que não valem
+--- para um launcher que também é jogo (o gamescope): ele fica onde abriu e o
+--- mouse sai dele. Montado da lista do catálogo, e não escrito à mão, para um
+--- launcher novo valer sem mexer aqui. Uma regra não pode pedir "sem a tag
+--- launcher": o match tem um campo tag só, e ele já é o da tag game. Só os
+--- itens de texto (classe) entram; um launcher descrito por tabela (título,
+--- por exemplo) ficaria de fora
+---@return string
+local function not_launcher_class()
+	local classes = {}
+	for _, item in ipairs(catalog.launchers) do
+		if type(item) == "string" then
+			classes[#classes + 1] = item
+		end
+	end
+	return "negative:(" .. table.concat(classes, "|") .. ")"
+end
+
+M.NOT_LAUNCHER = not_launcher_class()
+
 F.create_tag(GAME, {
 	immediate = true, -- tearing permitido (chave geral em hyprland/general.lua)
 	-- liga o VRR e o direct scanout (hyprland/monitors.lua), mas só para quem já
@@ -66,9 +90,12 @@ F.create_tag(GAME, {
 -- splash e launcher de jogo da Steam (título vazio ao abrir): flutuam no centro (CachyOS)
 F.window("game-splash", { class = "^steam_app_.*$", initial_title = "^$" }, { float = true, center = true })
 
--- jogo em tela cheia: o mouse não escapa para a outra tela. Menos o gamescope:
--- ele tem a tag e abre em tela cheia (-f), e o mouse ficava preso nele (visto em
--- 2026-12-02); ali o mouse fica livre, como diz o comentário de games/cursor.lua
-F.window("game-confine-pointer", { tag = GAME, fullscreen = true, class = "negative:^gamescope$" }, {
+-- jogo em tela cheia: o mouse não escapa para a outra tela. Menos os
+-- launchers: o gamescope tem a tag e abre em tela cheia (-f), e o mouse ficava
+-- preso nele (visto em 2026-12-02); ali o mouse fica livre, como diz o
+-- comentário de games/cursor.lua
+F.window("game-confine-pointer", { tag = GAME, fullscreen = true, class = M.NOT_LAUNCHER }, {
 	confine_pointer = true,
 })
+
+return M

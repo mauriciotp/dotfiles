@@ -22,6 +22,7 @@
 -- cada evento.)
 local F = require("utils.functions")
 local W = require("utils.workspaces")
+local R = require("hyprland.games.rules")
 
 local M = {}
 
@@ -161,8 +162,8 @@ function M.send_to_games(w, follow)
 	hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = follow }))
 end
 
--- Regra game-workspace: onde o jogo abre (veja o topo), menos o gamescope,
--- que é launcher.
+-- Regra game-workspace: onde o jogo abre (veja o topo), menos os launchers que
+-- também são jogo (o gamescope): eles ficam onde abriram.
 --
 -- Por regra, para a janela já nascer no lugar: no 10 da tela onde se clicou
 -- para abrir o jogo (last_non_game_monitor, no topo). Com o r~10, a regra
@@ -179,7 +180,7 @@ end
 -- substitui a anterior, e ela continua vendo a tag game das regras de antes
 -- (testado num Hyprland aninhado, 2026-12-19). Sem tela conhecida (a partida
 -- do Hyprland, antes do primeiro foco), vale o r~10.
-local GAME_ELSEWHERE = { tag = "game", class = "negative:^gamescope$" }
+local GAME_ELSEWHERE = { tag = "game", class = R.NOT_LAUNCHER }
 local game_rule_workspace ---@type string? o workspace que a regra usa agora
 
 --- Registra a regra de novo se o 10 da tela guardada mudou
