@@ -132,7 +132,8 @@ ensure_tv() {
     [[ ${role} == tv ]] || return 0
     tv_listed && return 0
     if tv_listed all; then
-        "${BIN}/tv-toggle" on
+        # sem sinal da TV, o tv-toggle avisa e sai com erro: fica o monitor
+        "${BIN}/tv-toggle" on || role=monitor
     else
         notify-send -a steam-bigpicture "TV not connected" "Big Picture will open on the monitor."
         role=monitor

@@ -59,6 +59,13 @@ tv_on() {
         tv_active && break
         sleep 0.5
     done
+    # Não apareceu: avisa e sai com erro, para quem chamou (o steam-bigpicture
+    # --tv) não seguir achando que ela ligou
+    if ! tv_active; then
+        notify-send -a tv-toggle "TV did not turn on" \
+            "No signal from ${TV} after $((WAIT_TRIES / 2)) s. Check that the TV is on and on the right input." || true
+        exit 1
+    fi
     hyprctl dispatch "hl.dsp.focus({ monitor = \"${TV}\" })" >/dev/null
 }
 
