@@ -7,7 +7,7 @@
 --   hyprland/games/      jogos e launchers: catalog.lua (quem é o quê; o único a
 --                        editar para um app novo) e a lógica que o lê
 --   hyprland/apps/       o que só um app tem (listas de tag dele, tamanho, evento)
---   hyprland/tags.lua    o que cada tag faz; depois dos dois, porque a regra
+--   hyprland/tags.lua    o que cada tag faz; depois deles, porque a regra
 --                        de uma tag só enxerga as tags dadas antes dela
 --   utils/               funções (bind, run, window, tags) e os workspaces por monitor
 --

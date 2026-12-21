@@ -1,3 +1,4 @@
+-- Cursor dos jogos: some quando parado, nos jogos e nos launchers.
 local F = require("utils.functions")
 local P = require("hyprland.games.placement")
 
@@ -45,8 +46,9 @@ end
 
 hl.on("window.active", cursor_timeout_for)
 -- a tag pode chegar com a janela já em foco: o jogo nativo da Steam que entra
--- em tela cheia vira game, e o Big Picture ganha a launcher na mudança de título. As regras de tag são
--- reavaliadas nesse momento; só interessa a janela em foco
+-- em tela cheia vira game, e o Big Picture ganha a launcher na mudança de
+-- título. As regras de tag são reavaliadas nesse momento; só interessa a janela
+-- em foco
 hl.on("window.update_rules", function(w)
 	local active = hl.get_active_window()
 	if w and active and w.address == active.address then

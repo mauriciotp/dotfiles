@@ -482,7 +482,7 @@ icon=usr/share/icons/hicolor/256x256/apps/io.github.zortos293.lichii.png
 7z e /mnt/games/emulation/emulators/lichii.AppImage "$icon" -o"$HOME/.local/share/icons/hicolor/256x256/apps"
 ```
 
-O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Toda janela do Lichii é jogo desde a abertura, pela classe (tag `game`, com os efeitos dela; VRR e direct scanout em tela cheia), pelo menu ou pelo ES-DE, e vai para o 10 (`hyprland/apps/games.lua`). Com a biblioteca aberta, a tela não apaga. O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/lichii/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
+O atalho abre o emulador em X11 (`QT_QPA_PLATFORM=xcb`), que funciona melhor que o Wayland. Toda janela do Lichii é jogo desde a abertura, pela classe (tag `game`, com os efeitos dela; VRR e direct scanout em tela cheia), pelo menu ou pelo ES-DE, e vai para o 10 (`hyprland/apps/games.lua`). Com a biblioteca aberta, a tela não apaga e o cursor some depois de 3 s parado (mexer o mouse o traz de volta), como em todo jogo. O gamemode é ligado pelo próprio Lichii ao abrir o jogo (opção `enable_gamemode`, ligada por padrão, em `~/.config/lichii/qt-config.ini`); para conferir, `gamemoded -s` com o jogo aberto.
 
 **Pastas dos jogos de emulador** (em inglês, minúsculas; `<system>` com os nomes curtos do ES-DE: `switch`, `switch2`, `wiiu`, `ps4`, `ps5`). A estrutura completa do disco está em `/mnt/games/README.md`.
 

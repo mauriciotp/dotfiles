@@ -40,8 +40,9 @@ end
 F.tagged_rule(GAME, matches(catalog.games))
 
 -- Os não-jogos tiram a tag que a lista deu: depois dela, antes da definição
+-- (o F.window já entende texto como a classe)
 for i, item in ipairs(catalog.not_games) do
-	F.window("game-not-" .. i, as_match(item), { tag = "-" .. GAME })
+	F.window("game-not-" .. i, item, { tag = "-" .. GAME })
 end
 
 -- Sem definição: a tag launcher só marca quem os eventos de games/placement.lua

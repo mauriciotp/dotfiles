@@ -116,12 +116,11 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" 
 hl.config({
 	-- Jogos XWayland em resolução nativa na TV (sem ampliação borrada)
 	xwayland = { force_zero_scaling = true },
-	-- VRR (G-Sync) só em tela cheia com conteúdo "game" ou "video" (a tag game,
-	-- hyprland/games/catalog.lua, marca content = "game"); navegador em tela cheia
-	-- não pisca. O content só vale na abertura da janela (efeito estático), então
-	-- o jogo que ganha a tag depois fica sem VRR: o nativo da Steam, por evento
-	-- (limite aceito em 2026-12-02). O Lichii, que ganha a tag pelo título, recebe
-	-- o content numa regra própria, já na abertura. O vrr = 2 (toda tela
+	-- VRR (G-Sync) só em tela cheia com conteúdo "game" ou "video" (a definição
+	-- da tag game, hyprland/games/rules.lua, marca content = "game"); navegador em
+	-- tela cheia não pisca. O content só vale na abertura da janela (efeito
+	-- estático), então o jogo que ganha a tag depois fica sem VRR: o nativo da
+	-- Steam, por evento (limite aceito em 2026-12-02). O vrr = 2 (toda tela
 	-- cheia) apagou telas e tirou vídeo da tela cheia no Omarchy (#21178)
 	misc = { vrr = 3 },
 	render = {
