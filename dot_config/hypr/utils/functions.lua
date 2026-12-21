@@ -4,7 +4,8 @@ local vars = require("variables")
 
 local F = {}
 
--- Caminho absoluto: o PATH do Hyprland não inclui ~/.local/bin
+-- Caminho absoluto dos scripts: o ~/.local/bin só entra no PATH do Hyprland
+-- pelo dot_config/uwsm/env, e o Hyprland aberto fora do uwsm não os acharia
 F.bin = os.getenv("HOME") .. "/.local/bin/"
 
 --- Arquivo em $XDG_RUNTIME_DIR (estado da sessão, recados para os scripts)
