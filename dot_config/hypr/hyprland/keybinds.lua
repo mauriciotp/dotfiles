@@ -567,8 +567,8 @@ bind("ALT + XF86AudioLowerVolume", "Media: volume down by 1", ipc("volume-down 1
 -- espaço, igual, menos, BackSpace (Caelestia)
 bind({ "XF86AudioMute", "SUPER + CTRL + M" }, "Media: mute", ipc("volume-mute"), LOCKED)
 bind({ "XF86AudioMicMute", "SUPER + CTRL + SHIFT + M" }, "Media: microphone mute", ipc("mic-mute"), LOCKED)
--- YouTube: o play/pause e o voltar/avançar 5 s vão como tecla à janela dele
--- (k e as setas), sem focá-la, para acompanhar um tutorial no outro monitor
+-- YouTube: o SUPER+CTRL+space (play/pause) e o voltar/avançar 5 s vão como
+-- tecla à janela dele (k e as setas), sem focá-la, para acompanhar um tutorial no outro monitor
 -- sem tirar o foco do editor. Pelo MPRIS, o Chrome ignora o seek e informa um
 -- estado desatualizado ("Playing" com o vídeo parado), e o play/pause se perdia
 -- (testado em 2026-12-19, com o Noctalia, o playerctl e direto pelo D-Bus).
@@ -607,12 +607,12 @@ local function youtube_or(key, fallback)
 		end
 	end
 end
-bind(
-	{ "XF86AudioPlay", "XF86AudioPause", "SUPER + CTRL + space" },
-	"Media: play/pause",
-	youtube_or("k", "noctalia msg media toggle"),
-	LOCKED
-)
+-- As teclas de mídia do teclado vão sempre pelo Noctalia (o Spotify, em geral):
+-- com um vídeo do YouTube aberto, o SUPER+CTRL+space escolhia o YouTube mesmo
+-- com o Spotify tocando, e não dá para saber quem toca (o Chrome informa o
+-- estado errado). Uma tecla para cada um
+bind({ "XF86AudioPlay", "XF86AudioPause" }, "Media: play/pause", ipc("media toggle"), LOCKED)
+bind("SUPER + CTRL + space", "Media: play/pause (YouTube first)", youtube_or("k", "noctalia msg media toggle"), LOCKED)
 bind({ "XF86AudioNext", "SUPER + CTRL + equal" }, "Media: next", ipc("media next"), LOCKED)
 bind({ "XF86AudioPrev", "SUPER + CTRL + minus" }, "Media: previous", ipc("media previous"), LOCKED)
 bind({ "XF86AudioStop", "SUPER + CTRL + BackSpace" }, "Media: stop", ipc("media stop"), LOCKED)
