@@ -1,5 +1,4 @@
 -- Caelestia: curvas do Material Design; painéis e o especial deslizam com fade
-hl.curve("specialWorkSwitch", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
 hl.curve("emphasizedAccel", { type = "bezier", points = { { 0.3, 0 }, { 0.8, 0.15 } } })
 hl.curve("emphasizedDecel", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
 hl.curve("standard", { type = "bezier", points = { { 0.2, 0 }, { 0, 1 } } })
@@ -14,7 +13,7 @@ hl.animation({
 	leaf = "specialWorkspace",
 	enabled = true,
 	speed = 4,
-	bezier = "specialWorkSwitch",
+	bezier = "emphasizedDecel",
 	style = "slidefadevert 15%",
 })
 hl.animation({ leaf = "fade", enabled = true, speed = 6, bezier = "standard" })

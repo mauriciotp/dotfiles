@@ -9,7 +9,6 @@ hl.curve("macSmooth", { type = "bezier", points = { { 0.25, 0.1 }, { 0.25, 1.0 }
 hl.animation({ leaf = "fade", enabled = true, speed = 8, bezier = "default" })
 
 hl.animation({ leaf = "windows", enabled = true, speed = 8, spring = "macOpen", style = "popin 90%" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 8, spring = "macOpen", style = "popin 90%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 7, spring = "macBounce", style = "popin 90%" })
 hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "macSmooth", style = "slide" })
 

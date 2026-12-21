@@ -1,4 +1,6 @@
--- Omarchy: rápidas (0,1 a 0,3 s), e a troca de workspace sem animação
+-- Omarchy: rápidas (janelas, fades e painéis entre 0,1 e 0,3 s; borda 0,43 s; o
+-- que não tem linha própria, como o zoom, herda o global de 0,8 s). Sem animação
+-- na troca de workspace, nem no especial, que é filho de workspaces na árvore
 -- A curva "linear" usada abaixo já vem embutida no Hyprland
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1.0 } } })
