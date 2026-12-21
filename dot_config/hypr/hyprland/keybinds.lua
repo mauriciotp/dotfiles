@@ -175,11 +175,14 @@ bind("SUPER + SHIFT + ALT + comma", "Notifications: history", ipc("panel-toggle 
 bind("SUPER + escape", "Session: lock screen", ipc("session lock"))
 bind({ "SUPER + SHIFT + escape", "CTRL + ALT + Delete" }, "Session: menu", ipc("panel-toggle session"))
 -- O shell caiu com a tela bloqueada: abre o Noctalia de novo e bloqueia (Caelestia).
--- Complementa o allow_session_lock_restore (hyprland/misc.lua).
+-- Complementa o allow_session_lock_restore (hyprland/misc.lua). O Noctalia
+-- leva um tempo para subir: o pedido de bloqueio é repetido a cada 0,5 s, por
+-- até 10 s, em vez de uma espera fixa que podia ser curta.
 bind(
 	"SUPER + ALT + escape",
 	"Session: restore the lock screen",
-	"pgrep -x noctalia >/dev/null || { uwsm app -- noctalia & sleep 2; }; noctalia msg session lock",
+	"pgrep -x noctalia >/dev/null || uwsm app -- noctalia & "
+		.. "for i in $(seq 20); do noctalia msg session lock && break; sleep 0.5; done",
 	LOCKED
 )
 
