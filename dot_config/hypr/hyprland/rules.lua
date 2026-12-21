@@ -126,7 +126,9 @@ tagged_rule("float", { { modal = true } })
 -- devolve a principal ao tiling pelo título inicial. Por regra, e não por
 -- evento: nada se move depois de abrir (Caelestia, dots-hyprland; comparativo
 -- "janelas que deveriam flutuar" no vault de inspirações, 2026-11-17). As duas
--- listas ficam no arquivo do app (hyprland/apps/steam.lua, obsidian.lua).
+-- listas ficam no arquivo do app (hyprland/apps/obsidian.lua). Exceção: a
+-- principal da Steam vai ao tiling por evento, porque o popup de inicialização
+-- tem o mesmo título inicial (hyprland/apps/steam.lua).
 
 -- tamanho fixo (875 × 600): mpv, imv e outros visualizadores, quando instalados
 -- tagged_rule("float_small", { "^(mpv|imv)$" }, "class")

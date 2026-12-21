@@ -14,11 +14,49 @@ local function is_big_picture(w)
 	return w.class == "steam" and w.title ~= nil and w.title:find("Big Picture", 1, true) ~= nil
 end
 
--- Janelas extras (amigos, configurações, jogos da biblioteca) flutuam no tamanho
--- que a Steam pede; a principal ("Steam") volta ao tiling. A Steam às vezes nasce
--- flutuando sozinha (thinglab.org, 2026-01). Tags definidas em hyprland/tags.lua.
+-- Toda janela da Steam flutua no tamanho que ela pede (amigos, configurações,
+-- jogos da biblioteca, o popup de inicialização); só a principal vai ao tiling,
+-- pelo evento abaixo. Tag definida em hyprland/tags.lua.
 F.tagged_rule("float", { "^steam$" }, "class")
-F.tagged_rule("tile", { { class = "^steam$", initial_title = "^Steam$" } })
+
+-- A principal vai ao tiling por evento, e não pela tag tile: a regra não a
+-- separa do popup de inicialização, que abre antes com a mesma classe e o
+-- mesmo título inicial ("Steam"). O que muda é o processo: o popup é do steam,
+-- a principal do steamwebhelper (o cliente em CEF), e regra não olha processo
+-- (visto em 2026-12-21, quatro aberturas da Steam com registro de eventos).
+-- Com a tag tile no popup, de vez em quando ele abria em tela cheia, quase
+-- todo preto, e depois ia para o centro: ele tem tamanho fixo (700x440), e o
+-- dwindle faz flutuar a janela que não cabe no espaço, mas só se ela já
+-- declarou o tamanho máximo ao abrir (DwindleAlgorithm.cpp do Hyprland 0.57);
+-- quando a Steam o declarava um instante depois, o popup ficava no tiling até
+-- lá. Flutuando por regra desde a abertura, ele não passa pelo tiling.
+-- A Steam às vezes pede para a principal nascer flutuando (thinglab.org,
+-- 2026-01): o evento a leva ao tiling do mesmo jeito.
+local MAIN_PROCESS = "steamwebhelper"
+
+---@param pid? integer
+---@return string? o nome do processo (/proc/<pid>/comm)
+local function process_name(pid)
+	local f = pid and pid > 0 and io.open("/proc/" .. pid .. "/comm", "r")
+	if not f then
+		return nil
+	end
+	local name = f:read("l")
+	f:close()
+	return name
+end
+
+-- Antes do evento do Big Picture (mais abaixo): a principal aberta direto no
+-- Big Picture vai ao tiling e só depois à tela cheia
+hl.on("window.open", function(w)
+	if not w or w.class ~= "steam" or w.initial_title ~= "Steam" or not w.floating then
+		return
+	end
+	if process_name(w.pid) ~= MAIN_PROCESS then
+		return
+	end
+	hl.dispatch(hl.dsp.window.float({ window = F.selector(w), action = "disable" }))
+end)
 
 -- lista de amigos alta e estreita (Omarchy)
 F.window("steam-friends", { class = "^steam$", title = "^Friends List$" }, { size = { 460, 800 } })
