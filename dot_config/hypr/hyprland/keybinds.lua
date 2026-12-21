@@ -122,7 +122,7 @@ end
 -- G: o Big Picture na Steam normal, no workspace atual; B (de "box"): a
 -- Steam inteira dentro do gamescope, que na TV oferece HDR aos jogos. Com
 -- ALT, na TV (liga se estiver desligada). Os jogos abrem no 10 da tela
--- (apps/games.lua), então não tiram a tela cheia do Big Picture
+-- (games/placement.lua), então não tiram a tela cheia do Big Picture
 bind("SUPER + CTRL + SHIFT + G", "Games: Big Picture on the monitor", bigpicture("--monitor"))
 bind("SUPER + CTRL + SHIFT + ALT + G", "Games: Big Picture on the TV", bigpicture("--tv"))
 bind("SUPER + CTRL + SHIFT + B", "Games: Big Picture in gamescope on the monitor", bigpicture("--monitor --gamescope"))
@@ -371,7 +371,7 @@ bind(
 -- Transparência da janela em foco: liga e desliga o opaque (Omarchy). Vale até
 -- a janela fechar. O "toggle" inverte o valor que a janela tem agora, inclusive
 -- o de uma regra (ConfigActions.cpp do Hyprland 0.57): o jogo, que já nasce
--- opaco (tag game, apps/games.lua), fica transparente no primeiro toque. O
+-- opaco (tag game, games/rules.lua), fica transparente no primeiro toque. O
 -- valor fica na janela, então sobrevive ao reload e morre com ela.
 bind(
 	"SUPER + BackSpace",

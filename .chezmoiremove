@@ -4,6 +4,9 @@
 .local/share/noctalia/plugins/pomodoro
 .local/bin/update-larp
 .config/larp/linux.env
+# viraram a pasta hypr/hyprland/games/ (catálogo, regras, placement, process, cursor)
+.config/hypr/hyprland/apps/games.lua
+.config/hypr/hyprland/apps/launchers.lua
 # atalho que o botão "Menu shortcut" do launcher do mkw-recomp cria, com o
 # mesmo nome do jogo; o launcher tem a entrada própria
 # (mkw-recomp-launcher.desktop.tmpl). Fica aqui: o botão pode criá-lo de novo

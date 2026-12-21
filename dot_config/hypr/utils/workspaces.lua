@@ -9,7 +9,7 @@
 -- primeiros (persistent_workspaces no variables.lua, 1–5) aparecem sempre,
 -- mesmo vazios.
 -- O SUPER+número vai ao número da tela em foco. As janelas abrem no workspace
--- atual; só os jogos têm número, o 10 da tela (hyprland/apps/games.lua).
+-- atual; só os jogos têm número, o 10 da tela (hyprland/games/placement.lua).
 --
 -- Quando uma tela desliga (a TV pelo SUPER+ALT+O), o Hyprland passa os
 -- workspaces dela para outra tela. Os que têm janelas ganham os próximos
@@ -28,9 +28,9 @@ local W = {}
 
 local SLOTS = 10
 
--- O slot de cada tela que é só dos jogos (hyprland/apps/games.lua, SUPER+0).
+-- O slot de cada tela que é só dos jogos (hyprland/games/placement.lua, SUPER+0).
 -- Os launchers (Big Picture, ES-DE, gamescope) não ficam nele
--- (hyprland/apps/launchers.lua)
+-- (hyprland/games/placement.lua)
 W.GAMES_SLOT = 10
 
 ---@class WorkspaceBlock

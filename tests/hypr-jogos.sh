@@ -99,15 +99,17 @@ EOF
     sleep 1
 }
 
-# Os módulos dos jogos, na ordem do hyprland.lua (a lista APPS)
+# Os módulos dos jogos e dos apps, na ordem do hyprland.lua (as listas GAMES,
+# da pasta games/, e APPS, da pasta apps/)
 game_modules() {
-    local cfg="${WORK}/.config/hypr"
-    grep -o 'local APPS = {[^}]*}' "${cfg}/hyprland.lua" | grep -o '"[^"]*"' | tr -d '"' |
-        while read -r app; do
-            [[ -f ${cfg}/hyprland/apps/${app}.lua ]] && echo "require(\"hyprland.apps.${app}\")"
-        done
-    # a pasta games/, quando existir, vem do próprio hyprland.lua
-    grep -o 'require("hyprland\.games[^"]*")' "${cfg}/hyprland.lua" || true
+    local cfg="${WORK}/.config/hypr" pair list dir name
+    for pair in GAMES:games APPS:apps; do
+        list=${pair%%:*} dir=${pair#*:}
+        grep -o "local ${list} = {[^}]*}" "${cfg}/hyprland.lua" | grep -o '"[^"]*"' | tr -d '"' |
+            while read -r name; do
+                [[ -f ${cfg}/hyprland/${dir}/${name}.lua ]] && echo "require(\"hyprland.${dir}.${name}\")"
+            done
+    done
 }
 
 # ===== Janelas =====

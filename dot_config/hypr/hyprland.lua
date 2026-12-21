@@ -4,6 +4,8 @@
 --   variables.lua        apps, telas e valores (sem teclas)
 --   hyprland/            um arquivo por seção do Hyprland
 --   hyprland/rules.lua   regras gerais e as listas de tag por categoria
+--   hyprland/games/      jogos e launchers: catalog.lua (quem é o quê; o único a
+--                        editar para um app novo) e a lógica que o lê
 --   hyprland/apps/       o que só um app tem (listas de tag dele, tamanho, evento)
 --   hyprland/tags.lua    o que cada tag faz; depois dos dois, porque a regra
 --                        de uma tag só enxerga as tags dadas antes dela
@@ -13,8 +15,13 @@
 -- a mudança, nas notas de planejamento (fora deste repositório). O nome entre
 -- parênteses (Omarchy, Caelestia...) é a config de onde veio a ideia.
 
+-- Jogos (hyprland/games/), nesta ordem: as regras do catálogo, onde jogos e
+-- launchers ficam, os jogos nativos da Steam e o cursor. Jogo ou launcher
+-- novo: só no games/catalog.lua
+local GAMES = { "rules", "placement", "process", "cursor" }
+
 -- App novo com regra própria: crie o arquivo em hyprland/apps/ e ponha o nome aqui
-local APPS = { "launchers", "games", "steam", "bitwarden", "discord", "obsidian", "pip", "noctalia", "console" }
+local APPS = { "steam", "battlenet", "bitwarden", "discord", "obsidian", "pip", "noctalia", "console" }
 
 --- Carrega um arquivo que pode faltar. Erro dentro dele o Hyprland já isola
 --- (cada require é um escopo); arquivo que não existe derrubaria o resto deste
@@ -37,6 +44,9 @@ require("utils.workspaces")
 require("utils.layouts") -- devolve o scrolling salvo de cada workspace
 require("hyprland.execs")
 require("hyprland.rules")
+for _, part in ipairs(GAMES) do
+	require_optional("hyprland.games." .. part)
+end
 for _, app in ipairs(APPS) do
 	require_optional("hyprland.apps." .. app)
 end

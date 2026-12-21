@@ -84,7 +84,7 @@ hl.monitor({
 -- abrir nela ou com a resolução dela. Receita do FAQ do Hyprland ("Fullscreen
 -- applications open with secondary monitor's resolution"). Não resolveu o
 -- jogo do Vodka nascendo no vertical: ele se posiciona pelo (0,0) do X11, e
--- não pela tela principal (hyprland/apps/games.lua, regra game-workspace).
+-- não pela tela principal (hyprland/games/placement.lua, regra game-workspace).
 -- A janela inicial da Steam também se centraliza pela tela principal: sem ela,
 -- abria fora do centro do QHD (visto em 2026-12-20).
 -- Na partida, o XWayland pode ainda não ter subido ou não listar o QHD. O
@@ -117,7 +117,7 @@ hl.config({
 	-- Jogos XWayland em resolução nativa na TV (sem ampliação borrada)
 	xwayland = { force_zero_scaling = true },
 	-- VRR (G-Sync) só em tela cheia com conteúdo "game" ou "video" (a tag game,
-	-- hyprland/apps/games.lua, marca content = "game"); navegador em tela cheia
+	-- hyprland/games/catalog.lua, marca content = "game"); navegador em tela cheia
 	-- não pisca. O content só vale na abertura da janela (efeito estático), então
 	-- o jogo que ganha a tag depois fica sem VRR: o nativo da Steam, por evento
 	-- (limite aceito em 2026-12-02). O Lichii, que ganha a tag pelo título, recebe

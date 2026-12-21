@@ -1,42 +1,37 @@
--- Launchers: o que abre jogos e se navega pelo controle (o Big Picture, o
--- ES-DE, a janela do gamescope). Todos seguem o modelo do Big Picture (plano
--- de 2026-12-18, "launchers e jogos num modelo só", no vault):
+-- Onde jogos e launchers ficam, e a volta ao launcher quando o jogo acaba. Os
+-- launchers (o Big Picture, o ES-DE, a janela do gamescope; games/catalog.lua)
+-- seguem o modelo do Big Picture (plano de 2026-12-18, "launchers e jogos num
+-- modelo só", no vault):
 --   launcher  fica onde abriu, em tela cheia; aberto ou movido para o 10 da
 --             tela, vai para o 9 da mesma tela
---   jogo      vai sozinho para o 10 da tela do launcher usado por último
---             (hyprland/apps/games.lua)
--- O 10 de cada tela (W.GAMES_SLOT) é só dos jogos, e só cabe uma janela em
--- tela cheia por workspace: com o launcher no 10, o jogo que chega lá tomava
--- a tela cheia dele.
+--   jogo      vai sozinho para o 10 da tela do launcher usado por último; sem
+--             launcher, para o 10 da tela onde se clicou para abri-lo
+-- O 10 de cada tela (W.GAMES_SLOT, SUPER+0) é só dos jogos, e só cabe uma
+-- janela em tela cheia por workspace: com o launcher no 10, o jogo que chega lá
+-- tomava a tela cheia dele.
 --
 -- O gamescope é um compositor dentro do Hyprland: o Hyprland só enxerga a
 -- janela dele, e a Steam, o ES-DE e os jogos lá dentro são assunto do
 -- gamescope. A janela inteira é um launcher aqui, e um jogo para os efeitos
--- (tag game, apps/games.lua).
+-- (tag game, games/rules.lua).
 --
--- Este arquivo também é um módulo: apps/steam.lua (o Big Picture) e
--- apps/games.lua (onde o jogo abre) usam as funções dele.
+-- Este arquivo também é um módulo: apps/steam.lua (o Big Picture),
+-- games/process.lua (os jogos nativos da Steam) e games/cursor.lua usam as
+-- funções dele. (O modo "current" do Omarchy, o jogo flutuando no workspace em
+-- foco, saiu em 2026-12-18: sem uso desde 2026-12-17, dobrava os caminhos de
+-- cada evento.)
 local F = require("utils.functions")
 local W = require("utils.workspaces")
 
 local M = {}
 
---- A tag dos launchers: pela regra (lista abaixo) ou pelo dispatcher (o Big
---- Picture, que só vira Big Picture depois de abrir; apps/steam.lua)
+--- A tag dos launchers: pela regra (games/catalog.lua) ou pelo dispatcher (o
+--- Big Picture, que só vira Big Picture depois de abrir; apps/steam.lua)
 M.TAG = "launcher"
 
 -- O workspace do launcher que abriu ou foi movido para o 10 (decisão de
 -- 2026-12-02, do Big Picture)
 local LAUNCHER_SLOT = 9
-
--- Quem é launcher pela classe. Frontend novo (outro emulador com menu de
--- jogos, por exemplo): acrescente a classe, exatamente como o hyprctl clients
--- mostra. Sem definição (create_tag): a tag não tem efeito de regra, só marca
--- quem os eventos daqui tratam
-F.tagged_rule(M.TAG, {
-	"^es-de$",
-	"^gamescope$",
-}, "class")
 
 ---@param w? HL.Window
 ---@return boolean
@@ -132,6 +127,129 @@ hl.on("window.move_to_workspace", function(w, ws)
 			hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set", window = displaced_sel }))
 		end
 	end)
+end)
+
+-- ===== Onde o jogo abre =====
+
+--- Tela da última janela em foco que não é jogo: onde se clicou para abrir o
+--- jogo (o launcher do Vodka, a Steam, um terminal). É ela que decide o 10 do
+--- jogo, e não a tela em foco quando a janela abre: o jogo do Wine pode puxar
+--- o foco para outra tela antes disso (veja a regra game-workspace, mais
+--- abaixo, onde ela é atualizada)
+---@type HL.Monitor?
+local last_non_game_monitor
+
+--- O 10 da tela do launcher usado por último (quem abriu o jogo), se há um
+--- aberto: com o foco ou o mouse na outra tela, o jogo iria para o 10 dela.
+--- Senão, o 10 da tela da última janela que não é jogo (acima) e, sem ela, o
+--- da tela da própria janela
+---@param w HL.Window
+---@return integer
+local function game_workspace(w)
+	local from = M.last_used()
+	return W.id(W.GAMES_SLOT, from and from.monitor or last_non_game_monitor or w.monitor)
+end
+
+--- Manda a janela ao 10 do jogo (game_workspace), se ela ainda não está lá
+---@param w HL.Window
+---@param follow boolean o foco vai junto
+function M.send_to_games(w, follow)
+	local target = game_workspace(w)
+	if w.workspace and w.workspace.id == target then
+		return
+	end
+	hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(target), follow = follow }))
+end
+
+-- Regra game-workspace: onde o jogo abre (veja o topo), menos o gamescope,
+-- que é launcher.
+--
+-- Por regra, para a janela já nascer no lugar: no 10 da tela onde se clicou
+-- para abrir o jogo (last_non_game_monitor, no topo). Com o r~10, a regra
+-- usava a tela em foco quando a janela abre, e o jogo do Wine puxa o foco: o
+-- Vodka abre uma janela no QHD, o foco pula sozinho para o vertical e a janela
+-- do jogo nasce lá, no 20 (socket de eventos, 2026-12-19). Suspeita, sem
+-- prova: o Wine põe a janela a partir do (0,0) do X11, que é a tela mais à
+-- esquerda (a janela nasceu em x=-1472 com 2552 de largura, colada à borda
+-- direita do vertical); o xrandr --primary (hyprland/monitors.lua) não muda
+-- isso.
+--
+-- A regra é estática, só vale na abertura, então o workspace é escrito por
+-- extenso e a regra é registrada de novo quando a tela muda: o mesmo nome
+-- substitui a anterior, e ela continua vendo a tag game das regras de antes
+-- (testado num Hyprland aninhado, 2026-12-19). Sem tela conhecida (a partida
+-- do Hyprland, antes do primeiro foco), vale o r~10.
+local GAME_ELSEWHERE = { tag = "game", class = "negative:^gamescope$" }
+local game_rule_workspace ---@type string? o workspace que a regra usa agora
+
+--- Registra a regra de novo se o 10 da tela guardada mudou
+local function update_game_rule()
+	local m = last_non_game_monitor
+	local workspace = m and tostring(W.id(W.GAMES_SLOT, m)) or ("r~" .. W.GAMES_SLOT)
+	if workspace == game_rule_workspace then
+		return
+	end
+	game_rule_workspace = workspace
+	F.window("game-workspace", GAME_ELSEWHERE, { workspace = workspace })
+end
+
+hl.on("window.active", function(w)
+	if w and w.monitor and not F.has_tag(w, "game") then
+		last_non_game_monitor = w.monitor
+		update_game_rule()
+	end
+end)
+
+--- A tela está ligada? hl.get_monitors() lista só as ligadas; uma que saiu
+--- devolve nil no name (LuaMonitor.cpp do Hyprland 0.57)
+---@param m? HL.Monitor
+---@return boolean
+local function monitor_on(m)
+	local name = m and m.name
+	for _, on in ipairs(hl.get_monitors() or {}) do
+		if on.name == name then
+			return true
+		end
+	end
+	return false
+end
+
+-- os blocos de workspaces mudam com as telas (utils/workspaces.lua): o 10 de
+-- uma tela pode mudar de id. Depois do evento (F.later), com os blocos novos.
+-- A tela guardada que desligou (a TV pelo SUPER+ALT+O) vira a tela em foco:
+-- sem bloco, o W.id devolvia o 10 cru, o do QHD, e o foco que cai num
+-- workspace vazio não dispara o window.active que a trocaria
+for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
+	hl.on(event, function()
+		F.later(function()
+			if not monitor_on(last_non_game_monitor) then
+				last_non_game_monitor = hl.get_active_monitor()
+			end
+			update_game_rule()
+		end)
+	end)
+end
+
+-- Na carga da config (a partida e todo reload, que zera o Lua): a tela da
+-- janela em foco, se não é jogo; senão, a tela em foco
+local active = hl.get_active_window()
+if active and active.monitor and not F.has_tag(active, "game") then
+	last_non_game_monitor = active.monitor
+else
+	last_non_game_monitor = hl.get_active_monitor()
+end
+update_game_rule()
+
+-- Confere, na abertura, o workspace dos jogos que ganham a tag por regra
+-- (Proton, .exe, content, Lichii), menos os launchers (o gamescope). A
+-- regra não sabe se o Big Picture ou o ES-DE estão abertos: com eles, o jogo
+-- vai para o 10 da tela deles (game_workspace), como os jogos nativos da Steam
+-- (games/process.lua)
+hl.on("window.open", function(w)
+	if not F.has_tag(w, "game") or M.is_launcher(w) then
+		return
+	end
+	M.send_to_games(w, true)
 end)
 
 -- ===== A volta ao launcher =====

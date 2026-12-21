@@ -83,7 +83,7 @@ local CHROMIUM = "^((google-)?[cC]hrom(e|ium)|[bB]rave-browser|[mM]icrosoft-edge
 -- Tags só de marcação, sem definição em hyprland/tags.lua: dizem o que a
 -- janela é, para outras regras e eventos consultarem (F.has_tag), em vez de
 -- cada um repetir a lista de classes (Omarchy, terminal e *-based-browser).
--- Hoje: o jogo nativo da Steam pula as duas (apps/games.lua), porque elas
+-- Hoje: o jogo nativo da Steam pula as duas (games/process.lua), porque elas
 -- herdam o SteamGameId quando abertas de dentro do jogo.
 tagged_rule("browser", { CHROMIUM, "^([fF]irefox.*|zen|librewolf)$" }, "class")
 -- o Ghostty e os programas abertos nele com classe própria (com.mauricio.*:

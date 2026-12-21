@@ -10,7 +10,7 @@ hl.config({
 		-- espaço entre um workspace e outro na animação de troca (Caelestia). O1
 		gaps_workspaces = vars.workspace_gaps,
 		-- cores das bordas: vêm do tema do Noctalia (noctalia.lua, gerado pelo template)
-		allow_tearing = true, -- chave geral; vale só com a regra immediate (hyprland/apps/games.lua)
+		allow_tearing = true, -- chave geral; vale só com a regra immediate (hyprland/games/rules.lua)
 		resize_on_border = true, -- redimensionar arrastando a borda (dots-hyprland, Omarchy). O7
 		-- janela flutuante gruda nas bordas da tela e nas outras janelas (dots-hyprland). O8
 		snap = { enabled = true },

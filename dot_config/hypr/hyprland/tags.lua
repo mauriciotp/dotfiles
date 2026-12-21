@@ -3,7 +3,7 @@
 -- Carregado depois dos dois (hyprland.lua): a regra de uma tag só enxerga as
 -- tags dadas por regras anteriores, então a definição vem depois de todas as
 -- listas. A tag "game" é a exceção: lista e definição ficam juntas em
--- hyprland/apps/games.lua, porque só os jogos a usam. As tags só de marcação
+-- hyprland/games/rules.lua, porque só os jogos a usam. As tags só de marcação
 -- (browser, terminal; hyprland/rules.lua) não têm definição.
 local F = require("utils.functions")
 local vars = require("variables")

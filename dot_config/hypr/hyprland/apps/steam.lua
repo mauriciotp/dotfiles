@@ -1,10 +1,10 @@
 -- Steam: janelas extras flutuando, lista de amigos e Big Picture em tela
--- cheia. O Big Picture é um launcher (apps/launchers.lua): fica no workspace
+-- cheia. O Big Picture é um launcher (games/placement.lua): fica no workspace
 -- onde abriu; pedido pelo steam-bigpicture para outra tela, vai para o
 -- workspace que ela mostra. Aberto ou movido para o 10 (o dos jogos), vai para
 -- o 9.
 local F = require("utils.functions")
-local L = require("hyprland.apps.launchers")
+local P = require("hyprland.games.placement")
 
 --- O título tem "Big Picture". O ~/.local/bin/steam-bigpicture usa o mesmo
 --- critério (open_big_picture): mudou aqui, mude lá
@@ -27,7 +27,7 @@ F.window("steam-friends", { class = "^steam$", title = "^Friends List$" }, { siz
 -- Por evento, e não por regra: as regras só olham o título inicial (wiki,
 -- Window Rules), e a janela pode nascer só como "Steam".
 -- Age só quando a janela vira Big Picture, e não a cada mudança de título
--- (depois, só quando ela é movida para o 10; apps/launchers.lua).
+-- (depois, só quando ela é movida para o 10; games/placement.lua).
 -- Com um jogo rodando, o título continua "Steam Big Picture Mode" e a tag fica
 -- (visto com o Onimusha, 2026-12-02). E nunca toma a tela cheia de uma janela
 -- que não é launcher no mesmo workspace: tirava a do jogo (lento).
@@ -50,7 +50,7 @@ local function make_console(w)
 	if now ~= before then
 		local sign = now and "+" or "-"
 		hl.dispatch(hl.dsp.window.tag({ tag = sign .. BIG_PICTURE_TAG, window = sel }))
-		hl.dispatch(hl.dsp.window.tag({ tag = sign .. L.TAG, window = sel }))
+		hl.dispatch(hl.dsp.window.tag({ tag = sign .. P.TAG, window = sel }))
 	end
 	if not now or before then
 		return
@@ -62,11 +62,11 @@ local function make_console(w)
 	-- Picture fica onde está. Nos dois casos, fora do 10
 	local id = F.hint_take("bigpicture") or (w.workspace and w.workspace.id)
 	if id then
-		id = L.outside_games_workspace(id)
+		id = P.outside_games_workspace(id)
 	end
-	L.settle(w, id, true)
+	P.settle(w, id, true)
 end
 
 hl.on("window.open", make_console)
 hl.on("window.title", make_console)
--- movido para o 10, volta ao 9: o evento dos launchers (apps/launchers.lua)
+-- movido para o 10, volta ao 9: o evento dos launchers (games/placement.lua)
