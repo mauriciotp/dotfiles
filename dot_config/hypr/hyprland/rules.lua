@@ -99,8 +99,9 @@ tagged_rule("browser", { CHROMIUM, "^([fF]irefox.*|zen|librewolf)$" }, "class")
 tagged_rule("terminal", { "^(com\\.mitchellh\\.ghostty|com\\.mauricio\\..+)$" }, "class")
 
 -- Tags de tamanho (Caelestia): flutua, centraliza e ocupa uma % da tela.
--- float_50_60, float_60_70 e float_70_80; "float" só flutua; "float_small"
--- tem tamanho fixo, para visualizadores (Omarchy, floating-window). R3, Q3
+-- float_60_70 em uso; float_50_60, float_70_80 e "float_small" (tamanho fixo,
+-- para visualizadores; Omarchy, floating-window) estão comentadas em
+-- hyprland/tags.lua: descomente lá ao criar a lista. "float" só flutua. R3, Q3
 
 -- 60% × 70%
 tagged_rule("float_60_70", {
@@ -139,6 +140,7 @@ tagged_rule("float", { { modal = true } })
 -- tem o mesmo título inicial (hyprland/apps/steam.lua).
 
 -- tamanho fixo (875 × 600): mpv, imv e outros visualizadores, quando instalados
+-- (descomente também a definição em hyprland/tags.lua)
 -- tagged_rule("float_small", { "^(mpv|imv)$" }, "class")
 
 -- popups do XWayland (menus da Steam e de jogos): sem blur, sem sombra, sem

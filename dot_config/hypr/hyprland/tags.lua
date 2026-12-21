@@ -19,10 +19,12 @@ local function float_at(width, height)
 end
 
 create_tag("float", { float = true })
-create_tag("float_50_60", float_at(0.5, 0.6))
 create_tag("float_60_70", float_at(0.6, 0.7))
-create_tag("float_70_80", float_at(0.7, 0.8))
-create_tag("float_small", { float = true, center = true, size = { 875, 600 } })
+-- Sem uso hoje: cada definição é uma regra avaliada em toda janela. Para usar,
+-- descomente a definição e acrescente a lista em hyprland/rules.lua
+-- create_tag("float_50_60", float_at(0.5, 0.6))
+-- create_tag("float_70_80", float_at(0.7, 0.8))
+-- create_tag("float_small", { float = true, center = true, size = { 875, 600 } })
 create_tag("xwl_popup", {
 	no_dim = true,
 	no_shadow = true,
