@@ -17,8 +17,7 @@ hl.config({
 		-- o app que pede foco é focado: um link no Discord leva ao navegador.
 		-- O Discord não pode pedir foco (hyprland/apps/discord.lua). H2, Q7
 		focus_on_activate = true,
-		-- sem som no "bip" do terminal (Omarchy). A guarda para um Hyprland
-		-- anterior à 0.57, que não tinha a opção, saiu em 2026-12-02. S4, T9
+		-- sem som no "bip" do terminal (Omarchy). S4, T9
 		bell_sound = "none",
 	},
 
