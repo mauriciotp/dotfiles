@@ -271,12 +271,13 @@ function F.screen_size(m)
 	return width / m.scale, height / m.scale
 end
 
---- Tamanho em % da tela em foco, para window.resize (Caelestia)
+--- Tamanho em % de uma tela, para window.resize (Caelestia)
 ---@param x_percent number
 ---@param y_percent number
+---@param monitor? HL.Monitor a tela; sem ela, a em foco
 ---@return { x: integer, y: integer, relative: boolean, window?: string }?
-function F.resize_by_screen(x_percent, y_percent)
-	local m = hl.get_active_monitor()
+function F.resize_by_screen(x_percent, y_percent, monitor)
+	local m = monitor or hl.get_active_monitor()
 	if not m then
 		return nil
 	end

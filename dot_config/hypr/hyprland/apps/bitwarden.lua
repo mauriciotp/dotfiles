@@ -40,7 +40,9 @@ hl.on("window.title", function(w)
 		return
 	end
 	local sel = F.selector(w)
-	local size = F.resize_by_screen(WIDTH_PERCENT, HEIGHT_PERCENT)
+	-- a tela da janela, e não a em foco: a mesma que o monitor_w da regra do
+	-- Chromium usa
+	local size = F.resize_by_screen(WIDTH_PERCENT, HEIGHT_PERCENT, w.monitor)
 	hl.dispatch(hl.dsp.window.float({ window = sel, action = "enable" }))
 	if size then
 		size.window = sel
