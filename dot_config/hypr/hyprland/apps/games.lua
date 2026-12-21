@@ -222,10 +222,10 @@ end)
 -- SteamGameId, mas com os bits altos ligados (appid << 32 | 0x02000000,
 -- visto em 2026-12-01: 14023878694687211520); jogo da loja tem o appid,
 -- abaixo de 2^32. O id de atalho não cabe num inteiro com sinal: compara o
--- tamanho antes de converter. Ficam de fora também as janelas que já têm
--- regra (Steam, Proton, .exe, gamescope, ES-DE, Lichii) e as com a tag browser
--- ou terminal (hyprland/rules.lua), abertas de dentro do jogo, que herdam a
--- variável.
+-- tamanho antes de converter. Ficam de fora também as janelas que já são
+-- jogo ou launcher pelas regras (as tags já existem na abertura), a Steam, o
+-- Lichii (caminho próprio, acima) e as com a tag browser ou terminal
+-- (hyprland/rules.lua), abertas de dentro do jogo, que herdam a variável.
 --
 -- Quando decidir: muitos jogos abrem pequenos, flutuando, e só depois pedem a
 -- tela cheia (o Half-Life, SDL pelo XWayland: 640x480 e, no mesmo segundo,
@@ -235,17 +235,11 @@ end)
 -- 10 na abertura (diálogos e launchers do jogo também: são dele); a tag, não:
 -- jogo que fica em janela pequena fica sem ela (limite aceito).
 --
--- Mantenha em par com as listas da tag game, no topo (lá em regex, aqui em
--- padrão de Lua). Esquecer uma classe aqui não quebra nada: a janela só seria
--- movida e marcada duas vezes.
-local NOT_STEAM_GAME = {
-	"^steam$",
-	"^steam_app_",
-	"%.exe$",
-	"^gamescope$",
-	"^es%-de$",
-	"^Lichii$",
-}
+-- Classes do Proton e do Wine (padrão de Lua): ficam de fora mesmo sem a tag
+-- game, que o game-not-wine-tools tira dos instaladores e do Battle.net (mais
+-- abaixo). Sem isto, um instalador aberto pela Steam, com o SteamGameId do
+-- jogo, viraria jogo nativo
+local WINE_CLASSES = { "^steam_app_", "%.exe$" }
 
 --- Janela de jogo, e não um diálogo ou launcher pequeno
 ---@param w HL.Window
@@ -281,11 +275,14 @@ local STEAM_CANDIDATE = "steam_candidate" -- janela de jogo da Steam ainda peque
 ---@param w HL.Window
 ---@return boolean
 local function steam_game_window(w)
-	if F.has_tag(w, "browser") or F.has_tag(w, "terminal") then
+	if F.has_tag(w, "game") or L.is_launcher(w) or F.has_tag(w, "browser") or F.has_tag(w, "terminal") then
 		return false
 	end
 	local class = w.class or ""
-	for _, pattern in ipairs(NOT_STEAM_GAME) do
+	if class == "steam" or class == LICHII then
+		return false
+	end
+	for _, pattern in ipairs(WINE_CLASSES) do
 		if class:find(pattern) then
 			return false
 		end
