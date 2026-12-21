@@ -1,6 +1,8 @@
 [user]
 	name = mauricio
 	email = 82242064+mauriciotp@users.noreply.github.com
+	# chave pública da assinatura (seção [gpg] no fim); ~/ para o caminho servir em qualquer máquina
+	signingkey = ~/.ssh/id_ed25519.pub
 [init]
 	defaultBranch = main
 
@@ -20,6 +22,7 @@
 # o editor do git commit mostra o diff embaixo da mensagem (não entra no commit)
 [commit]
 	verbose = true
+	gpgsign = true
 # git branch em colunas, a mais recente primeiro; tags em ordem de versão
 [column]
 	ui = auto
@@ -27,6 +30,7 @@
 	sort = -committerdate
 [tag]
 	sort = -version:refname
+	gpgsign = true
 # grava a resolução de um conflito e a reaplica se ele voltar. Sem o
 # autoUpdate: a resolução reaplicada espera revisão e git add
 [rerere]
@@ -37,3 +41,11 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/usr/bin/gh auth git-credential
+# Commits e tags assinados com a chave SSH (desde 2026-12-15): o GitHub mostra
+# "Verified". O allowed_signers deixa o git log --show-signature conferir a
+# assinatura localmente (linha "<e-mail> <chave pública>"). As chaves não
+# entram no repositório: numa máquina nova, gere a chave e o allowed_signers
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	allowedSignersFile = ~/.ssh/allowed_signers

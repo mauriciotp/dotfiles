@@ -78,7 +78,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── system/wayland-sessions/hyprland-uwsm-quiet.desktop   sessão do greeter com a saída do uwsm no journal; idem
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
 ├── ES-DE/theme-extras/          ~/ES-DE: logo, arte e metadados que faltam no tema Linear (Switch 2)
-├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh, ajustes do Omarchy)
+├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh, commits assinados por SSH, ajustes do Omarchy)
 ├── dot_zshenv                   ~/.zshenv: só aponta o ZDOTDIR para ~/.config/zsh
 ├── dot_config/                  ~/.config/
 │   ├── hypr/                    Hyprland (Lua)
@@ -449,6 +449,7 @@ Saia e entre de novo. Ao fazer login no **tty1**, o `.zprofile` abre o Hyprland 
 | Neovim | abra `nvim`: o LazyVim instala os plugins nas versões do `lazy-lock.json` |
 | mise | `mise install` instala o Go e o Node |
 | GitHub | `gh auth login`; o `.gitconfig` usa o `gh` como credencial |
+| Assinatura dos commits | o `.gitconfig` assina commits e tags com `~/.ssh/id_ed25519.pub`; sem a chave, todo commit falha. `ssh-keygen -t ed25519`, `echo "$(git config user.email) $(cat ~/.ssh/id_ed25519.pub)" > ~/.ssh/allowed_signers` e `gh ssh-key add ~/.ssh/id_ed25519.pub --type signing` (o GitHub mostra "Verified") |
 | Steam | abra uma vez, depois rode `update-ge-proton` e reinicie a Steam. Em cada jogo, nas opções de inicialização: `gamemoderun %command%` |
 | Heroic | Configurações → padrão dos jogos: ligue **GameMode**; o MangoHud, só no jogo que for medir |
 | Noctalia | já sobe com a sessão. Os temas que ele gera substituem o Mocha padrão |
