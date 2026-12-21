@@ -49,7 +49,8 @@ start_hyprland() {
 
     chezmoi archive --format tar "${HOME}/.config/hypr" | tar x -m -C "${WORK}" ||
         die "chezmoi archive failed."
-    local cfg="${WORK}/.config/hypr"
+    local cfg="${WORK}/.config/hypr" modules
+    modules=$(game_modules) || exit 2
     mkdir -p "${WORK}/state"
     cat >"${cfg}/test.lua" <<EOF
 -- Entrada dos testes (tests/hypr-jogos.sh): só o que os jogos usam
@@ -68,7 +69,7 @@ end
 F.tagged_rule("launcher", { "^com\\\\.teste\\\\.launcher\$" }, "class")
 require("utils.workspaces")
 require("hyprland.rules")
-$(game_modules)
+${modules}
 require("hyprland.tags")
 EOF
 
@@ -100,16 +101,20 @@ EOF
 }
 
 # Os módulos dos jogos e dos apps, na ordem do hyprland.lua (as listas GAMES,
-# da pasta games/, e APPS, da pasta apps/)
+# da pasta games/, e APPS, da pasta apps/). As linhas são juntadas antes: o
+# StyLua quebra a lista em uma linha por item quando ela passa de 120 colunas.
+# Lista vazia ou não achada para o teste, em vez de rodar sem os módulos dela
 game_modules() {
-    local cfg="${WORK}/.config/hypr" pair list dir name
+    local cfg="${WORK}/.config/hypr" pair list dir names name
     for pair in GAMES:games APPS:apps; do
         list=${pair%%:*} dir=${pair#*:}
-        grep -o "local ${list} = {[^}]*}" "${cfg}/hyprland.lua" | grep -o '"[^"]*"' | tr -d '"' |
-            while read -r name; do
-                [[ -f ${cfg}/hyprland/${dir}/${name}.lua ]] && echo "require(\"hyprland.${dir}.${name}\")"
-            done
+        names=$(tr '\n' ' ' <"${cfg}/hyprland.lua" | grep -o "local ${list} = {[^}]*}" | grep -o '"[^"]*"' | tr -d '"')
+        [[ -n ${names} ]] || die "List ${list} not found in hyprland.lua."
+        for name in ${names}; do
+            [[ -f ${cfg}/hyprland/${dir}/${name}.lua ]] && echo "require(\"hyprland.${dir}.${name}\")"
+        done
     done
+    return 0
 }
 
 # ===== Janelas =====
