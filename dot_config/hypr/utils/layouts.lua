@@ -83,14 +83,6 @@ local function save(saved)
 	file:close()
 end
 
---- O workspace em foco: o especial aberto na tela em foco (ele fica por cima e
---- tem o foco), senão o normal. O hl.get_active_workspace devolve sempre o
---- normal, mesmo com um especial aberto (LuaBindingsQuery.cpp do 0.57)
----@return HL.Workspace?
-local function focused_workspace()
-	return hl.get_active_special_workspace() or hl.get_active_workspace()
-end
-
 -- Largura das colunas no scrolling: 0.49 (column_width, no general.lua) deixa à
 -- mostra uma faixa da próxima, mas com só duas colunas essa sobra vira margem
 -- dos dois lados. Com duas, elas passam para 0.5 e enchem a tela; com três ou
@@ -109,7 +101,7 @@ end
 --- Uma coluna com outra largura foi ajustada à mão (SUPER+Y, SUPER+; e
 --- SUPER+'): aí nenhuma muda.
 local function fit_columns()
-	local ws = focused_workspace()
+	local ws = F.focused_workspace()
 	local active = hl.get_active_window()
 	if not ws or ws.tiled_layout ~= "scrolling" or not active or active.floating then
 		return
@@ -152,7 +144,7 @@ end
 --- Especiais e nomeados ficam de fora (o id deles é negativo): com um especial
 --- aberto, nada acontece, em vez de alternar o workspace de baixo.
 function L.toggle()
-	local ws = focused_workspace()
+	local ws = F.focused_workspace()
 	if not ws or not ws.id or ws.id <= 0 or ws.special then
 		return
 	end
@@ -181,7 +173,7 @@ end
 ---@return function
 function L.split(dwindle_msg, scrolling_msg)
 	return function()
-		local ws = focused_workspace()
+		local ws = F.focused_workspace()
 		if not ws then
 			return
 		end
@@ -213,7 +205,7 @@ local before_fullscreen = {} ---@type table<string, number>
 function L.fullscreen(mode)
 	return function()
 		local w = hl.get_active_window()
-		local ws = focused_workspace()
+		local ws = F.focused_workspace()
 		local scrolling = w and not w.floating and ws and ws.tiled_layout == "scrolling"
 		local entering = w and (w.fullscreen or 0) == 0
 		if w and scrolling and entering then

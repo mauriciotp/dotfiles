@@ -48,6 +48,14 @@ function F.on_active_window(fn)
 	end
 end
 
+--- O workspace em foco: o especial aberto na tela em foco (ele fica por cima e
+--- tem o foco), senão o normal. O hl.get_active_workspace devolve sempre o
+--- normal, mesmo com um especial aberto (LuaBindingsQuery.cpp do 0.57)
+---@return HL.Workspace?
+function F.focused_workspace()
+	return hl.get_active_special_workspace() or hl.get_active_workspace()
+end
+
 --- Quantas janelas lado a lado há no workspace. As flutuantes não contam: o
 --- layout não as divide nem as margens as posicionam (utils/layouts.lua e
 --- hyprland/apps/console.lua)

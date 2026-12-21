@@ -239,10 +239,12 @@ bind({ "SUPER + Q", "SUPER + W" }, "Window: close", hl.dsp.window.close())
 -- mata o processo da janela que você clicar, para app travado (dots-hyprland)
 bind("SUPER + CTRL + ALT + Q", "Window: kill the clicked window (frozen app)", "hyprctl kill")
 -- fecha as janelas do workspace em foco (Omarchy fecha as de todos). P3
+-- Com um especial aberto, fecha as dele, que são as que estão na tela, e não
+-- as do workspace escondido embaixo (F.focused_workspace).
 -- A janela fixada (pop-out do SUPER+P) fica: ela passa para cada workspace que
 -- ganha o foco (Monitor.cpp do Hyprland 0.57), mas não é dele.
 bind("SUPER + CTRL + Q", "Window: close all on this workspace", function()
-	local ws = hl.get_active_workspace()
+	local ws = F.focused_workspace()
 	if not ws then
 		return
 	end
