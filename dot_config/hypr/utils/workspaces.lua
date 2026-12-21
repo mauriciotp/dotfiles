@@ -3,20 +3,20 @@
 --
 -- Cada tela configurada em variables.lua (screens) ganha um bloco de 10, na
 -- ordem de screens.order. O bloco não muda quando a tela desliga:
---   sem o QHD no variables.lua   monitor 1–10, TV 11–20
---   com o QHD no variables.lua   QHD 1–10, monitor 11–20, TV 21–30
+--   sem o QHD no variables.lua   vertical 1–10, TV 11–20
+--   com o QHD no variables.lua   QHD 1–10, vertical 11–20, TV 21–30
 -- A barra mostra 1–10 em todas (o nome do workspace é o número da tecla); os
 -- primeiros (persistent_workspaces no variables.lua, 1–5) aparecem sempre,
 -- mesmo vazios.
 -- O SUPER+número vai ao número da tela em foco. As janelas abrem no workspace
--- atual; só os jogos e o ES-DE têm número, o 10 da tela (hyprland/apps/games.lua).
+-- atual; só os jogos têm número, o 10 da tela (hyprland/apps/games.lua).
 --
 -- Quando uma tela desliga (a TV pelo SUPER+ALT+O), o Hyprland passa os
 -- workspaces dela para outra tela. Os que têm janelas ganham os próximos
 -- números livres dessa tela, depois dos que ela já usa (o 3 da TV vira o 6 do
 -- QHD), e voltam ao número antigo quando ela religa (Omarchy, merge e restore).
 -- Sem número livre, ficam como "TV 3" e voltam do mesmo jeito. Quando o bloco de uma
--- tela muda (o QHD chegou e o monitor passou de 1–10 a 11–20), os workspaces
+-- tela muda (o QHD chegou e o vertical passou de 1–10 a 11–20), os workspaces
 -- dela mudam de número junto, com as janelas.
 -- Fixo pela configuração, e não pelas telas ligadas: o DP-2 pisca ao sair do
 -- repouso, e um bloco que dependesse disso trocaria a TV de lugar no meio.
@@ -671,6 +671,7 @@ local function screen_at(dir)
 	if m and not (active and m.name == active.name) then
 		return m
 	end
+	return nil
 end
 
 --- Workspace em foco para a tela da direção, no mesmo número
@@ -695,9 +696,17 @@ end
 
 ---@alias ScreenRole "tv"|"monitor"|"here"
 
+--- A tela é a TV (screens.tv no variables.lua)?
+---@param m HL.Monitor
+---@return boolean
+local function is_tv(m)
+	return m.name == screens.tv
+end
+
 --- Tela de um papel, para os scripts (steam-bigpicture):
 ---   "tv"       a TV (precisa estar ligada)
----   "monitor"  a tela em foco, se não for a TV; senão a primeira ligada que não é a TV
+---   "monitor"  a tela em foco, se não for a TV; senão a primeira ligada que
+---              não é a TV; com só a TV ligada, a TV
 ---   "here"     a tela em foco
 ---@param role ScreenRole
 ---@return HL.Monitor?
@@ -707,18 +716,18 @@ function W.target(role)
 		return active
 	end
 	if role == "tv" then
-		for _, block in ipairs(W.blocks()) do
-			if block.key == "tv" then
+		for _, block in ipairs(active_blocks(W.blocks())) do
+			if is_tv(block.monitor) then
 				return block.monitor
 			end
 		end
 		return nil
 	end
-	if active and active.name ~= screens.tv then
+	if active and not is_tv(active) then
 		return active
 	end
 	for _, block in ipairs(active_blocks(W.blocks())) do
-		if block.key ~= "tv" then
+		if not is_tv(block.monitor) then
 			return block.monitor
 		end
 	end
