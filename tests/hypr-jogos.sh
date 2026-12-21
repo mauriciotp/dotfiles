@@ -266,12 +266,25 @@ scenario_launchers() {
     close com.teste.gamelauncher
 }
 
+# Regex inválida numa regra (um erro de digitação no catálogo): o Hyprland não
+# acusa no configerrors nem no --verify-config; a regra só nunca casa
+# (RegexMatchEngine.cpp do Hyprland 0.57: a RE2 não é conferida). O único
+# sinal é a linha do re2 na saída do processo. No fim, para pegar também as do
+# reload
+scenario_regexes() {
+    echo "Rule regexes"
+    local bad
+    bad=$(grep -o "Error parsing '[^']*'" "${WORK}/hyprland.out" | sort -u | paste -sd ' ')
+    check "every rule regex compiles" "${bad}" ""
+}
+
 main() {
     start_hyprland
     scenario_classes
     scenario_steam_native
     scenario_screen_off
     scenario_launchers
+    scenario_regexes
     echo
     echo "${PASSES} passed, ${FAILS} failed"
     ((FAILS == 0))
