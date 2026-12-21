@@ -96,8 +96,11 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │   │   ├── animations/      conjuntos de animação (smooth, caelestia, omarchy,
 │   │   │   │                    spring, macos, snappy); o ativo se escolhe em
 │   │   │   │                    `animations` no variables.lua
+│   │   │   ├── games/           jogos e launchers: catalog.lua (quem é jogo, quem não é,
+│   │   │   │                    quem é launcher; só dados) e a lógica que o lê: rules,
+│   │   │   │                    placement (onde ficam), process (nativos da Steam), cursor
 │   │   │   └── apps/            o que é de um app só, inclusive as listas de tag dele
-│   │   │                        (jogos, Steam, Discord, Bitwarden, Obsidian, PiP, Noctalia, console)
+│   │   │                        (Steam, Battle.net, Discord, Bitwarden, Obsidian, PiP, Noctalia, console)
 │   │   └── utils/               functions.lua (bind, run, window, tags) e
 │   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20) e
 │   │                            layouts.lua (dwindle ou scrolling por workspace, salvo)
@@ -253,16 +256,26 @@ Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra
   Para tirar uma janela do especial e pô-la no workspace normal: **SUPER+SHIFT+S**.
 - **Discord (SUPER+SHIFT+D) e Obsidian (SUPER+SHIFT+O)** são janelas normais: a tecla abre o app ou vai até a janela dele, onde ela estiver (`launch-or-focus`).
 - **A TV começa desligada no Hyprland** porque, em espera, ela continua "conectada" pelo HDMI. **SUPER+ALT+O** (`tv-toggle`) a liga e desliga; ela é uma tela como as outras. Ao desligar, os workspaces dela com janelas viram os próximos números livres do monitor, depois dos que ele já usa (o 3 da TV vira o 6), e voltam ao número antigo quando ela religa (Omarchy). Sem número livre (1 a 9 ocupados), ficam como "TV 3" e voltam do mesmo jeito. Um reload da config não a desliga.
-- **Launchers e jogos, um modelo só** (`hypr/hyprland/apps/launchers.lua`, plano de 2026-12-18 no vault):
+- **Launchers e jogos, um modelo só** (`hypr/hyprland/games/placement.lua`, plano de 2026-12-18 no vault):
 
   | Papel | Quem | Onde fica |
   |---|---|---|
   | **launcher** | Big Picture, ES-DE, a janela do gamescope (tag `launcher`) | onde abriu, em tela cheia; aberto ou movido para o 10, vai para o 9 da mesma tela |
   | **jogo** | tudo com a tag `game` que não é launcher | sozinho no 10 da tela do launcher usado por último; sem launcher, no 10 da tela em foco |
 
-  Duas regras valem para todos: quando o 10 que está à mostra fica vazio (fecha a última janela dele, jogo ou não: no Lichii, a última costuma ser uma janela auxiliar), o foco volta ao launcher usado por último naquela tela, de novo em tela cheia (com o 10 fora da tela, nada acontece); quando um launcher fecha e há outro no mesmo workspace (o ES-DE aberto pelo Big Picture fica por cima dele), esse ganha o foco e a tela cheia. Fechar o ES-DE aberto pelo menu não leva o foco ao Big Picture de outro workspace. **Frontend ou emulador novo:** a classe dele na lista da tag `launcher` (`apps/launchers.lua`) ou na da tag `game` (`apps/games.lua`); nada mais.
+  Duas regras valem para todos: quando o 10 que está à mostra fica vazio (fecha a última janela dele, jogo ou não: no Lichii, a última costuma ser uma janela auxiliar), o foco volta ao launcher usado por último naquela tela, de novo em tela cheia (com o 10 fora da tela, nada acontece); quando um launcher fecha e há outro no mesmo workspace (o ES-DE aberto pelo Big Picture fica por cima dele), esse ganha o foco e a tela cheia. Fechar o ES-DE aberto pelo menu não leva o foco ao Big Picture de outro workspace. **Frontend ou emulador novo:** veja "Como incluir um app novo", logo abaixo.
 - **Jogos** abrem **no 10 da tela** (SUPER+0), um workspace só deles: no QHD o 10, na TV o 10 dela (id 30). Com um **launcher aberto**, vão para o 10 da tela dele, para não tirar a tela cheia dele. SUPER+SHIFT+0 leva qualquer janela ao 10 à mão. Eles ganham VRR (taxa de atualização variável), permissão de tearing e tela que não apaga. O VRR (e o direct scanout) só vale para quem é reconhecido como jogo já na abertura: as classes da lista (o Lichii entre elas: o VRR só liga em tela cheia, com o jogo rodando). Os nativos da Steam, reconhecidos depois, ficam sem ele. Em tela cheia, o mouse não sai da tela do jogo (menos no gamescope).
-- **Quem é jogo:** as regras ficam em `hypr/hyprland/apps/games.lua`, no padrão de tags (formato do CachyOS): a lista de classes da tag `game` (`steam_app_*`, `steam_proton` (Proton aberto por outro launcher), `gamescope`, `*.exe`, recomps, Lichii) e as janelas que se declaram jogo pelo Wayland (content-type `game`). Pela classe, e não pelo título, que muda entre versões dos apps. Os jogos nativos de Linux da Steam, que mantêm a classe própria, são reconhecidos pelo `SteamGameId` do processo (ideia do Omarchy), fora os atalhos não-Steam como o ES-DE; vão para o 10 (o da tela do launcher, se há um aberto) e ganham a tag já ou, se abrem pequenos, quando entram em tela cheia. Instaladores, atualizadores, launchers de loja (Battle.net, inclusive pela Steam, EA, Ubisoft, GOG, Rockstar) e as ferramentas do próprio Wine (`winecfg`, `regedit` etc., que o Heroic abre) não contam como jogo. O launcher do Battle.net pela Steam flutua e ignora o pedido de tela cheia, e o instalador dele fica sem borda (Omarchy).
+- **Quem é jogo:** o catálogo `hypr/hyprland/games/catalog.lua`, que o `games/rules.lua` transforma em regras no padrão de tags (formato do CachyOS): a lista de classes da tag `game` (`steam_app_*`, `steam_proton` (Proton aberto por outro launcher), `gamescope`, `*.exe`, recomps, Lichii) e as janelas que se declaram jogo pelo Wayland (content-type `game`). Pela classe, e não pelo título, que muda entre versões dos apps. Os jogos nativos de Linux da Steam, que mantêm a classe própria, são reconhecidos pelo `SteamGameId` do processo (ideia do Omarchy), fora os atalhos não-Steam como o ES-DE; vão para o 10 (o da tela do launcher, se há um aberto) e ganham a tag já ou, se abrem pequenos, quando entram em tela cheia. Instaladores, atualizadores, launchers de loja (Battle.net, inclusive pela Steam, EA, Ubisoft, GOG, Rockstar) e as ferramentas do próprio Wine (`winecfg`, `regedit` etc., que o Heroic abre) não contam como jogo. O launcher do Battle.net pela Steam flutua e ignora o pedido de tela cheia, e o instalador dele fica sem borda (Omarchy; `apps/battlenet.lua`).
+- **Como incluir um app novo:** só no `hypr/hyprland/games/catalog.lua`, com a classe que o `hyprctl clients` mostra (regex, a classe inteira, diferencia maiúsculas):
+
+  | O app é | Lista do catálogo | Exemplo |
+  |---|---|---|
+  | um jogo ou emulador (vai para o 10, VRR, tela que não apaga) | `games` | `"^dev\\.magicbean\\.Longshot$"` |
+  | um jogo cujo launcher tem a mesma classe | `games`, com o título do jogo | `{ class = "^mkw-recomp$", title = "^MKW Recomp$" }` |
+  | um `.exe` que não é jogo (instalador, loja) | `not_games` | `"(?i)^eadesktop\\.exe$"` |
+  | um frontend navegado pelo controle (fica em tela cheia, no 9 se for para o 10) | `launchers` | `"^es-de$"` |
+
+  Depois, `chezmoi apply ~/.config/hypr` e, para conferir, `chezmoi cd` e `tests/hypr-jogos.sh` (num Hyprland aninhado, sem tocar na sessão). Jogos da Steam, nativos ou pelo Proton, e os do Heroic já são reconhecidos sem nada aqui.
 - **Gamescope:** ganha os efeitos de jogo, mas é um launcher e não fica no 10. O Hyprland só enxerga a janela dele; a Steam, o ES-DE e os jogos lá dentro são do gamescope, e nenhuma regra daqui chega a eles. O do `steam-bigpicture` vai para o workspace que a tela pedida mostra, mesmo que o foco tenha mudado de tela enquanto ele abria (recado do script pelo `hyprctl eval`, com o nome da classe, lido no evento dos launchers). Quem desenha o cursor é o Hyprland, e o gamescope aninhado não o esconde.
 - **Cursor:** com um jogo (tag `game`) ou um launcher (o gamescope, o ES-DE, o Big Picture) em foco, o cursor some depois de 3 s parado e volta ao mexer o mouse. Num jogo jogado com o controle, nada mexe o mouse e o cursor ficaria em cima da tela. Fora dessas janelas, ele nunca some.
 - **Steam:** as janelas nascem flutuando (`apps/steam.lua`, como no Omarchy), e o Big Picture é um launcher: fica em tela cheia no workspace onde abriu; aberto ou movido para o 10, o dos jogos, vai para o 9 da mesma tela, para o jogo não tomar a tela cheia dele. Com um jogo aberto, a Steam do desktop aparece pela overlay (Shift+Tab) ou trocando de workspace.
@@ -500,7 +513,7 @@ O ES-DE (`emulationstation-de`, do AUR) lista os jogos de todas as plataformas e
 
 O jogo abre com `lichii.AppImage -f -g <jogo>` (tela cheia, direto no jogo); o gamemode vem do próprio Lichii, só no jogo, não no ES-DE. O resto da config do ES-DE (`~/ES-DE/settings/es_settings.xml`, listas de jogos, imagens baixadas) é escrito pelo próprio ES-DE e fica fora do repositório.
 
-**Workspaces, como um console** (`hyprland/apps/launchers.lua` e `games.lua`): o ES-DE é um launcher, como o Big Picture. Abre em tela cheia no workspace em que você está (no 10, vai para o 9); aberto pelo Big Picture, fica por cima dele, no mesmo workspace. O jogo do Lichii abre no 10 da tela do ES-DE, mesmo com o foco na outra tela; ao fechar o Lichii, o foco volta ao ES-DE, de novo em tela cheia (parar o jogo sem fechar, em Emulation → Stop, deixa você na biblioteca do Lichii: o ES-DE fica preto até o Lichii fechar), e ao fechar o ES-DE aberto pelo Big Picture, ao Big Picture. No Big Picture do gamescope nada disso entra: o ES-DE e o jogo rodam dentro do gamescope, que fica onde abriu.
+**Workspaces, como um console** (`hyprland/games/placement.lua`): o ES-DE é um launcher, como o Big Picture. Abre em tela cheia no workspace em que você está (no 10, vai para o 9); aberto pelo Big Picture, fica por cima dele, no mesmo workspace. O jogo do Lichii abre no 10 da tela do ES-DE, mesmo com o foco na outra tela; ao fechar o Lichii, o foco volta ao ES-DE, de novo em tela cheia (parar o jogo sem fechar, em Emulation → Stop, deixa você na biblioteca do Lichii: o ES-DE fica preto até o Lichii fechar), e ao fechar o ES-DE aberto pelo Big Picture, ao Big Picture. No Big Picture do gamescope nada disso entra: o ES-DE e o jogo rodam dentro do gamescope, que fica onde abriu.
 
 **Abrir pela Steam** (controle pelo Steam Input, e a Steam desliga as teclas falsas do controle):
 1. Steam → **Adicionar um jogo** → **Adicionar um jogo não-Steam** → marque **ES-DE**.
@@ -581,7 +594,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` n
 **Um recomp novo:**
 1. Baixe o builder só da página de releases do projeto e confira o `sha256`.
 2. Monte o jogo em `/mnt/games/recomps/<project>`.
-3. Descubra a classe da janela (`hyprctl clients` com o jogo aberto) e acrescente na lista da tag `game` em `hypr/hyprland/apps/games.lua`.
+3. Descubra a classe da janela (`hyprctl clients` com o jogo aberto) e acrescente na lista `games` de `hypr/hyprland/games/catalog.lua`.
 4. Copie o `.desktop.tmpl` do Longshot em `private_dot_local/private_share/applications/`, com o nome `<classe>.desktop.tmpl`, e troque os caminhos. O padrão do `Exec` é `gamemoderun <AppImage> --play`. Valide com `desktop-file-validate`.
 5. Se o jogo foi montado em outro lugar: com ele fechado, `mv` da pasta para `/mnt/games/recomps/<project>`, e troque o caminho na configuração do builder e na entrada que o builder criou.
 
