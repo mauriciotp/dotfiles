@@ -49,6 +49,47 @@ function F.on_active_window(fn)
 	end
 end
 
+--- A janela usada por último entre as da lista que passam no teste. O
+--- focus_history_id é a posição no histórico de foco (0 é a janela em foco);
+--- quem nunca teve foco fica por último. Usada pela volta ao launcher
+--- (hyprland/games/placement.lua) e pelas teclas de mídia do YouTube
+--- (hyprland/keybinds.lua)
+---@param windows HL.Window[]
+---@param pred? fun(w: HL.Window): boolean
+---@return HL.Window?
+function F.most_recent(windows, pred)
+	local best, best_rank
+	for _, w in ipairs(windows) do
+		if not pred or pred(w) then
+			local id = w.focus_history_id
+			local rank = (id and id >= 0) and id or math.huge
+			if not best or rank < best_rank then
+				best, best_rank = w, rank
+			end
+		end
+	end
+	return best
+end
+
+--- Conteúdo de /proc/<pid>/<arquivo> (comm, environ), ou nil se o processo
+--- já saiu. Só para callbacks de abertura de janela de um app (a leitura é
+--- rápida, mas fica dentro do limite de tempo do evento)
+---@param pid? integer
+---@param name string
+---@return string?
+function F.proc_read(pid, name)
+	if not pid or pid <= 0 then
+		return nil
+	end
+	local file = io.open("/proc/" .. pid .. "/" .. name, "rb")
+	if not file then
+		return nil
+	end
+	local content = file:read("a")
+	file:close()
+	return content
+end
+
 --- O workspace em foco: o especial aberto na tela em foco (ele fica por cima e
 --- tem o foco), senão o normal. O hl.get_active_workspace devolve sempre o
 --- normal, mesmo com um especial aberto (LuaBindingsQuery.cpp do 0.57)

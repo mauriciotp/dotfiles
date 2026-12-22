@@ -59,15 +59,14 @@ local function game_sized(w)
 	return w.size.x >= width / 2 and w.size.y >= height / 2
 end
 
----@param pid integer
+---@param pid? integer
 ---@return boolean
 local function steam_store_game(pid)
-	local f = pid and pid > 0 and io.open("/proc/" .. pid .. "/environ", "rb")
-	if not f then
+	local environ = F.proc_read(pid, "environ")
+	if not environ then
 		return false
 	end
-	local env = "\0" .. (f:read("a") or "")
-	f:close()
+	local env = "\0" .. environ
 	local id = env:match("%zSteamGameId=(%d+)%z")
 	return id ~= nil and #id <= 10 and tonumber(id) > 0 and tonumber(id) < 2 ^ 32
 end

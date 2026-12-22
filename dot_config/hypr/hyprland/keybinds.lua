@@ -587,19 +587,13 @@ for _, class in ipairs(vars.apps.youtube.classes) do
 end
 local YOUTUBE_VIDEO_TITLE = "- YouTube"
 
+--- A janela com um vídeo do YouTube usada por último (F.most_recent)
+---@return HL.Window?
 local function youtube_window()
-	local best, best_id
-	for _, w in ipairs(hl.get_windows() or {}) do
-		local title = w.title or ""
-		local youtube_capable = F.has_tag(w, "browser") or YOUTUBE_APP_CLASSES[w.class or ""]
-		if youtube_capable and title:find(YOUTUBE_VIDEO_TITLE, 1, true) then
-			local id = (w.focus_history_id and w.focus_history_id >= 0) and w.focus_history_id or math.huge
-			if not best or id < best_id then
-				best, best_id = w, id
-			end
-		end
-	end
-	return best
+	return F.most_recent(hl.get_windows() or {}, function(w)
+		local youtube_capable = F.has_tag(w, "browser") or YOUTUBE_APP_CLASSES[w.class or ""] == true
+		return youtube_capable and (w.title or ""):find(YOUTUBE_VIDEO_TITLE, 1, true) ~= nil
+	end)
 end
 --- Manda a tecla ao YouTube, se houver; senão, roda o comando
 ---@param key string tecla do YouTube ("k", "Left", "Right")

@@ -271,27 +271,14 @@ end)
 --      Picture de outro workspace
 -- Testadas num Hyprland aninhado (2026-12-18).
 
---- Quanto menor, mais recente: o focus_history_id é a posição no histórico de
---- foco (0 é a janela em foco); quem nunca teve foco fica por último
----@param w HL.Window
----@return number
-local function recency(w)
-	local id = w.focus_history_id
-	return (id and id >= 0) and id or math.huge
-end
-
---- O launcher usado por último: na tela dada, ou em qualquer uma
+--- O launcher usado por último (F.most_recent): na tela dada, ou em qualquer uma
 ---@param screen? string o nome da tela (monitor.name)
 ---@return HL.Window?
 function M.last_used(screen)
-	local best
-	for _, w in ipairs(hl.get_windows() or {}) do
+	return F.most_recent(hl.get_windows() or {}, function(w)
 		local here = not screen or (w.monitor ~= nil and w.monitor.name == screen)
-		if here and M.is_launcher(w) and (not best or recency(w) < recency(best)) then
-			best = w
-		end
-	end
-	return best
+		return here and M.is_launcher(w)
+	end)
 end
 
 --- Foco no launcher, de novo em tela cheia
@@ -315,19 +302,15 @@ local function back_from_game(screen)
 end
 
 --- Outra janela no workspace, que não a de endereço except (e que passa no
---- teste, se há um), a usada por último
+--- teste, se há um), a usada por último (F.most_recent)
 ---@param workspace integer
 ---@param except string
 ---@param pred? fun(w: HL.Window): boolean
 ---@return HL.Window?
 local function other_on(workspace, except, pred)
-	local best
-	for _, w in ipairs(hl.get_workspace_windows(tostring(workspace)) or {}) do
-		if w.address ~= except and (not pred or pred(w)) and (not best or recency(w) < recency(best)) then
-			best = w
-		end
-	end
-	return best
+	return F.most_recent(hl.get_workspace_windows(tostring(workspace)) or {}, function(w)
+		return w.address ~= except and (not pred or pred(w))
+	end)
 end
 
 -- O destroy é o momento certo (a janela já saiu da tela), mas ali ela vem sem

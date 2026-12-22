@@ -37,13 +37,8 @@ local MAIN_PROCESS = "steamwebhelper"
 ---@param pid? integer
 ---@return string? o nome do processo (/proc/<pid>/comm)
 local function process_name(pid)
-	local f = pid and pid > 0 and io.open("/proc/" .. pid .. "/comm", "r")
-	if not f then
-		return nil
-	end
-	local name = f:read("l")
-	f:close()
-	return name
+	local comm = F.proc_read(pid, "comm")
+	return comm and comm:match("^[^\n]*")
 end
 
 -- Antes do evento do Big Picture (mais abaixo): a principal aberta direto no
