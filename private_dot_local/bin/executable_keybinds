@@ -34,8 +34,11 @@ list_binds() {
         "mouse:272": "LeftClick", "mouse:273": "RightClick", "mouse:275": "SideButton",
         "mouse_down": "Wheel↓", "mouse_up": "Wheel↑"
     }[.] // (if startswith("XF86Audio") then "Media" + ltrimstr("XF86Audio") else ascii_upcase end);
+    # Atalho por posição (code:49 no keybinds.lua) chega com key vazio e só o
+    # keycode: o símbolo da tecla nessa posição, ou "code:N" se não estiver aqui
+    def codename: {"49": "`"}[tostring] // "code:\(.)";
     [.[] | select(.has_description)
-        | ((mods(.modmask) + [.key | keyname]) | join("+")) as $k
+        | ((mods(.modmask) + [if .key == "" then (.keycode | codename) else (.key | keyname) end]) | join("+")) as $k
         # "Categoria: ação" vira duas colunas (convenção do keybinds.lua)
         | (.description | capture("^(?<cat>[^:]+): (?<act>.*)$") // {cat: "Other", act: .description}) as $d
         | {cat: $d.cat, act: $d.act, keys: $k}]
