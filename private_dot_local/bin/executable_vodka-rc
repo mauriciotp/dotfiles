@@ -13,9 +13,10 @@
 # Card budget: o Vodka não enxerga uns 2 GB de VRAM (DLSS frame generation e
 # Ray Reconstruction, vkd3d, driver). Sem um teto, ele enche a placa e o
 # Hyprland trava sem conseguir alocar ("Failed to allocate NVKMS memory").
-# 13500 MB numa placa de 16 GB deixa essa folga com a saída em 4K na TV: medido em
-# 2026-12-21, com 13000 a placa ficou em ~14,2 GB (pico de 14,4; 1,9 GB livres)
-# (a frame generation e os buffers do DLSS crescem com a resolução de saída).
+# 13000 MB numa placa de 16 GB deixa essa folga com a saída em 4K na TV. Mais
+# que isso não ajuda: medido em 2026-12-21, com 13500 o jogo cresceu até o teto
+# em ~10 min (o pool de texturas cresce sozinho, issue #4053) e a placa passou
+# de 15,3 GB.
 #
 # Enquanto o jogo roda, um vigia lê o log do kernel e fecha o vodka.exe na
 # primeira falha de alocação ou Xid da NVIDIA: há alguns segundos entre o
@@ -55,7 +56,7 @@ watch_kernel() {
 }
 
 main() {
-    local console=series-x budget=13500 mode=play
+    local console=series-x budget=13000 mode=play
     while (($#)); do
         case $1 in
             --console)
@@ -99,6 +100,9 @@ main() {
     export LARP_COPY_SLAB_BUDGET=1
     # Nos menus, só o Super Resolution (sem os 650 MB do Ray Reconstruction)
     export LARP_RR_MENU_PLAIN=1
+    # Posições do ray tracing: o padrão reserva 512 MB e o jogo usa ~120-260 MB
+    # (log de 2026-12-21; issue #5207); o resto vai para as texturas
+    export LARP_RT_POSITIONS_MB="${LARP_RT_POSITIONS_MB:-320}"
     # Com a frame generation do DLSS ligada no F10, o frame pacing novo impede
     # que os quadros gerados apareçam (issue #4946): desliga o pacing só aí
     local fg
