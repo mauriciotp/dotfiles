@@ -41,7 +41,8 @@ local anim = 0 -- 1 → 0
 
 local render
 
--- "Rosé Pine" → "rose-pine": o nome da pasta, como no print
+-- "Rosé Pine" → "rose-pine": o nome da pasta, como no print. A mesma regra
+-- está no slug() do provider.luau (o nome do ícone): mudar nos dois
 local function label(name)
   return (name:lower():gsub("é", "e"):gsub(" ", "-"))
 end

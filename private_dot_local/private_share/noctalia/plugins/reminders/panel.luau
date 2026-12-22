@@ -20,7 +20,6 @@ local RADIUS = 12
 local list = noctalia.state.get("reminders.list") or {}
 local step = "minutes" -- "minutes" → "message"
 local minutes = 0
-local text = ""
 local problem = ""
 -- O ui.input é "não controlado" (o value só vale quando o campo é criado):
 -- chave nova a cada abertura e a cada passo, para o campo nascer vazio e com
@@ -55,8 +54,8 @@ local function pending()
   return out
 end
 
-function onInputChange(value)
-  text = value
+-- só tira o erro ao digitar; o texto chega inteiro no onInputSubmit
+function onInputChange(_value)
   if problem ~= "" then
     problem = ""
     render()
@@ -64,7 +63,7 @@ function onInputChange(value)
 end
 
 function onInputSubmit(value)
-  local input = (if type(value) == "string" then value else text):match("^%s*(.-)%s*$")
+  local input = value:match("^%s*(.-)%s*$")
   if step == "minutes" then
     if input == "" then
       panel.close()
@@ -78,7 +77,6 @@ function onInputSubmit(value)
     end
     minutes = n
     step = "message"
-    text = ""
     render()
     return
   end
@@ -195,7 +193,6 @@ function onOpen(_context)
   opened += 1
   step = "minutes"
   minutes = 0
-  text = ""
   problem = ""
   -- "in 12 min" anda enquanto o painel está aberto: update() a cada segundo,
   -- só com ele aberto (o host para o tique ao fechar). A chave do campo não

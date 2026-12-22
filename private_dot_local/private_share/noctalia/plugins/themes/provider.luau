@@ -1,3 +1,4 @@
+--!nonstrict
 -- Seletor de temas: cada linha tem um ícone com a paleta do tema (fundo e, em
 -- volta, vermelho, amarelo, verde, azul e roxo do terminal). A lista, o "current"
 -- e a contagem de papéis de parede vêm do `theme-set` sem argumento; escolher

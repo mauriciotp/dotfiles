@@ -1,3 +1,4 @@
+--!nonstrict
 -- Paletas dos temas embutidos do Noctalia 5.6, compartilhadas pelo provedor
 -- do launcher (provider.luau) e pelo painel de temas (themes.luau). O Noctalia
 -- só informa as cores do tema ativo, então elas ficam aqui: as cores do
