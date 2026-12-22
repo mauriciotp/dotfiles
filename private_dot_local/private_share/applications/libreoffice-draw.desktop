@@ -1,8 +1,0 @@
-# Esconde do launcher o "LibreOffice Draw", que vem com um pacote instalado por outro
-# (lista do Omarchy, default/omarchy/launcher.hides). Este arquivo tem
-# prioridade sobre o de /usr/share/applications; o pacote continua instalado
-[Desktop Entry]
-Type=Application
-Name=LibreOffice Draw
-Exec=true
-Hidden=true
