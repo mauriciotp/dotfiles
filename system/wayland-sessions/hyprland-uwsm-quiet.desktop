@@ -5,7 +5,7 @@
 # o primeiro quadro do Hyprland. Com ele, vai para o journal:
 #   journalctl --user -b -t hyprland-session
 # Ideia do Omarchy (default/splash/login-session). Não vai para ~: instala com
-# sudo em /usr/local/share/wayland-sessions/ (README, seção 10 da instalação),
+# sudo em /usr/local/share/wayland-sessions/ (manual/06-bloqueio-e-login.md),
 # que o greeter lê junto com /usr/share. A sessão do pacote continua no menu
 # do greeter, como reserva.
 [Desktop Entry]

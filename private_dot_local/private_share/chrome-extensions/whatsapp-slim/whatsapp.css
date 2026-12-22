@@ -1,6 +1,6 @@
 /* WhatsApp Slim, do Omarchy (default/chromium/extensions/whatsapp-slim,
  * commit de854d3, licença MIT), sem mudanças no CSS. Carregada uma vez no
- * Chrome pelo chrome://extensions (veja o README). */
+ * Chrome pelo chrome://extensions (veja manual/09-scripts.md). */
 
 /* Collapse WhatsApp Web's chat list to a Signal-style avatar rail when the
  * window is too narrow to show both the full list and the conversation.

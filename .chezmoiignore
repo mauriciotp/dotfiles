@@ -9,5 +9,5 @@ docs/
 # Testes (tests/hypr-jogos.sh): rodam da fonte, não vão para ~
 tests/
 
-# Configs de sistema (fora de ~): instaladas à mão, com sudo (README, seção 10 da instalação)
+# Configs de sistema (fora de ~): instaladas à mão, com sudo (manual/06-bloqueio-e-login.md)
 system/

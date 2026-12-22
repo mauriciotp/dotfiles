@@ -1,7 +1,7 @@
 {{- $app := joinPath .chezmoi.homeDir "Applications/bruno.AppImage" -}}
 # Bruno (cliente de APIs) pelo menu de apps. O AppImage fica fora do chezmoi, em
 # ~/Applications/bruno.AppImage, com nome fixo: para atualizar, baixe a versão
-# nova por cima desse arquivo. Ícone extraído do AppImage (README, Bruno).
+# nova por cima desse arquivo. Ícone extraído do AppImage (manual/08-apps.md, Bruno).
 # - fuse2: o AppImage do Bruno usa o runtime antigo, que precisa da libfuse.so.2.
 # - Wayland, o padrão do Electron: o Bruno 4.4.0 (Electron 43) abre e funciona
 #   (testado em 2026-12-18). O aviso "'--ozone-platform=wayland' is not

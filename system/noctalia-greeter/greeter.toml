@@ -1,6 +1,6 @@
 # Noctalia Greeter (greetd): a tela de login antes da sessão. Instalado em
 # /var/lib/noctalia-greeter/greeter.toml, dono greeter:greeter (passo a passo no
-# README, seção 10 da instalação). Opções conferidas na versão 1.7.1
+# manual/06-bloqueio-e-login.md). Opções conferidas na versão 1.7.1
 # (examples/greeter.toml e docs/user/ do noctalia-dev/noctalia-greeter).
 #
 # Mesma família da tela de bloqueio: papel de parede borrado com véu na cor do
@@ -55,7 +55,7 @@ tint = 0.45
 # aqui, o monitor ficava com o papel de parede nítido e a hora ilegível.
 # Cuidado: ela também precisa da entrada do mesmo monitor no sync.toml (é de lá
 # que vem o path). Sem essa, o greeter fica sem papel de parede, em vez de usar
-# o geral. Ela só existe depois de um wallpaper-set (README, seção 10)
+# o geral. Ela só existe depois de um wallpaper-set (manual/06-bloqueio-e-login.md)
 [appearance.wallpapers.DP-2]
 blur = 0.3
 tint = 0.45

@@ -1,6 +1,6 @@
 -- Catálogo dos jogos: quem é jogo, quem não é e quem é launcher. É o único
 -- arquivo a editar para incluir um app; o resto da pasta games/ lê daqui e
--- não muda (README, "Jogos": como incluir um app novo).
+-- não muda (manual/07-jogos.md: como incluir um app novo).
 --
 -- Cada item é a classe da janela, exatamente como o hyprctl clients mostra,
 -- em regex RE2 (a regra casa a classe inteira; diferencia maiúsculas), ou uma

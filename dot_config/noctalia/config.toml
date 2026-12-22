@@ -251,7 +251,7 @@ provider_antigravity = "off"
 # Noctalia Greeter (tela de login): copia o papel de parede e as cores para o
 # greeter a cada troca de tema (theme-set). Ignorado sem o greeter instalado;
 # a permissão sem senha vem do "noctalia-greeter passwordless-sync enable"
-# (README, seção 10 da instalação)
+# (manual/06-bloqueio-e-login.md)
 [shell.greeter_sync]
 auto_sync = true
 

@@ -3,7 +3,7 @@
 // (~/.local/bin/chrome-ytdlp-host, registrado em
 // ~/.config/google-chrome/NativeMessagingHosts). O "key" do manifest fixa o ID
 // da extensão (dedjgknigfeelejglamclffonmophnfl), que o registro autoriza.
-// Carregada uma vez no Chrome pelo chrome://extensions (veja o README).
+// Carregada uma vez no Chrome pelo chrome://extensions (veja manual/09-scripts.md).
 
 function sendUrl(url) {
   if (!url || !/^https?:/i.test(url)) return;
