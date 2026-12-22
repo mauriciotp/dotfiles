@@ -1,5 +1,7 @@
 # Arquivos do repositório que não vão para ~
 README.md
+manual/
+docs/
 
 # Formato dos plugins do Noctalia: só para o StyLua na fonte, não é um plugin
 .local/share/noctalia/plugins/stylua.toml
