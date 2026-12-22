@@ -522,10 +522,15 @@ render = function()
   }))
 end
 
--- Colunas para a tela em foco: duas se o painel não cabe nela (ver o topo)
+-- Colunas para a tela em foco: duas se o painel não cabe nela (ver o topo).
+-- O nome vem do focusedOutputName(), que acompanha o foco; o campo focused do
+-- outputs() não serve: ele só é refeito quando uma tela entra ou sai
+-- (application_services.cpp do Noctalia 5.8, m_syncScriptApiOutputs), e
+-- apontava a tela de antes. A largura, sim, vem do outputs()
 local function columns_for_focused_output()
+  local focused = noctalia.focusedOutputName()
   for _, output in ipairs(noctalia.outputs() or {}) do
-    if output.focused then
+    if output.name == focused then
       return if output.width < PANEL_W then NARROW_COLUMNS else WIDE_COLUMNS
     end
   end
