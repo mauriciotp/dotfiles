@@ -13,7 +13,8 @@
 # Card budget: o Vodka não enxerga uns 2 GB de VRAM (DLSS frame generation e
 # Ray Reconstruction, vkd3d, driver). Sem um teto, ele enche a placa e o
 # Hyprland trava sem conseguir alocar ("Failed to allocate NVKMS memory").
-# 12000 MB numa placa de 16 GB deixa essa folga.
+# 11500 MB numa placa de 16 GB deixa essa folga, já contando a saída em 4K na TV
+# (a frame generation e os buffers do DLSS crescem com a resolução de saída).
 #
 # Enquanto o jogo roda, um vigia lê o log do kernel e fecha o vodka.exe na
 # primeira falha de alocação ou Xid da NVIDIA: há alguns segundos entre o
@@ -53,7 +54,7 @@ watch_kernel() {
 }
 
 main() {
-    local console=series-x budget=12000 mode=play
+    local console=series-x budget=11500 mode=play
     while (($#)); do
         case $1 in
             --console)
