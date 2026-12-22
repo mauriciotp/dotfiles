@@ -39,12 +39,10 @@ end
 -- 10 na abertura (diálogos e launchers do jogo também: são dele); a tag, não:
 -- jogo que fica em janela pequena fica sem ela (limite aceito).
 --
--- Classes do Proton e do Wine (padrão de Lua): ficam de fora mesmo sem a tag
--- game, que os not_games do catálogo tiram dos instaladores e do Battle.net.
--- Sem isto, um instalador aberto pela Steam, com o SteamGameId do
--- jogo, viraria jogo nativo. São as classes do Proton e do Wine da lista
--- games do games/catalog.lua, em padrão de Lua: mudou lá, mude aqui
-local WINE_CLASSES = { "^steam_app_", "^steam_proton$", "%.exe$" }
+-- As janelas do Proton e do Wine (tag wine, games/rules.lua) ficam de fora
+-- mesmo sem a tag game, que os not_games do catálogo tiram dos instaladores e
+-- do Battle.net. Sem isto, um instalador aberto pela Steam, com o SteamGameId
+-- do jogo, viraria jogo nativo.
 
 --- Janela de jogo, e não um diálogo ou launcher pequeno
 ---@param w HL.Window
@@ -83,14 +81,8 @@ local function steam_game_window(w)
 	if F.has_tag(w, "game") or P.is_launcher(w) or F.has_tag(w, "browser") or F.has_tag(w, "terminal") then
 		return false
 	end
-	local class = w.class or ""
-	if class == "steam" then
+	if F.has_tag(w, "wine") or w.class == "steam" then
 		return false
-	end
-	for _, pattern in ipairs(WINE_CLASSES) do
-		if class:find(pattern) then
-			return false
-		end
 	end
 	return steam_store_game(w.pid)
 end

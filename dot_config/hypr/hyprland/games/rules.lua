@@ -1,5 +1,5 @@
--- Regras dos jogos: o catálogo (games/catalog.lua) vira as tags game e
--- launcher, e a definição da tag game diz o que um jogo ganha. Por regra, e
+-- Regras dos jogos: o catálogo (games/catalog.lua) vira as tags game,
+-- launcher e wine, e a definição da tag game diz o que um jogo ganha. Por regra, e
 -- não por evento: a regra vale já na abertura, quando o workspace e o content
 -- (VRR) são decididos (Window.cpp do Hyprland 0.57: as regras estáticas são
 -- lidas antes de qualquer evento da janela), como no CachyOS
@@ -15,7 +15,7 @@ local catalog = require("hyprland.games.catalog")
 
 local M = {}
 
-local GAME, LAUNCHER = "game", "launcher"
+local GAME, LAUNCHER, WINE = "game", "launcher", "wine"
 
 --- Um item do catálogo vira um match: texto é a classe; tabela, o match pronto
 ---@param item string|table
@@ -37,7 +37,13 @@ local function matches(items)
 	return out
 end
 
+-- As classes do Proton e do Wine são jogo também
+F.tagged_rule(GAME, matches(catalog.wine))
 F.tagged_rule(GAME, matches(catalog.games))
+
+-- Sem definição: a tag wine só marca as janelas do Proton e do Wine, para
+-- games/process.lua as pular. Os not_games não a tiram
+F.tagged_rule(WINE, matches(catalog.wine))
 
 -- Os não-jogos tiram a tag que a lista deu: depois dela, antes da definição
 -- (o F.window já entende texto como a classe)

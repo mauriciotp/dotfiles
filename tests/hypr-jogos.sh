@@ -196,12 +196,12 @@ scenario_classes() {
     focus_monitor DP-3
     open com.teste.janela
     open com.teste.exe
-    check "class game gets the rule tag" "$(tags_of com.teste.exe)" "game*"
+    check "class game gets the rule tags" "$(tags_of com.teste.exe)" "game*,wine*"
     check "class game opens on the QHD 10" "$(ws_of com.teste.exe)" 10
     close com.teste.exe
 
     open com.teste.setup.exe
-    check "installer .exe is not a game" "$(tags_of com.teste.setup.exe)" ""
+    check "installer .exe is not a game" "$(tags_of com.teste.setup.exe)" "wine*"
     close com.teste.setup.exe
 }
 
@@ -222,6 +222,13 @@ scenario_steam_native() {
     open com.teste.atalho SteamGameId=14023878694687211520
     check "non-Steam shortcut is not a game" "$(tags_of com.teste.atalho)" ""
     close com.teste.atalho
+
+    # instalador aberto pela Steam: herda o SteamGameId, e a tag wine (que os
+    # not_games não tiram) impede que vire jogo nativo
+    hc dispatch "hl.dsp.focus({ window = 'class:com.teste.janela' })" >/dev/null
+    open com.teste.setup.exe SteamGameId=730
+    check "Steam-launched installer is not a native game" "$(tags_of com.teste.setup.exe)" "wine*"
+    close com.teste.setup.exe
 }
 
 scenario_screen_off() {

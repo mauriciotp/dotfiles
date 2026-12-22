@@ -13,21 +13,25 @@
 -- Steam não entra aqui: é reconhecido pelo SteamGameId (games/process.lua).
 
 return {
-	-- Jogos: ganham a tag game (o 10 da tela, VRR, tela que não apaga; games/rules.lua)
-	games = {
-		-- As três classes do Proton e do Wine (steam_app_, steam_proton, .exe)
-		-- também estão em games/process.lua (WINE_CLASSES), que as tira dos jogos
-		-- nativos da Steam: mudou aqui, mude lá
+	-- Classes do Proton e do Wine: são jogo, como os da lista games (abaixo), e
+	-- ganham também a tag wine, que fica mesmo quando os not_games tiram a game
+	-- (games/rules.lua). Com ela, games/process.lua não toma um instalador
+	-- aberto pela Steam, que herda o SteamGameId, por jogo nativo
+	wine = {
 		-- Proton pela Steam (o launcher do Battle.net sai em not_games)
 		"^steam_app_.*$",
 		-- Proton aberto por outro launcher (Epic, Lutris, Heroic com o Proton da
 		-- Valve): o Proton dá essa classe à janela (Omarchy, #21283)
 		"^steam_proton$",
-		-- é launcher também (launchers, abaixo): ganha os efeitos de jogo, mas fica fora do 10
-		"^gamescope$",
 		-- Proton do Heroic: a classe é o nome do .exe (brothers.exe com o
 		-- GE-Proton, visto em 2026-12-02), e não o steam_proton que o Omarchy cita
 		"^.*\\.exe$",
+	},
+
+	-- Jogos: ganham a tag game (o 10 da tela, VRR, tela que não apaga; games/rules.lua)
+	games = {
+		-- é launcher também (launchers, abaixo): ganha os efeitos de jogo, mas fica fora do 10
+		"^gamescope$",
 		"^dev\\.magicbean\\.Longshot$", -- recomp: Zelda: Ocarina of Time (Longshot)
 		-- Emulador: toda janela do Lichii é jogo desde a abertura, a biblioteca
 		-- também (a tela não apaga com ela aberta; limite aceito em 2026-12-21)
