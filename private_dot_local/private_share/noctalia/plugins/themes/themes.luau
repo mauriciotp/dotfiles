@@ -10,8 +10,9 @@
 -- clique numa linha a seleciona; a busca filtra pelo nome. Esc fecha (o host).
 
 local THEME_SET = noctalia.expandPath("~/.local/bin/theme-set")
--- fundo, vermelho, amarelo, verde, azul, roxo
-local PALETTES = require("./palettes.luau")
+-- fundo, vermelho, amarelo, verde, azul, roxo; e o apelido do tema
+local themes = require("./palettes.luau")
+local PALETTES, slug = themes.palettes, themes.slug
 -- limite para gerar as prévias que faltam (ver o load)
 local THUMBS_TIMEOUT_MS = 60000
 
@@ -40,12 +41,6 @@ local loading = true
 local anim = 0 -- 1 → 0
 
 local render
-
--- "Rosé Pine" → "rose-pine": o nome da pasta, como no print. A mesma regra
--- está no slug() do provider.luau (o nome do ícone): mudar nos dois
-local function label(name)
-  return (name:lower():gsub("é", "e"):gsub(" ", "-"))
-end
 
 local function filter()
   shown = {}
@@ -87,7 +82,7 @@ local function load()
       if name then
         table.insert(all, {
           name = name,
-          label = label(name),
+          label = slug(name), -- o nome da pasta, como no print
           current = cur == "1",
           count = tonumber(count) or 0,
           preview = preview,

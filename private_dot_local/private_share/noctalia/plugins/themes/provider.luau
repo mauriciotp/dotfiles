@@ -4,13 +4,15 @@
 -- e a contagem de papéis de parede vêm do `theme-set` sem argumento; escolher
 -- roda `theme-set <tema>`.
 --
--- As paletas ficam no palettes.luau (compartilhado com o painel de temas).
+-- As paletas e o apelido dos temas ficam no palettes.luau (compartilhado com o
+-- painel de temas).
 -- Tema novo sem paleta lá: ícone padrão.
 
 local THEME_SET = noctalia.expandPath("~/.local/bin/theme-set")
 
 -- fundo, vermelho, amarelo, verde, azul, roxo (palettes.luau)
-local PALETTES = require("./palettes.luau")
+local themes = require("./palettes.luau")
+local PALETTES, slug = themes.palettes, themes.slug
 
 -- Ícone: anel com as 5 cores em fatias e o fundo do tema no meio
 local function svg(p)
@@ -39,11 +41,6 @@ local function svg(p)
   table.insert(parts, string.format('<circle cx="32" cy="32" r="15" fill="%s"/>', p[1]))
   table.insert(parts, "</svg>")
   return table.concat(parts, "\n")
-end
-
--- "Rosé Pine" → "rose-pine": o mesmo apelido do label() do themes.luau
-local function slug(name)
-  return (name:lower():gsub("é", "e"):gsub(" ", "-"))
 end
 
 -- Os SVG vão para a pasta de dados do plugin a cada carga (são pequenos)
