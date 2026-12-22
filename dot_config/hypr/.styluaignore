@@ -1,0 +1,3 @@
+# Só para a fonte do chezmoi (que ignora arquivos com ponto): o gerado pelo
+# Noctalia, em 4 espaços. O dot_styluaignore faz o mesmo no destino
+create_noctalia.lua

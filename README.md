@@ -88,6 +88,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │   ├── dot_luarc.json       o Neovim completa e valida a API hl (Lua 5.5, a do Hyprland 0.57)
 │   │   ├── stylua.toml          formato do código (tabs, 120 colunas), para o StyLua
 │   │   ├── dot_styluaignore     o StyLua pula o noctalia.lua (gerado)
+│   │   ├── .styluaignore        o mesmo na fonte, onde ele é o create_noctalia.lua (o chezmoi não o leva)
 │   │   ├── create_noctalia.lua  cores das bordas (gerado pelo Noctalia)
 │   │   ├── xdph.conf            portal de captura de tela (hyprlang): token de restauração
 │   │   │                        marcado, para o Chrome não pedir a tela duas vezes
