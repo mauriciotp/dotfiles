@@ -153,6 +153,7 @@ O login é pelo Noctalia Greeter ([instalação, seção 10](#10-tela-de-login-n
 | `tv-toggle` | liga/desliga a TV no Hyprland, no 4K de maior taxa que o driver oferecer | **SUPER+ALT+O**, ou `tv-toggle on\|off` |
 | `steam-bigpicture` | Steam Big Picture no workspace atual da tela pedida, em tela cheia, sem gamescope; com `--gamescope`, a Steam inteira dentro do gamescope (na TV, com HDR) | **SUPER+CTRL+SHIFT+G** no monitor, **+ALT** na TV; **SUPER+CTRL+SHIFT+B** e **+ALT** com gamescope (na TV, com HDR); `--here` na tela em foco; `--sdr`, `--itm` (HDR "falso" para jogos SDR), `--sdr-nits N` para o HDR do gamescope; `--desktop` abre a Steam normal (**SUPER+SHIFT+G**). O mesmo atalho fecha o Big Picture (ou sai do gamescope). O HUD do gamescope é o mangoapp, oculto até o **SUPER+F12** |
 | `hdr` | roda um jogo com HDR quando ele abre na TV (Wine Wayland do GE-Proton); em outra tela ou dentro do gamescope (que já faz o HDR), normal. O mesmo `hdr` serve pelo desktop e pelo Big Picture no gamescope | opção de inicialização: `hdr gamemoderun %command%`; terminal: `hdr ./jogo`; Heroic: `hdr` no wrapper |
+| `vodka-rc` | roda a release candidate do Vodka pelo `linux/run.sh` do pacote (as RCs não têm launcher de Linux), com dados próprios, o GE-Proton mais novo, card budget e um vigia que fecha o jogo na primeira falha de VRAM ou Xid do kernel ([veja](#8-recomps-opcional)) | `vodka-rc` (Series S, 12000 MB); `--console series-x`, `--budget MB`, `--prepare` (shaders), `--dry-run`, `--print-env` |
 | `update-ge-proton` | baixa a versão mais nova do GE-Proton para a Steam | `update-ge-proton` (depois reinicie a Steam) |
 | `capture-text` | texto (OCR, `tesseract` em português e inglês) ou QR code (`zbarimg`, com `--qr`) de uma região, para o clipboard; recebe a imagem do seletor de região do Noctalia | **SUPER+CTRL+X** (texto), **SUPER+CTRL+SHIFT+X** (QR); `capture-text < print.png`. Pacotes: `tesseract tesseract-data-por tesseract-data-eng zbar` |
 | `timer` | lembrete: notificação crítica e alarme daqui a N minutos, por uma unidade transitória do systemd (continua se o terminal ou o Noctalia fecharem) | `timer 25 "Pausa"`, `timer show`, `timer cancel <unidade>`, `timer clear`; **SUPER+CTRL+R** abre o painel do plugin `mauriciotp/reminders` |
@@ -535,6 +536,7 @@ Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder d
   recomps/
     launchers/        AppImages dos builders, com o nome original (o launcher usa o arquivo para atualizar)
     vodka/            Vodka: o programa (trocado inteiro a cada versão)
+    vodka-rc/         Vodka: a release candidate em teste (o vodka-win64.zip)
     longshot/         Zelda: Ocarina of Time
     mkw-recomp/       Mario Kart World
     <project>/        um por recomp, em minúsculas
@@ -590,6 +592,18 @@ O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` n
 | jogar | `/mnt/games/recomps/vodka/vodka-launcher` → **Play** (F10 configurações no jogo). Feche o jogo antes do launcher |
 | atualizar | à mão (o Linux não tem atualizador), com o jogo e o launcher fechados: baixe e confira o `tar.gz` novo e extraia numa pasta nova. O pacote não traz o que o launcher baixou depois: copie da `vodka/` atual para a nova o `d3dcompiler_47.dll`, o `SDL3.dll` (com o `sdl3-license.txt`) e as pastas `dlss/`, `streamline/` e `mfg/`. Depois apague a `vodka/` e ponha a nova no lugar. No launcher, **Use bundled core** se ele apontar o core antigo |
 | problemas | **Logs** no launcher; pelo terminal, `~/.cache/vodka/last-run.log` |
+
+**Release candidate (`vodka-rc`):** as RCs (a v0.9.0-rc.4 desde 2026-12-21) saem sem o pacote de Linux, só com o `vodka-win64.zip`, que já traz o `linux/run.sh`. O script `vodka-rc` faz o papel do launcher, lado a lado com a versão estável, que fica intacta. O resto das opções gráficas vai no F10. A pesquisa por trás dos valores está no vault de inspirações (`reports/Vodka 0.9 RC no Linux.md`).
+
+| Onde | O quê |
+|---|---|
+| `/mnt/games/recomps/vodka-rc/` | o `vodka-win64.zip` da RC, extraído, com `d3dcompiler_47.dll`, `SDL3.dll` (e a licença), `dlss/`, `streamline/`, `mfg/` e `ultrawide/` copiados da `vodka/` |
+| `/mnt/games/vodka-rc/` | dados, cache (sem compressão) e prefixo próprios, copiados da `/mnt/games/vodka/` com `cp -a --reflink=always` (no btrfs, sem ocupar espaço até mudarem); `last-run.log` |
+
+- **Card budget** (`--budget`, padrão 12000 MB): o Vodka não enxerga uns 2 GB de VRAM (frame generation e Ray Reconstruction do DLSS, vkd3d, driver). Sem um teto, ele enche a placa e o Hyprland trava (`Failed to allocate NVKMS memory` no `journalctl -k`). Confira no log a linha `card memory: budget 12000 MB (--card-budget)` e, jogando, `nvidia-smi` abaixo de ~15,5 GB; se passar, `--budget 11500`.
+- **Frame generation** ligada no F10: o script desliga o frame pacing novo (`LARP_FRAME_PACING=0`), que impede os quadros gerados de aparecer (issue #4946).
+- **Trocar de RC:** baixe o `vodka-win64.zip` e o `SHA256SUMS.txt` (`gh release download -R skuza-oss/vodka <tag> -p vodka-win64.zip -p SHA256SUMS.txt`), confira, extraia numa pasta nova, copie os runtimes da `vodka-rc/` atual e troque as pastas. `vodka-rc --prepare` antes de jogar se as notas falarem de shaders novos.
+- **Voltar à estável:** abra o `vodka-launcher` como sempre; para limpar, apague `/mnt/games/recomps/vodka-rc` e `/mnt/games/vodka-rc`. Quando a estável sair com o pacote de Linux, os dados da RC podem virar os principais.
 
 **Antes de atualizar**, leia nas notas da release o aviso do cache: algumas versões recompilam todos os shaders uma vez. Depois de atualizar o driver NVIDIA, apague `/mnt/games/vodka/cache/*` se aparecerem engasgos (os saves ficam em `data/`).
 

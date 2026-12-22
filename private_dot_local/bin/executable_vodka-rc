@@ -1,0 +1,122 @@
+#!/bin/bash
+# Roda a release candidate do Vodka pelos scripts de terminal do pacote
+# (linux/run.sh), lado a lado com a versão estável do launcher.
+# Uso: vodka-rc [--console series-s|series-x] [--budget MB] [--prepare]
+#               [--dry-run | --print-env]
+#
+# As RCs não têm pacote Linux (sem o vodka-launcher): só o vodka-win64.zip, que
+# já traz o linux/run.sh. Este script faz o papel do launcher: dados, cache e
+# prefixo próprios em /mnt/games/vodka-rc, o GE-Proton mais novo instalado, o
+# card budget e as variáveis da pesquisa (Dotfiles, reports/Vodka 0.9 RC no
+# Linux.md). O resto das opções gráficas fica no F10 do jogo (settings.ini).
+#
+# Card budget: o Vodka não enxerga uns 2 GB de VRAM (DLSS frame generation e
+# Ray Reconstruction, vkd3d, driver). Sem um teto, ele enche a placa e o
+# Hyprland trava sem conseguir alocar ("Failed to allocate NVKMS memory").
+# 12000 MB numa placa de 16 GB deixa essa folga.
+#
+# Enquanto o jogo roda, um vigia lê o log do kernel e fecha o vodka.exe na
+# primeira falha de alocação ou Xid da NVIDIA: há alguns segundos entre o
+# aviso e o congelamento do desktop.
+set -euo pipefail
+
+readonly VODKA_DIR="/mnt/games/recomps/vodka-rc"
+readonly STATE_DIR="/mnt/games/vodka-rc"
+readonly TOOLS_DIR="${HOME}/.steam/root/compatibilitytools.d"
+# O caminho do jogo fica fora do repositório, na config do launcher estável
+readonly LAUNCHER_CONFIG="${XDG_CONFIG_HOME:-${HOME}/.config}/vodka/launcher-config.json"
+
+die() {
+    echo "vodka-rc: $*" >&2
+    exit 1
+}
+
+usage() {
+    echo "Usage: vodka-rc [--console series-s|series-x] [--budget MB] [--prepare] [--dry-run | --print-env]"
+}
+
+# GE-Proton mais novo instalado (a rc.4 prefere GE >= 11-16 ao Experimental)
+newest_ge_proton() {
+    local dir
+    dir=$(find "${TOOLS_DIR}" -maxdepth 1 -type d -name 'GE-Proton*' -printf '%f\n' 2>/dev/null |
+        sort -V | tail -1)
+    [[ -n ${dir} ]] || die "No GE-Proton found in ${TOOLS_DIR} (run update-ge-proton)."
+    echo "${TOOLS_DIR}/${dir}"
+}
+
+# Fecha o jogo na primeira falha de VRAM ou Xid do kernel
+watch_kernel() {
+    grep -q -m1 -E 'Failed to allocate NVKMS|intermapRegisterDmaMapping|NVRM: Xid' \
+        < <(journalctl -kf -n0 -o cat) || return 0
+    pkill -f 'vodka\.exe' || true
+    notify-send -u critical "Vodka closed" "The NVIDIA driver reported a VRAM or Xid error"
+}
+
+main() {
+    local console=series-s budget=12000 mode=play
+    while (($#)); do
+        case $1 in
+            --console)
+                [[ ${2:-} == series-[sx] ]] || die "--console takes series-s or series-x."
+                console=$2
+                shift
+                ;;
+            --budget)
+                [[ ${2:-} =~ ^[0-9]+$ ]] || die "--budget takes a number of MB."
+                budget=$2
+                shift
+                ;;
+            --prepare) mode=prepare ;;
+            --dry-run) mode=dry-run ;;
+            --print-env) mode=print-env ;;
+            -h | --help)
+                usage
+                exit 0
+                ;;
+            *)
+                usage >&2
+                exit 1
+                ;;
+        esac
+        shift
+    done
+
+    [[ -f ${VODKA_DIR}/linux/run.sh ]] || die "Missing ${VODKA_DIR}/linux/run.sh."
+    local game
+    game=$(jq -er '.linux.gameFile' "${LAUNCHER_CONFIG}" 2>/dev/null) ||
+        die "Game path not found in ${LAUNCHER_CONFIG} (choose it once in vodka-launcher)."
+
+    export LARP_LINUX_DATA="${STATE_DIR}/data"
+    export LARP_LINUX_CACHE="${STATE_DIR}/cache"
+    export WINEPREFIX="${STATE_DIR}/proton"
+    export LARP_LOG_FILE="${STATE_DIR}/last-run.log"
+    export PROTONPATH="${PROTONPATH:-$(newest_ge_proton)}"
+    export LARP_DLSS_PATH="${VODKA_DIR}/dlss"
+    export LARP_STREAMLINE_DIR="${VODKA_DIR}/streamline"
+    # Copy slabs só crescem dentro do card budget (opt-in)
+    export LARP_COPY_SLAB_BUDGET=1
+    # Nos menus, só o Super Resolution (sem os 650 MB do Ray Reconstruction)
+    export LARP_RR_MENU_PLAIN=1
+    # Com a frame generation do DLSS ligada no F10, o frame pacing novo impede
+    # que os quadros gerados apareçam (issue #4946): desliga o pacing só aí
+    local fg
+    fg=$(sed -nE 's/^frame_generation *= *//p' "${STATE_DIR}/data/7952987A/settings.ini" 2>/dev/null)
+    if [[ -n ${fg} && ${fg} != off && ${fg} != default ]]; then
+        export LARP_FRAME_PACING=0
+    fi
+
+    local run=(bash "${VODKA_DIR}/linux/run.sh")
+    case ${mode} in
+        print-env) exec "${run[@]}" --print-env "${game}" ;;
+        prepare) exec "${run[@]}" --prepare full "${game}" ;;
+        dry-run) exec "${run[@]}" --dry-run "${game}" -- --console "${console}" --card-budget "${budget}" ;;
+    esac
+
+    watch_kernel &
+    local watcher=$!
+    # shellcheck disable=SC2064 # expande agora: watcher é local
+    trap "pkill -P ${watcher} 2>/dev/null; kill ${watcher} 2>/dev/null" EXIT
+    "${run[@]}" "${game}" -- --console "${console}" --card-budget "${budget}"
+}
+
+main "$@"
