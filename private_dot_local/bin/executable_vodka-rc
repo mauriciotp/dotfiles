@@ -53,7 +53,7 @@ watch_kernel() {
 }
 
 main() {
-    local console=series-s budget=12000 mode=play
+    local console=series-x budget=12000 mode=play
     while (($#)); do
         case $1 in
             --console)
