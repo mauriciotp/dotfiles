@@ -14,6 +14,9 @@ id     = "themes"
 entry  = "provider.luau"
 prefix = "theme"
 glyph  = "palette"
+# cada consulta roda o theme-set (um find por tema): espera a digitação
+# parar, em vez de um processo por tecla (a 1ª consulta, ao abrir, não espera)
+debounce_ms = 150
 
 # Seletor de papel de parede em carrossel (SUPER+CTRL+W): wallpapers.luau
 [[panel]]

@@ -10,6 +10,8 @@
 -- a seleciona; a busca filtra pelo nome do arquivo. Esc fecha (o host).
 
 local THEME_SET = noctalia.expandPath("~/.local/bin/theme-set")
+-- limite para gerar as miniaturas que faltam (ver o load)
+local THUMBS_TIMEOUT_MS = 60000
 
 -- Um espaçamento só, para tudo: entre as imagens e entre as faixas do painel
 local SPACE = 16
@@ -109,10 +111,13 @@ local function load()
     end
     render()
     -- miniaturas que faltam; ao terminar, desenha de novo com elas
+    -- O timeout padrão (5 s) mata o grupo inteiro do processo; um magick
+    -- morto no meio deixaria uma miniatura truncada, que o theme-set aceitaria
+    -- para sempre. 60 s é o máximo do runAsync
     noctalia.runAsync({ THEME_SET, "--thumbs" }, function()
       thumbsReady = true
       render()
-    end)
+    end, THUMBS_TIMEOUT_MS)
   end)
   -- O runAsync devolve false quando não aceita o comando (já há comandos
   -- demais rodando: 8 por entrada, 32 no Noctalia todo), e aí o callback nunca

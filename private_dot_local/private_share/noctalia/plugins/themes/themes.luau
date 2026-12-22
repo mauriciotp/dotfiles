@@ -12,6 +12,8 @@
 local THEME_SET = noctalia.expandPath("~/.local/bin/theme-set")
 -- fundo, vermelho, amarelo, verde, azul, roxo
 local PALETTES = require("./palettes.luau")
+-- limite para gerar as prévias que faltam (ver o load)
+local THUMBS_TIMEOUT_MS = 60000
 
 -- Espaçamento único, como no carrossel de papéis de parede
 local SPACE = 16
@@ -102,7 +104,10 @@ local function load()
     render()
     -- prévias com degradê que faltam; ao terminar, desenha de novo
     if #missing > 2 then
-      noctalia.runAsync(missing, function() render() end)
+      -- O timeout padrão (5 s) mata o grupo inteiro do processo; um magick
+      -- morto no meio deixaria uma miniatura truncada, que o theme-set aceitaria
+      -- para sempre. 60 s é o máximo do runAsync
+      noctalia.runAsync(missing, function() render() end, THUMBS_TIMEOUT_MS)
     end
   end)
   -- O runAsync devolve false quando não aceita o comando (já há comandos
