@@ -42,8 +42,9 @@ end
 -- Classes do Proton e do Wine (padrão de Lua): ficam de fora mesmo sem a tag
 -- game, que os not_games do catálogo tiram dos instaladores e do Battle.net.
 -- Sem isto, um instalador aberto pela Steam, com o SteamGameId do
--- jogo, viraria jogo nativo
-local WINE_CLASSES = { "^steam_app_", "%.exe$" }
+-- jogo, viraria jogo nativo. São as classes do Proton e do Wine da lista
+-- games do games/catalog.lua, em padrão de Lua: mudou lá, mude aqui
+local WINE_CLASSES = { "^steam_app_", "^steam_proton$", "%.exe$" }
 
 --- Janela de jogo, e não um diálogo ou launcher pequeno
 ---@param w HL.Window

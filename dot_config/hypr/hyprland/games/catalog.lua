@@ -15,6 +15,9 @@
 return {
 	-- Jogos: ganham a tag game (o 10 da tela, VRR, tela que não apaga; games/rules.lua)
 	games = {
+		-- As três classes do Proton e do Wine (steam_app_, steam_proton, .exe)
+		-- também estão em games/process.lua (WINE_CLASSES), que as tira dos jogos
+		-- nativos da Steam: mudou aqui, mude lá
 		-- Proton pela Steam (o launcher do Battle.net sai em not_games)
 		"^steam_app_.*$",
 		-- Proton aberto por outro launcher (Epic, Lutris, Heroic com o Proton da
