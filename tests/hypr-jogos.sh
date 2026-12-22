@@ -167,6 +167,21 @@ focus_monitor() {
     sleep 0.3
 }
 focused_monitor() { hc monitors -j | jq -r '.[] | select(.focused) | .name'; }
+# a tela onde o cursor está, pelas coordenadas (tamanho lógico de cada tela)
+cursor_monitor() {
+    local x y
+    IFS=', ' read -r x y <<<"$(hc cursorpos)"
+    hc monitors -j | jq -r --argjson x "${x}" --argjson y "${y}" '.[]
+        | select($x >= .x and $x < .x + .width / .scale and $y >= .y and $y < .y + .height / .scale) | .name'
+}
+# move_cursor_to <tela>: o cursor no centro da tela, como o warp de um jogo
+move_cursor_to() {
+    local xy
+    xy=$(hc monitors -j | jq -r --arg m "$1" '.[] | select(.name == $m) | "x = \(.x + .width / .scale / 2 | floor), y = \(.y + .height / .scale / 2 | floor)"')
+    hc dispatch "hl.dsp.cursor.move({ ${xy} })" >/dev/null
+    sleep 0.3
+}
+monitor_name_of() { hc monitors -j | jq -r --argjson id "$(field "$1" '.monitor')" '.[] | select(.id == $id) | .name'; }
 
 # O 10 de cada tela (blocos do variables.lua; WAYLAND-1 é a janela do aninhado)
 games_ws_of() {
@@ -278,6 +293,34 @@ scenario_launchers() {
     close com.teste.gamelauncher
 }
 
+# O jogo do Wine leva o cursor ao (0,0) do X11, o canto do vertical, ao abrir
+# (captura da sessão real, 2026-12-22): o games/cursor.lua o traz de volta à
+# janela quando ela entra em tela cheia. O warp da abertura não se reproduz
+# aqui; o cursor vai à outra tela pelo dispatcher, depois da abertura
+scenario_cursor() {
+    echo "Cursor pulled to another screen by a Wine game"
+    focus_monitor DP-3
+    hc dispatch "hl.dsp.focus({ window = 'class:com.teste.janela' })" >/dev/null
+    open com.teste.exe
+    local home
+    home=$(monitor_name_of com.teste.exe)
+    move_cursor_to DP-2
+    check "the cursor starts on the other screen" "$(cursor_monitor)" DP-2
+    hc dispatch "hl.dsp.window.fullscreen({ mode = 'fullscreen', action = 'set', window = 'class:com.teste.exe' })" >/dev/null
+    sleep 0.5
+    check "fullscreen game brings the cursor back (${home})" "$(cursor_monitor)" "${home}"
+    close com.teste.exe
+
+    # o instalador (wine, sem game) não puxa o cursor
+    hc dispatch "hl.dsp.focus({ window = 'class:com.teste.janela' })" >/dev/null
+    open com.teste.setup.exe
+    move_cursor_to DP-2
+    hc dispatch "hl.dsp.window.fullscreen({ mode = 'fullscreen', action = 'set', window = 'class:com.teste.setup.exe' })" >/dev/null
+    sleep 0.5
+    check "an installer does not move the cursor" "$(cursor_monitor)" DP-2
+    close com.teste.setup.exe
+}
+
 # Regex inválida numa regra (um erro de digitação no catálogo): o Hyprland não
 # acusa no configerrors nem no --verify-config; a regra só nunca casa
 # (RegexMatchEngine.cpp do Hyprland 0.57: a RE2 não é conferida). O único
@@ -296,6 +339,7 @@ main() {
     scenario_steam_native
     scenario_screen_off
     scenario_launchers
+    scenario_cursor
     scenario_regexes
     echo
     echo "${PASSES} passed, ${FAILS} failed"
