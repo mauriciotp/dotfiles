@@ -1,11 +1,12 @@
 #!/bin/bash
-# Cola de atalhos do Hyprland (SUPER+F1). Lista os atalhos que têm descrição
+# Cola de atalhos do Hyprland. Lista os atalhos que têm descrição
 # (flag description em ~/.config/hypr/hyprland/keybinds.lua) num fzf para buscar,
 # agrupados pela categoria da descrição ("Window: close" → Window).
 # Uso: keybinds          → lista no terminal atual
 #      keybinds --tsv    → uma linha por atalho, na ordem do keybinds.lua, para o
 #                          plugin do Noctalia (mauriciotp/keybinds, SUPER+F1)
-#      keybinds --window → abre numa janela flutuante do Ghostty
+#      keybinds --window → abre numa janela flutuante do Ghostty (classe
+#                          com.mauricio.float). O SUPER+F1 abre o plugin, e não esta
 set -euo pipefail
 
 readonly FZF_THEME="${XDG_CONFIG_HOME:-${HOME}/.config}/fzf/themes/noctalia.sh"

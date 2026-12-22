@@ -215,11 +215,12 @@ local function monitor_on(m)
 	return false
 end
 
--- os blocos de workspaces mudam com as telas (utils/workspaces.lua): o 10 de
--- uma tela pode mudar de id. Depois do evento (F.later), com os blocos novos.
--- A tela guardada que desligou (a TV pelo SUPER+ALT+O) vira a tela em foco:
--- sem bloco, o W.id devolvia o 10 cru, o do QHD, e o foco que cai num
--- workspace vazio não dispara o window.active que a trocaria
+-- Telas que entram e saem: a tela guardada que desligou (a TV pelo
+-- SUPER+ALT+O) vira a tela em foco. Sem bloco ligado, o W.id devolvia o 10
+-- cru, o do QHD, e o foco que cai num workspace vazio não dispara o
+-- window.active que a trocaria. O bloco das telas do variables.lua é fixo
+-- (utils/workspaces.lua); só o de uma tela de fora (a VM, um projetor) muda
+-- quando outra sai. Depois do evento (F.later), com as telas já atualizadas
 for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
 	hl.on(event, function()
 		F.later(function()

@@ -4,7 +4,8 @@
 -- tags dadas por regras anteriores, então a definição vem depois de todas as
 -- listas. A tag "game" é a exceção: lista e definição ficam juntas em
 -- hyprland/games/rules.lua, porque só os jogos a usam. As tags só de marcação
--- (browser, terminal; hyprland/rules.lua) não têm definição.
+-- não têm definição: browser e terminal (hyprland/rules.lua), launcher e wine
+-- (hyprland/games/rules.lua).
 local F = require("utils.functions")
 local vars = require("variables")
 local create_tag = F.create_tag

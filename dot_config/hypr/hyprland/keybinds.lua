@@ -254,7 +254,7 @@ bind("SUPER + CTRL + Q", "Window: close all on this workspace", function()
 	if not ws then
 		return
 	end
-	for _, w in ipairs(ws:get_windows()) do
+	for _, w in ipairs(hl.get_workspace_windows(ws) or {}) do
 		if not w.pinned then
 			hl.dispatch(hl.dsp.window.close({ window = F.selector(w) }))
 		end

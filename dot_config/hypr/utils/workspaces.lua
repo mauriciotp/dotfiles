@@ -299,7 +299,7 @@ local function renumber(from, to)
 		return
 	end
 	-- o destino já existe: move janela por janela
-	for _, w in ipairs(hl.get_workspace(from):get_windows()) do
+	for _, w in ipairs(hl.get_workspace_windows(tostring(from)) or {}) do
 		hl.dispatch(hl.dsp.window.move({ window = F.selector(w), workspace = tostring(to), follow = false }))
 	end
 end

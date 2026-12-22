@@ -54,8 +54,10 @@ end
 require("hyprland.tags")
 require("hyprland.keybinds")
 
--- Cores do Noctalia: o arquivo é gerado pelo template "hyprland".
--- Sem ele (instalação nova), o Hyprland sobe sem o tema em vez de dar erro.
+-- Cores do Noctalia: o arquivo é gerado pelo template "hyprland". Numa
+-- instalação nova, o chezmoi o cria com o Mocha (create_noctalia.lua, na
+-- fonte) até o Noctalia gerar o dele. Sem ele (apagado), o Hyprland sobe sem
+-- o tema em vez de dar erro.
 -- O texto require("noctalia") precisa aparecer escrito assim: o hook do template
 -- procura por ele e, se não achar, acrescenta outra chamada no fim do arquivo.
 -- Arquivo com erro não cai no pcall: o require do Hyprland registra o erro e

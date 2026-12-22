@@ -88,7 +88,8 @@ hl.layer_rule({
 -- inteira, então os web apps (chrome-<site>-<perfil>) ficam de fora (Omarchy)
 local CHROMIUM = "^((google-)?[cC]hrom(e|ium)|[bB]rave-browser|[mM]icrosoft-edge|Vivaldi-stable|helium)$"
 
--- Tags só de marcação, sem definição em hyprland/tags.lua: dizem o que a
+-- Tags só de marcação, sem definição em hyprland/tags.lua (as dos jogos,
+-- launcher e wine, ficam em hyprland/games/rules.lua): dizem o que a
 -- janela é, para outras regras e eventos consultarem (F.has_tag), em vez de
 -- cada um repetir a lista de classes (Omarchy, terminal e *-based-browser).
 -- Hoje: o jogo nativo da Steam pula as duas (games/process.lua), porque elas
@@ -96,7 +97,7 @@ local CHROMIUM = "^((google-)?[cC]hrom(e|ium)|[bB]rave-browser|[mM]icrosoft-edge
 -- do YouTube procuram a aba de vídeo nos navegadores (hyprland/keybinds.lua).
 tagged_rule("browser", { CHROMIUM, "^([fF]irefox.*|zen|librewolf)$" }, "class")
 -- o Ghostty e os programas abertos nele com classe própria (com.mauricio.*:
--- variables.lua, o terminal flutuante, a cola do SUPER+F1)
+-- variables.lua e o terminal flutuante, abaixo)
 tagged_rule("terminal", { "^(com\\.mitchellh\\.ghostty|com\\.mauricio\\..+)$" }, "class")
 
 -- Tags de tamanho (Caelestia): flutua, centraliza e ocupa uma % da tela.
@@ -108,8 +109,9 @@ tagged_rule("terminal", { "^(com\\.mitchellh\\.ghostty|com\\.mauricio\\..+)$" },
 tagged_rule("float_60_70", {
 	"^xdg-desktop-portal-gtk$", -- seletor de arquivos do portal, para apps que não informam a janela-pai
 	-- programa de terminal flutuante (Omarchy, TUI.float): qualquer
-	-- "ghostty --class=com.mauricio.float -e <programa>" abre assim; a cola do
-	-- SUPER+F1 usa esta classe. Q4
+	-- "ghostty --class=com.mauricio.float -e <programa>" abre assim; usam esta
+	-- classe o "tui-install <nome> <comando> float" e o "keybinds --window" (a
+	-- cola no terminal; a do SUPER+F1 é o painel do Noctalia). Q4
 	"^com\\.mauricio\\.float$",
 }, "class")
 -- diálogos de arquivo pelo título, para os apps que não usam o portal
@@ -161,7 +163,7 @@ tagged_rule("xwl_popup", {
 tagged_rule("tile", { { class = CHROMIUM, title = "negative:" .. F.PIP_TITLE } })
 
 -- workspaces especiais: as classes vêm da tabela toggles do variables.lua.
--- Tag <especial>_app, uma por especial (music_app, sysmon_app).
+-- Tag <especial>_app, uma por especial (music_app, sysmon_app, console_app).
 for special, apps in pairs(vars.toggles) do
 	for _, app in pairs(apps) do
 		tagged_rule(special .. "_app", { F.exact_regex(app.classes) }, "class")
