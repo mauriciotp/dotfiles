@@ -9,7 +9,8 @@
 --   hyprland/apps/       o que só um app tem (listas de tag dele, tamanho, evento)
 --   hyprland/tags.lua    o que cada tag faz; depois deles, porque a regra
 --                        de uma tag só enxerga as tags dadas antes dela
---   utils/               funções (bind, run, window, tags) e os workspaces por monitor
+--   utils/               funções (bind, run, window, tags), os workspaces por monitor
+--                        e o layout de cada workspace
 --
 -- Um código no fim de um comentário (R7, Q1, S3...) é o passo do plano que trouxe
 -- a mudança, nas notas de planejamento (fora deste repositório). O nome entre

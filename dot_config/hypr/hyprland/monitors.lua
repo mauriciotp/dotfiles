@@ -1,6 +1,7 @@
--- Monitores. Os nomes das conexões ficam em variables.lua (screens);
--- o utils/workspaces.lua usa a mesma tabela para saber quem é o principal.
--- Também é daqui que os scripts tiram o nome e o layout da TV (veja o fim).
+-- Monitores. Os nomes das conexões ficam em variables.lua (screens); o
+-- utils/workspaces.lua usa a mesma tabela para a ordem dos blocos de
+-- workspaces. Os scripts tiram daqui o nome da TV e ligam e desligam a TV
+-- pelo tv_on e pelo tv_off (veja o fim).
 local F = require("utils.functions")
 local screens = require("variables").screens
 
