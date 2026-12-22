@@ -55,8 +55,12 @@ local function filter()
       table.insert(shown, t)
     end
   end
-  if index > #shown then index = #shown end
-  if index < 1 then index = 1 end
+  if index > #shown then
+    index = #shown
+  end
+  if index < 1 then
+    index = 1
+  end
 end
 
 -- Lista vazia quando o theme-set falha ou nem roda: o filter() refaz o
@@ -100,7 +104,10 @@ local function load()
     -- começa no tema atual
     index = 1
     for i, t in ipairs(shown) do
-      if t.current then index = i break end
+      if t.current then
+        index = i
+        break
+      end
     end
     render()
     -- prévias com degradê que faltam; ao terminar, desenha de novo
@@ -108,7 +115,9 @@ local function load()
       -- O timeout padrão (5 s) mata o grupo inteiro do processo; um magick
       -- morto no meio deixaria uma miniatura truncada, que o theme-set aceitaria
       -- para sempre. 60 s é o máximo do runAsync
-      noctalia.runAsync(missing, function() render() end, THUMBS_TIMEOUT_MS)
+      noctalia.runAsync(missing, function()
+        render()
+      end, THUMBS_TIMEOUT_MS)
     end
   end)
   -- O runAsync devolve false quando não aceita o comando (já há comandos
@@ -120,9 +129,13 @@ local function load()
 end
 
 local function choose(i)
-  if #shown == 0 then return end
+  if #shown == 0 then
+    return
+  end
   local new = ((i - 1) % #shown) + 1 -- dá a volta nas pontas
-  if new == index then return end
+  if new == index then
+    return
+  end
   index = new
   anim = 1
   panel.setNeedsFrameTick(true)
@@ -131,7 +144,9 @@ end
 
 local function apply()
   local t = shown[index]
-  if t == nil then return end
+  if t == nil then
+    return
+  end
   noctalia.runAsync({ THEME_SET, t.name })
   panel.close()
 end
@@ -156,13 +171,23 @@ local function row(t, i)
     paddingH = SPACE / 2,
     align = "center",
     radius = RADIUS,
-    onClick = function() choose(i) end,
+    onClick = function()
+      choose(i)
+    end,
   }, {
     -- quadrado com a cor do tema (o azul da paleta) no meio
-    ui.row({ width = 32, height = 32, radius = 10, fill = "surface_container", align = "center", justify = "center" }, {
-      ui.box({ width = 12, height = 12, radius = 6, fill = if p then p[5] else "primary" }),
+    ui.row(
+      { width = 32, height = 32, radius = 10, fill = "surface_container", align = "center", justify = "center" },
+      {
+        ui.box({ width = 12, height = 12, radius = 6, fill = if p then p[5] else "primary" }),
+      }
+    ),
+    ui.label({
+      text = (if t.current then "• " else "") .. t.label,
+      fontSize = 14,
+      color = "on_surface",
+      fontWeight = "medium",
     }),
-    ui.label({ text = (if t.current then "• " else "") .. t.label, fontSize = 14, color = "on_surface", fontWeight = "medium" }),
     ui.spacer({ flexGrow = 1 }),
     dots(p, 8, 5),
   })
@@ -187,7 +212,14 @@ local function card(t)
     preview = ui.box({ width = PREVIEW_W, height = CARD_H })
   else
     -- tema sem papel de parede: o fundo do tema no lugar da prévia
-    preview = ui.box({ width = PREVIEW_W, height = CARD_H, radius = RADIUS, fill = if p then p[1] else "surface", opacity = 1 - anim, translateX = anim * SLIDE })
+    preview = ui.box({
+      width = PREVIEW_W,
+      height = CARD_H,
+      radius = RADIUS,
+      fill = if p then p[1] else "surface",
+      opacity = 1 - anim,
+      translateX = anim * SLIDE,
+    })
   end
   return ui.row({
     key = `theme_{t.name}`,
@@ -199,7 +231,12 @@ local function card(t)
     onClick = apply,
   }, {
     ui.column({ flexGrow = 1, gap = 10, paddingH = SPACE }, {
-      ui.label({ text = (if t.current then "• " else "") .. t.label, fontSize = 20, fontWeight = "bold", color = "on_surface" }),
+      ui.label({
+        text = (if t.current then "• " else "") .. t.label,
+        fontSize = 20,
+        fontWeight = "bold",
+        color = "on_surface",
+      }),
       dots(p, 12, 6),
     }),
     preview,
@@ -223,7 +260,10 @@ render = function()
 
   local list = {}
   if loading or #shown == 0 then
-    table.insert(list, ui.label({ text = if loading then "Loading..." else "No matches", color = "on_surface_variant" }))
+    table.insert(
+      list,
+      ui.label({ text = if loading then "Loading..." else "No matches", color = "on_surface_variant" })
+    )
   else
     for i, t in ipairs(shown) do
       table.insert(list, if i == index then card(t) else row(t, i))
@@ -265,7 +305,9 @@ function onSearchChange(value)
 end
 
 function onKey(chord, pressed, _repeated)
-  if not pressed then return end
+  if not pressed then
+    return
+  end
   if chord == "up" then
     choose(index - 1)
   elseif chord == "down" then

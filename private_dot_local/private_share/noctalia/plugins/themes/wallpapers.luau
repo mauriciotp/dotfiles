@@ -65,8 +65,12 @@ local function filter()
       table.insert(shown, w)
     end
   end
-  if index > #shown then index = #shown end
-  if index < 1 then index = 1 end
+  if index > #shown then
+    index = #shown
+  end
+  if index < 1 then
+    index = 1
+  end
 end
 
 -- Lista vazia quando o theme-set falha ou nem roda: o filter() refaz o
@@ -107,7 +111,10 @@ local function load()
     -- começa no papel de parede da tela
     index = 1
     for i, w in ipairs(shown) do
-      if w.path == current then index = i break end
+      if w.path == current then
+        index = i
+        break
+      end
     end
     render()
     -- miniaturas que faltam; ao terminar, desenha de novo com elas
@@ -128,9 +135,13 @@ local function load()
 end
 
 local function choose(i)
-  if #shown == 0 then return end
+  if #shown == 0 then
+    return
+  end
   local new = ((i - 1) % #shown) + 1 -- dá a volta nas pontas
-  if new == index then return end
+  if new == index then
+    return
+  end
   -- o lado da animação: para a direita (+1) ou para a esquerda (-1), e de
   -- quantas posições (o clique na imagem da ponta pula duas); dar a volta
   -- conta como um passo
@@ -144,7 +155,9 @@ end
 
 local function apply()
   local w = shown[index]
-  if w == nil then return end
+  if w == nil then
+    return
+  end
   noctalia.setWallpaper(w.path)
   current = w.path
   panel.close()
@@ -176,7 +189,11 @@ local function tile(offset)
   local scale = lerp(1, before.w / size.w, t)
   local opacity = lerp(size.opacity, before.opacity, t)
 
-  local onClick = if offset == 0 then apply else function() choose(i) end
+  local onClick = if offset == 0
+    then apply
+    else function()
+      choose(i)
+    end
   local border = if offset == 0 then "primary" else "outline_variant"
   local borderWidth = if offset == 0 then 2 else 1
   local props = {
@@ -221,9 +238,7 @@ render = function()
   -- de vazio e a troca de imagem não mexem no resto do painel
   local body
   if loading or #shown == 0 then
-    local text = if loading then "Loading..."
-      elseif #all == 0 then "No wallpapers for this theme"
-      else "No matches"
+    local text = if loading then "Loading..." elseif #all == 0 then "No wallpapers for this theme" else "No matches"
     body = ui.label({ text = text, color = "on_surface_variant" })
   else
     body = ui.row({
@@ -233,7 +248,11 @@ render = function()
       -- desliza a fileira inteira: começa uma posição deslocada
       translateX = anim * CENTER[jump],
     }, {
-      tile(-2), tile(-1), tile(0), tile(1), tile(2),
+      tile(-2),
+      tile(-1),
+      tile(0),
+      tile(1),
+      tile(2),
     })
   end
 
@@ -285,7 +304,9 @@ function onSearchChange(value)
 end
 
 function onKey(chord, pressed, _repeated)
-  if not pressed then return end
+  if not pressed then
+    return
+  end
   if chord == "left" then
     choose(index - 1)
   elseif chord == "right" then

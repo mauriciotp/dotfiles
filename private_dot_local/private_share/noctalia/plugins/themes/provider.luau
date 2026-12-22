@@ -22,10 +22,19 @@ local function svg(p)
   for i = 0, n - 1 do
     local a1 = (i / n) * 2 * math.pi - math.pi / 2
     local a2 = ((i + 1) / n) * 2 * math.pi - math.pi / 2
-    table.insert(parts, string.format(
-      '<path d="M32 32 L%.2f %.2f A%d %d 0 0 1 %.2f %.2f Z" fill="%s"/>',
-      32 + r * math.cos(a1), 32 + r * math.sin(a1), r, r,
-      32 + r * math.cos(a2), 32 + r * math.sin(a2), p[i + 2]))
+    table.insert(
+      parts,
+      string.format(
+        '<path d="M32 32 L%.2f %.2f A%d %d 0 0 1 %.2f %.2f Z" fill="%s"/>',
+        32 + r * math.cos(a1),
+        32 + r * math.sin(a1),
+        r,
+        r,
+        32 + r * math.cos(a2),
+        32 + r * math.sin(a2),
+        p[i + 2]
+      )
+    )
   end
   table.insert(parts, string.format('<circle cx="32" cy="32" r="15" fill="%s"/>', p[1]))
   table.insert(parts, "</svg>")
@@ -43,14 +52,18 @@ local dir = noctalia.pluginDataDir()
 if dir then
   for name, p in pairs(PALETTES) do
     local path = dir .. "/" .. slug(name) .. ".svg"
-    if noctalia.writeFile(path, svg(p)) then icons[name] = path end
+    if noctalia.writeFile(path, svg(p)) then
+      icons[name] = path
+    end
   end
 end
 
 -- "Nord<TAB>current · 3 wallpapers" → resultado do launcher
 local function result(line)
   local name, desc = line:match("^([^\t]+)\t?(.*)$")
-  if not name then return nil end
+  if not name then
+    return nil
+  end
   return { id = name, title = name, subtitle = desc, icon = icons[name] }
 end
 

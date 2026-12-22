@@ -1,6 +1,9 @@
 # Arquivos do repositório que não vão para ~
 README.md
 
+# Formato dos plugins do Noctalia: só para o StyLua na fonte, não é um plugin
+.local/share/noctalia/plugins/stylua.toml
+
 # Testes (tests/hypr-jogos.sh): rodam da fonte, não vão para ~
 tests/
 

@@ -142,7 +142,10 @@ local function build(stdout)
         local first, last = split_combo(e.combos[1]), split_combo(e.combos[#e.combos])
         local same = true
         for _, combo in ipairs(e.combos) do
-          if split_combo(combo).prefix ~= first.prefix then same = false break end
+          if split_combo(combo).prefix ~= first.prefix then
+            same = false
+            break
+          end
         end
         if same then
           e.combos = { first.prefix .. "+" .. first.key .. "–" .. last.key }
@@ -193,9 +196,14 @@ local function visible()
     for _, e in ipairs(c.entries) do
       local ok = true
       for _, w in ipairs(words) do
-        if not e.search:find(w, 1, true) then ok = false break end
+        if not e.search:find(w, 1, true) then
+          ok = false
+          break
+        end
       end
-      if ok then table.insert(entries, e) end
+      if ok then
+        table.insert(entries, e)
+      end
     end
     if #entries > 0 then
       table.insert(out, { name = c.name, entries = entries })
@@ -208,9 +216,15 @@ end
 -- ===== Teclas =====
 
 local function key_kind(key)
-  if key:match("^Media") then return "media" end
-  if key:match("^%d") then return "number" end -- "3", e "1–0" das famílias
-  if key:find("Click", 1, true) or key:find("Wheel", 1, true) or key:find("Button", 1, true) then return "mouse" end
+  if key:match("^Media") then
+    return "media"
+  end
+  if key:match("^%d") then
+    return "number"
+  end -- "3", e "1–0" das famílias
+  if key:find("Click", 1, true) or key:find("Wheel", 1, true) or key:find("Button", 1, true) then
+    return "mouse"
+  end
   return "other"
 end
 
@@ -243,16 +257,21 @@ end
 
 local function pill(text, kind)
   local c = KEY_COLORS[kind]
-  return ui.row({ minWidth = 24, height = 22, paddingH = 6, radius = 6, fill = c.fill, align = "center", justify = "center" }, {
-    ui.label({ text = text, color = c.text, fontSize = TYPE.key.fontSize, fontWeight = TYPE.key.fontWeight }),
-  })
+  return ui.row(
+    { minWidth = 24, height = 22, paddingH = 6, radius = 6, fill = c.fill, align = "center", justify = "center" },
+    {
+      ui.label({ text = text, color = c.text, fontSize = TYPE.key.fontSize, fontWeight = TYPE.key.fontWeight }),
+    }
+  )
 end
 
 -- "SUPER+SHIFT+M" → [Super] [Shift] [M]
 local function combo_pills(combo)
   local parts = {}
   for part in (combo .. "+"):gmatch("(.-)%+") do
-    if part ~= "" then table.insert(parts, part) end
+    if part ~= "" then
+      table.insert(parts, part)
+    end
   end
   local pills = {}
   for i, part in ipairs(parts) do
@@ -292,9 +311,19 @@ end
 -- Um trecho de uma categoria: as linhas first..last. Uma categoria que não
 -- cabe na coluna continua na seguinte, com o título repetido e "cont."
 local function section(c, first, last)
-  local head = { ui.label({ text = string.upper(c.name), color = "primary", fontSize = TYPE.section.fontSize, fontWeight = TYPE.section.fontWeight }) }
+  local head = {
+    ui.label({
+      text = string.upper(c.name),
+      color = "primary",
+      fontSize = TYPE.section.fontSize,
+      fontWeight = TYPE.section.fontWeight,
+    }),
+  }
   if first == 1 then
-    table.insert(head, ui.label({ text = tostring(#c.entries), color = "on_surface_variant", fontSize = TYPE.meta.fontSize }))
+    table.insert(
+      head,
+      ui.label({ text = tostring(#c.entries), color = "on_surface_variant", fontSize = TYPE.meta.fontSize })
+    )
   else
     table.insert(head, ui.label({ text = "cont.", color = "on_surface_variant", fontSize = TYPE.meta.fontSize }))
   end
@@ -320,7 +349,9 @@ end
 -- Pode quebrar antes da linha i de c? No começo da categoria (o título vai
 -- junto) ou num ponto que deixe MIN_SPLIT linhas de cada lado
 local function can_break(c, first, i)
-  if i == 1 then return true end
+  if i == 1 then
+    return true
+  end
   return i - first >= MIN_SPLIT and #c.entries - i + 1 >= MIN_SPLIT
 end
 
@@ -392,9 +423,14 @@ local function columns(list)
     local _, heights = plan(list, hi)
     local fits = true
     for _, h in ipairs(heights) do
-      if h > hi then fits = false break end
+      if h > hi then
+        fits = false
+        break
+      end
     end
-    if fits then break end
+    if fits then
+      break
+    end
     hi += 4
   end
   local cols = plan(list, hi)
@@ -429,7 +465,12 @@ render = function()
 
   local header = ui.row({ align = "center", gap = S.md }, {
     ui.glyph({ name = "keyboard", size = 20, color = "primary" }),
-    ui.label({ text = "Keybinds", color = "on_surface", fontSize = TYPE.title.fontSize, fontWeight = TYPE.title.fontWeight }),
+    ui.label({
+      text = "Keybinds",
+      color = "on_surface",
+      fontSize = TYPE.title.fontSize,
+      fontWeight = TYPE.title.fontWeight,
+    }),
     ui.spacer({ flexGrow = 1 }),
     -- busca com moldura: a área de digitar fica evidente, e o foco já está nela
     ui.row({ width = 420, gap = S.sm, align = "center" }, {

@@ -28,23 +28,32 @@ end
 local function render()
   local items = {}
   if current.dnd then
-    table.insert(items, item("dnd", "bell-off", "Do not disturb (click to turn off)", function()
-      msg("notification-dnd-toggle")
-    end))
+    table.insert(
+      items,
+      item("dnd", "bell-off", "Do not disturb (click to turn off)", function()
+        msg("notification-dnd-toggle")
+      end)
+    )
   end
   if current.nightlight then
-    table.insert(items, item("nightlight", "moon", "Night light (click to turn off)", function()
-      if current.nightlightForced then
-        noctalia.nightlight.toggleForce()
-      else
-        noctalia.nightlight.toggle()
-      end
-    end))
+    table.insert(
+      items,
+      item("nightlight", "moon", "Night light (click to turn off)", function()
+        if current.nightlightForced then
+          noctalia.nightlight.toggleForce()
+        else
+          noctalia.nightlight.toggle()
+        end
+      end)
+    )
   end
   if current.caffeine then
-    table.insert(items, item("caffeine", "coffee", "Stay awake (click to turn off)", function()
-      msg("caffeine-toggle")
-    end))
+    table.insert(
+      items,
+      item("caffeine", "coffee", "Stay awake (click to turn off)", function()
+        msg("caffeine-toggle")
+      end)
+    )
   end
   if #items == 0 then
     barWidget.setVisible(false)

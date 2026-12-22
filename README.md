@@ -132,7 +132,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
         ├── applications/        atalhos de menu do Lichii, dos recomps, do Bruno e do yazi no Ghostty; e os escondidos do launcher (Hidden=true: Java, utilitários Qt do v4l-utils, uuctl, CMake e LibreOffice Base, Draw, Math e Start Center), como no launcher.hides do Omarchy
         ├── chrome-extensions/   extensões do Omarchy para o Chrome: WhatsApp Slim (o WhatsApp Web no tema do sistema e,
         │                        em janela estreita, a lista de conversas só com as fotos) e Download Video (Alt+Shift+D, yt-dlp)
-        └── noctalia/plugins/
+        └── noctalia/plugins/    (stylua.toml: formato dos plugins em Luau, fica só na fonte)
             ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
             ├── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
             ├── indicators/      plugin próprio: não perturbe, night light e caffeine na barra, só enquanto ligados (como no Omarchy)

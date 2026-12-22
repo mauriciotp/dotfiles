@@ -1,0 +1,6 @@
+# Formato dos plugins do Noctalia (Luau), para o StyLua do Mason:
+# ~/.local/share/nvim/mason/bin/stylua --check . (nesta pasta, na fonte do chezmoi)
+syntax = "Luau"
+indent_type = "Spaces"
+indent_width = 2
+column_width = 120
