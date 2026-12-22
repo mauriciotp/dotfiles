@@ -90,7 +90,8 @@ local function load()
         end
       end
     end
-    query = ""
+    -- a busca não é zerada aqui (o onOpen já zerou): o que foi digitado
+    -- durante o carregamento continua no campo e passa a filtrar a lista
     filter()
     -- começa no papel de parede da tela
     index = 1
