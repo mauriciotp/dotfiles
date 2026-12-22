@@ -169,12 +169,10 @@ end
 -- para abrir o jogo (last_non_game_monitor, no topo). Com o r~10, a regra
 -- usava a tela em foco quando a janela abre, e o jogo do Wine puxa o foco: o
 -- Vodka abre uma janela no QHD, o foco pula sozinho para o vertical e a janela
--- do jogo nasce lá, no 20 (socket de eventos, 2026-12-19). O Wine cria a
--- janela no (0,0) do X11, e o jogo leva o cursor até ela (captura de
--- 2026-12-22: o cursor em 1,601). O (0,0) do X11 é a primeira tela ligada na
--- ordem dos conectores, não a posição da config: o Hyprland enfileira as
--- telas da esquerda para a direita nessa ordem (MonitorPositionController.cpp
--- do 0.57, arrange). O xrandr --primary (hyprland/monitors.lua) não muda isso.
+-- do jogo nasce lá, no 20 (socket de eventos, 2026-12-19). O foco e o cursor
+-- iam para o vertical porque a janela nova ainda está no (0,0) do layout, e o
+-- jogo pede o ponteiro no canto dela: o QHD agora fica na origem
+-- (hyprland/monitors.lua, captura de 2026-12-22).
 --
 -- A regra é estática, só vale na abertura, então o workspace é escrito por
 -- extenso e a regra é registrada de novo quando a tela muda: o mesmo nome

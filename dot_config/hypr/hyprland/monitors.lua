@@ -16,9 +16,18 @@ local M = {}
 --
 -- A posição usa o tamanho já com escala e rotação (wiki, positioning): o
 -- vertical ocupa 1080 de largura. Mudou um tamanho, refaça as contas daqui.
-local QHD_POSITION = "1080x1080" -- à direita do vertical, embaixo da TV
-local VERTICAL_POSITION = "0x600" -- 1080 + 1440 - 1920: base alinhada à do QHD
-local TV_POSITION = "1400x0" -- 1080 + (2560 - 1920) / 2: centrada sobre o QHD
+--
+-- O QHD fica na origem (0x0), e as outras telas em volta, com coordenadas
+-- negativas (wiki, positioning). Janela que acabou de abrir ainda está no
+-- (0,0) do layout, e o jogo do Wine pede o ponteiro no canto dela, em (1,1);
+-- o Hyprland leva o ponteiro ao ponto válido mais próximo (closestValid, em
+-- PointerManager.cpp do 0.57). Com o vertical em 0x600, o mais próximo era o
+-- canto dele, e o cursor e o foco iam para lá (captura de 2026-12-22: cursor
+-- em 1,601 com o QHD já sendo o (0,0) do X11). Com o QHD na origem, o (1,1)
+-- é dentro dele.
+local QHD_POSITION = "0x0" -- a origem: embaixo da TV, à direita do vertical
+local VERTICAL_POSITION = "-1080x-480" -- 1440 - 1920: base alinhada à do QHD
+local TV_POSITION = "320x-1080" -- (2560 - 1920) / 2: centrada sobre o QHD
 -- O modo da TV (4K de maior taxa) quem escolhe é o tv-toggle, pela lista do driver.
 local TV_SCALE = 2
 

@@ -14,8 +14,8 @@ local vars = {
 	screens = {
 		-- QHD 240 Hz (ASUS), o principal, no meio. Fica no conector que vem
 		-- antes do vertical (desde 2026-12-22): o X11 põe no (0,0) a primeira tela
-		-- na ordem dos conectores, e jogos do Wine abrem e levam o cursor para lá
-		-- (hyprland/monitors.lua)
+		-- na ordem dos conectores, e jogos que abrem no (0,0) do X11 ou escolhem a
+		-- "tela 0" vão para ela (hyprland/monitors.lua)
 		qhd = "DP-2",
 		-- Full HD 144 Hz com G-Sync (LG UltraGear), na vertical à esquerda do QHD.
 		-- Se mudar de porta, troque o nome.
