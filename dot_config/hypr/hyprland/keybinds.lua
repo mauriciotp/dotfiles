@@ -30,7 +30,7 @@ local bind, run, open_app, ipc, toggle = F.bind, F.run, F.open_app, F.ipc, F.tog
 local on_active_window = F.on_active_window
 
 -- Não perturbe e caffeine não avisam quando mudam: o plugin de indicadores
--- (mauriciotp/indicators) os relê a cada 2 s. Depois do atalho, pede a
+-- (mauriciotp/indicators) os relê a cada 10 s. Depois do atalho, pede a
 -- releitura na hora, como o clique no glifo, para o ícone não atrasar
 local function ipc_indicator(cmd)
 	return ipc(cmd .. " && noctalia msg plugin mauriciotp/indicators:state all refresh")

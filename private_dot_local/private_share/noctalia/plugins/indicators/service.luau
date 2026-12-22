@@ -2,8 +2,10 @@
 -- Serviço dos indicadores: junta os três estados em indicators.state
 -- ({ dnd, nightlight, caffeine }, booleanos), que o widget observa.
 --   night light: pelo watch do noctalia.nightlight, na hora;
---   não perturbe e caffeine: não têm watch na API, então a cada 2 s (e logo
---   depois de um clique, pelo IPC refresh que o widget manda).
+--   não perturbe e caffeine: não têm watch na API. Releem logo depois do
+--   atalho (IPC refresh, keybinds.lua) e do clique no glifo (indicators.refresh,
+--   que o widget publica) e, para o que muda por fora (o control center), a
+--   cada 10 s.
 
 local state = { dnd = false, nightlight = false, nightlightForced = false, caffeine = false }
 
@@ -52,6 +54,10 @@ noctalia.nightlight.watch(function(s)
   end
 end)
 
+noctalia.state.watch("indicators.refresh", function(_stamp)
+  refresh()
+end)
+
 function onIpc(event, _payload)
   if event == "refresh" then
     refresh()
@@ -60,7 +66,7 @@ function onIpc(event, _payload)
   end
 end
 
-noctalia.setUpdateInterval(2000)
+noctalia.setUpdateInterval(10000)
 function update()
   refresh()
 end

@@ -10,12 +10,12 @@
 local isVertical = barWidget.isVertical()
 local current = noctalia.state.get("indicators.state") or {}
 
-local SERVICE = "mauriciotp/indicators:state"
-
--- depois do clique, pede ao serviço que releia na hora, sem esperar os 2 s
+-- depois do clique, pede ao serviço que releia na hora, sem esperar a
+-- próxima leitura. O pedido vai pelo canal de estado do plugin (o valor é só
+-- um carimbo de hora, para a chave mudar), sem abrir outro processo
 local function msg(command)
   noctalia.runAsync({ "noctalia", "msg", command }, function(_res)
-    noctalia.runAsync({ "noctalia", "msg", "plugin", SERVICE, "all", "refresh" }, function(_r) end)
+    noctalia.state.set("indicators.refresh", noctalia.nowMs())
   end)
 end
 
