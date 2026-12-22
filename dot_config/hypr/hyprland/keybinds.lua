@@ -572,24 +572,27 @@ bind({ "XF86AudioMicMute", "SUPER + CTRL + SHIFT + M" }, "Media: microphone mute
 -- sem tirar o foco do editor. Pelo MPRIS, o Chrome ignora o seek e informa um
 -- estado desatualizado ("Playing" com o vídeo parado), e o play/pause se perdia
 -- (testado em 2026-12-19, com o Noctalia, o playerctl e direto pelo D-Bus).
--- Vale o webapp do YouTube ou uma janela do Chrome com a aba do YouTube na
+-- Vale o webapp do YouTube ou uma janela de navegador com a aba do YouTube na
 -- frente, só numa página de vídeo: o título tem "- YouTube" ("Vídeo -
 -- YouTube"; a home é "YouTube", e o webapp parado nela não rouba a tecla do
 -- Spotify). Com mais de uma, a usada por último. Sem YouTube (Spotify, mpv),
 -- vai pelo Noctalia ou, no seek, pelo playerctl (script media-seek), que
 -- nesses players funcionam
--- O webapp pelas classes do variables.lua (apps.youtube), e o Chrome comum
-local YOUTUBE_CLASSES = { ["google-chrome"] = true }
+-- O navegador pela tag browser (hyprland/rules.lua), que já lista os
+-- Chromium e os Firefox; o webapp, que fica fora dela, pelas classes do
+-- variables.lua (apps.youtube)
+local YOUTUBE_APP_CLASSES = {} ---@type table<string, boolean>
 for _, class in ipairs(vars.apps.youtube.classes) do
-	YOUTUBE_CLASSES[class] = true
+	YOUTUBE_APP_CLASSES[class] = true
 end
 local YOUTUBE_VIDEO_TITLE = "- YouTube"
 
 local function youtube_window()
 	local best, best_id
 	for _, w in ipairs(hl.get_windows() or {}) do
-		local class, title = w.class or "", w.title or ""
-		if YOUTUBE_CLASSES[class] and title:find(YOUTUBE_VIDEO_TITLE, 1, true) then
+		local title = w.title or ""
+		local youtube_capable = F.has_tag(w, "browser") or YOUTUBE_APP_CLASSES[w.class or ""]
+		if youtube_capable and title:find(YOUTUBE_VIDEO_TITLE, 1, true) then
 			local id = (w.focus_history_id and w.focus_history_id >= 0) and w.focus_history_id or math.huge
 			if not best or id < best_id then
 				best, best_id = w, id

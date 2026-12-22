@@ -92,7 +92,8 @@ local CHROMIUM = "^((google-)?[cC]hrom(e|ium)|[bB]rave-browser|[mM]icrosoft-edge
 -- janela é, para outras regras e eventos consultarem (F.has_tag), em vez de
 -- cada um repetir a lista de classes (Omarchy, terminal e *-based-browser).
 -- Hoje: o jogo nativo da Steam pula as duas (games/process.lua), porque elas
--- herdam o SteamGameId quando abertas de dentro do jogo.
+-- herdam o SteamGameId quando abertas de dentro do jogo; e as teclas de mídia
+-- do YouTube procuram a aba de vídeo nos navegadores (hyprland/keybinds.lua).
 tagged_rule("browser", { CHROMIUM, "^([fF]irefox.*|zen|librewolf)$" }, "class")
 -- o Ghostty e os programas abertos nele com classe própria (com.mauricio.*:
 -- variables.lua, o terminal flutuante, a cola do SUPER+F1)
