@@ -11,7 +11,8 @@
 id          = "mauriciotp/indicators"
 name        = "Indicators"
 version     = "1.0.0"
-plugin_api  = 43
+# 53: noctalia.nightlight
+plugin_api  = 53
 author      = "mauriciotp"
 icon        = "bell-off"
 description = "Do not disturb, night light and caffeine indicators, shown only while on."
