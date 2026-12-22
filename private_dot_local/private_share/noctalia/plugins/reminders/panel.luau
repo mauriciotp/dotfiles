@@ -197,6 +197,14 @@ function onOpen(_context)
   minutes = 0
   text = ""
   problem = ""
+  -- "in 12 min" anda enquanto o painel está aberto: update() a cada segundo,
+  -- só com ele aberto (o host para o tique ao fechar). A chave do campo não
+  -- muda, então o que está sendo digitado continua lá
+  panel.setWantsSecondTicks(true)
+  render()
+end
+
+function update()
   render()
 end
 
