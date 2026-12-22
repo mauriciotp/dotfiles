@@ -20,10 +20,12 @@ glyph  = "palette"
 debounce_ms = 150
 
 # Seletor de papel de parede em carrossel (SUPER+CTRL+W): wallpapers.luau
+# 1052 cabe no monitor vertical (1080 de largura); as imagens do SIZES somam
+# a largura útil (1052 menos 2 × 14 de padding): mudou aqui, mude lá
 [[panel]]
 id               = "wallpapers"
 entry            = "wallpapers.luau"
-width            = 1100
+width            = 1052
 height           = 340
 placement        = "floating"
 position         = "center"

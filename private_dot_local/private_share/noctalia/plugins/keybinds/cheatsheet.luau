@@ -24,11 +24,18 @@ local KEYBINDS = noctalia.expandPath("~/.local/bin/keybinds")
 -- Uma escala só de espaçamento (múltiplos de 4), usada em tudo
 local S = { xs = 4, sm = 8, md = 12, lg = 16, xl = 24 }
 
--- O painel tem 1240 de largura (plugin.toml) e o Noctalia põe ~18 de padding
--- em cada lado: sobram ~1204. Três colunas de 380 com dois vãos de 24 ocupam
--- 1188 e deixam 16 para a barra de rolagem, que não cobre o texto
-local COLUMNS = 3
+-- O painel tem 1240 de largura (plugin.toml) e o Noctalia põe 14 de padding
+-- em cada lado (Style::panelPadding, lib/ui/style.h): sobram 1212. Três
+-- colunas de 380 com dois vãos de 24 ocupam 1188 e deixam 24 para a barra de
+-- rolagem, que não cobre o texto
+local PANEL_W = 1240
 local COLUMN_W = 380
+-- Numa tela mais estreita que o painel (o monitor vertical, 1080 lógicos), o
+-- Noctalia o encolhe até a largura dela, e a terceira coluna ficava cortada:
+-- ali vão duas (2 × 380 + 24 = 784), e a cola fica mais alta, com rolagem.
+-- Escolhido a cada abertura, pela tela em foco (onde o painel abre)
+local WIDE_COLUMNS, NARROW_COLUMNS = 3, 2
+local column_count = WIDE_COLUMNS
 local COLUMN_GAP = S.xl
 -- Coluna das teclas: cabe a combinação mais longa (Super Ctrl Alt Shift +
 -- tecla, ~194). A descrição fica com o resto (380 − 200 − 12 = 168) e quebra
@@ -343,8 +350,8 @@ end
 -- MIN_SPLIT linhas; senão ela muda de coluna inteira.
 --
 -- plan(list, limit) enche as colunas em ordem, quebrando antes de passar de
--- limit; columns() procura o menor limit que cabe em COLUMNS colunas. São ~130
--- linhas e poucas dezenas de tentativas: barato.
+-- limit; columns() procura o menor limit que cabe em column_count colunas. São
+-- ~130 linhas e poucas dezenas de tentativas: barato.
 
 -- Pode quebrar antes da linha i de c? No começo da categoria (o título vai
 -- junto) ou num ponto que deixe MIN_SPLIT linhas de cada lado
@@ -370,7 +377,7 @@ local function plan(list, limit)
     local i = 1
     while i <= #c.entries do
       local need = c.entries[i].height + S.sm
-      if h + need > limit and col < COLUMNS then
+      if h + need > limit and col < column_count then
         -- último ponto j (first < j <= i, ou o começo da categoria se a coluna
         -- já tem outra coisa) em que se pode quebrar
         local j = i
@@ -415,10 +422,10 @@ local function columns(list)
       sum += e.height + S.sm
     end
   end
-  -- do ideal (o total ÷ COLUMNS) para cima, de 4 em 4 px, até nenhuma coluna
+  -- do ideal (o total ÷ column_count) para cima, de 4 em 4 px, até nenhuma coluna
   -- passar do limite. Varredura e não busca binária: as quebras só podem cair
   -- em alguns pontos, e um limite maior nem sempre cabe melhor que um menor
-  local hi = sum / COLUMNS
+  local hi = sum / column_count
   while hi < sum do
     local _, heights = plan(list, hi)
     local fits = true
@@ -436,7 +443,7 @@ local function columns(list)
   local cols = plan(list, hi)
 
   local out = {}
-  for i = 1, COLUMNS do
+  for i = 1, column_count do
     local sections = {}
     for _, part in ipairs(cols[i] or {}) do
       table.insert(sections, section(part.c, part.first, part.last))
@@ -515,9 +522,20 @@ render = function()
   }))
 end
 
+-- Colunas para a tela em foco: duas se o painel não cabe nela (ver o topo)
+local function columns_for_focused_output()
+  for _, output in ipairs(noctalia.outputs() or {}) do
+    if output.focused then
+      return if output.width < PANEL_W then NARROW_COLUMNS else WIDE_COLUMNS
+    end
+  end
+  return WIDE_COLUMNS
+end
+
 function onOpen(_context)
   opened += 1
   query = ""
+  column_count = columns_for_focused_output()
   render()
   -- relê a cada abertura: um atalho novo aparece sem reiniciar o Noctalia
   load()

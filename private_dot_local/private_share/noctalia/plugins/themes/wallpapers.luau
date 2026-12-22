@@ -16,14 +16,17 @@ local THUMBS_TIMEOUT_MS = 60000
 -- Um espaçamento só, para tudo: entre as imagens e entre as faixas do painel
 local SPACE = 16
 
--- Tamanhos por distância do centro: 0 (selecionada), 1 e 2 (vizinhas). As 5
--- imagens e os 4 vãos ocupam a largura útil inteira do painel (width do
--- plugin.toml, 1100, menos o padding do host, 28), e as das pontas encostam
--- nas margens, alinhadas com a busca e o rodapé: 352 + 2×208 + 2×120 + 4×16 = 1072
+-- Tamanhos por distância do centro: 0 (selecionada), 1 e 2 (vizinhas), em
+-- 16:9. As 5 imagens e os 4 vãos ocupam a largura útil inteira do painel
+-- (width do plugin.toml, 1052, menos o padding do host, 14 de cada lado:
+-- Style::panelPadding do Noctalia), e as das pontas encostam nas margens,
+-- alinhadas com a busca e o rodapé: 336 + 2×200 + 2×112 + 4×16 = 1024.
+-- O painel cabe no monitor vertical (1080 de largura); com 1100, o Noctalia o
+-- encolhia até a tela e cortava as pontas
 local SIZES = {
-  [0] = { w = 352, h = 198, opacity = 1 },
-  [1] = { w = 208, h = 117, opacity = 0.75 },
-  [2] = { w = 120, h = 68, opacity = 0.35 },
+  [0] = { w = 336, h = 189, opacity = 1 },
+  [1] = { w = 200, h = 113, opacity = 0.75 },
+  [2] = { w = 112, h = 63, opacity = 0.35 },
 }
 local RADIUS = 14
 

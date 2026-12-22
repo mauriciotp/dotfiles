@@ -14,7 +14,9 @@ description = "Searchable Hyprland keybind cheatsheet, grouped by the category i
 [[panel]]
 id             = "cheatsheet"
 entry          = "cheatsheet.luau"
-# três colunas de ~380 px; cabe no monitor (1920×1080) e na TV (escala 2)
+# três colunas de ~380 px: cabe no QHD e na TV (1920 lógicos, escala 2). No
+# vertical (1080 de largura) o Noctalia encolhe o painel até a tela, e o
+# cheatsheet.luau passa para duas colunas (PANEL_W: mudou aqui, mude lá)
 width          = 1240
 height         = 820
 placement      = "floating"
