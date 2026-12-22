@@ -107,6 +107,12 @@ EOF
     hc output create headless DP-2 >/dev/null
     hc output create headless HDMI-A-1 >/dev/null
     sleep 1
+    # sem a saída da janela do aninhado (WAYLAND-1): o mouse real, passando
+    # por cima dela, mexia o cursor e o foco do aninhado no meio de um cenário
+    # (o jogo ia para o 40, o bloco dela). Só as três telas headless ficam
+    hc output remove WAYLAND-1 >/dev/null
+    sleep 1
+    hc monitors -j | jq -e 'length == 3' >/dev/null || die "Expected only the three headless screens."
 }
 
 # Os módulos dos jogos e dos apps, na ordem do hyprland.lua (as listas GAMES,
@@ -183,13 +189,13 @@ move_cursor_to() {
 }
 monitor_name_of() { hc monitors -j | jq -r --argjson id "$(field "$1" '.monitor')" '.[] | select(.id == $id) | .name'; }
 
-# O 10 de cada tela (blocos do variables.lua; WAYLAND-1 é a janela do aninhado)
+# O 10 de cada tela (blocos do variables.lua)
 games_ws_of() {
     case $1 in
         DP-3) echo 10 ;;
         DP-2) echo 20 ;;
         HDMI-A-1) echo 30 ;;
-        *) echo 40 ;;
+        *) echo "?" ;;
     esac
 }
 
