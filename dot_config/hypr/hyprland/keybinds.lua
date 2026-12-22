@@ -578,7 +578,11 @@ bind({ "XF86AudioMicMute", "SUPER + CTRL + SHIFT + M" }, "Media: microphone mute
 -- Spotify). Com mais de uma, a usada por último. Sem YouTube (Spotify, mpv),
 -- vai pelo Noctalia ou, no seek, pelo playerctl (script media-seek), que
 -- nesses players funcionam
-local YOUTUBE_CLASSES = { ["chrome-youtube.com__-Default"] = true, ["google-chrome"] = true }
+-- O webapp pelas classes do variables.lua (apps.youtube), e o Chrome comum
+local YOUTUBE_CLASSES = { ["google-chrome"] = true }
+for _, class in ipairs(vars.apps.youtube.classes) do
+	YOUTUBE_CLASSES[class] = true
+end
 local YOUTUBE_VIDEO_TITLE = "- YouTube"
 
 local function youtube_window()
