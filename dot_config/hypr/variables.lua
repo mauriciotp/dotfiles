@@ -12,11 +12,13 @@ local vars = {
 	-- ===== Telas =====
 	-- Nomes e modos: hyprctl monitors all
 	screens = {
-		qhd = "DP-2", -- QHD 240 Hz (ASUS), o principal, no meio
-		-- Full HD 144 Hz com G-Sync (LG UltraGear), na vertical à esquerda do QHD,
-		-- no DP-3 (desde 2026-12-22): o QHD fica no DP-2 porque o XWayland põe no (0,0)
-		-- do X11 a primeira tela na ordem dos conectores, e jogos do Wine abrem e
-		-- levam o cursor para lá. Se mudar de porta, troque o nome.
+		-- QHD 240 Hz (ASUS), o principal, no meio. Fica no conector que vem
+		-- antes do vertical (desde 2026-12-22): o X11 põe no (0,0) a primeira tela
+		-- na ordem dos conectores, e jogos do Wine abrem e levam o cursor para lá
+		-- (hyprland/monitors.lua)
+		qhd = "DP-2",
+		-- Full HD 144 Hz com G-Sync (LG UltraGear), na vertical à esquerda do QHD.
+		-- Se mudar de porta, troque o nome.
 		-- A chave também vai para o arquivo de layouts (utils/layouts.lua,
 		-- "vertical:3"): renomeou, migre as linhas de lá
 		vertical = "DP-3",

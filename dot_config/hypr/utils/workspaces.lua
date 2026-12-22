@@ -18,8 +18,8 @@
 -- Sem número livre, ficam como "TV 3" e voltam do mesmo jeito. Quando o bloco de uma
 -- tela muda (o QHD chegou e o vertical passou de 1–10 a 11–20), os workspaces
 -- dela mudam de número junto, com as janelas.
--- Fixo pela configuração, e não pelas telas ligadas: o DP-3 pisca ao sair do
--- repouso, e um bloco que dependesse disso trocaria a TV de lugar no meio.
+-- Fixo pela configuração, e não pelas telas ligadas: o vertical pisca ao sair
+-- do repouso, e um bloco que dependesse disso trocaria a TV de lugar no meio.
 local F = require("utils.functions")
 local vars = require("variables")
 local screens = vars.screens
@@ -496,7 +496,7 @@ function W.reconcile()
 	local old = load_state()
 	-- só as telas configuradas (os primeiros blocos, na mesma ordem): o bloco de
 	-- uma tela de fora muda quando outra sai ou quando as configuradas desligam
-	-- (o DP-3 pisca), e renumerar os workspaces dela juntaria as janelas com as
+	-- (o vertical pisca), e renumerar os workspaces dela juntaria as janelas com as
 	-- do workspace que já ocupa o número novo
 	local new = {}
 	for i, screen in ipairs(configured) do
@@ -774,8 +774,8 @@ end)
 -- onDisconnect, MonitorRuleManager.cpp do Hyprland 0.57). O monitor.added só
 -- vem com o monitor pronto (doc de eventos Lua). Sem o layout_changed (Omarchy):
 -- ele sai duas ou três vezes por troca de tela (visto num Hyprland aninhado,
--- 2026-12-02), e quando o DP-3 pisca ao sair do repouso, a passada dele podia
--- rodar antes de o DP-3 voltar, com os workspaces todos na TV.
+-- 2026-12-02), e quando o vertical pisca ao sair do repouso, a passada dele
+-- podia rodar antes de ele voltar, com os workspaces todos na TV.
 for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
 	hl.on(event, function()
 		F.later(W.reconcile)

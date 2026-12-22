@@ -80,12 +80,16 @@ hl.monitor({
 	supports_hdr = -1,
 })
 
--- Tela principal do X11: o QHD. Sem isso, o XWayland põe primeiro a tela mais
--- à esquerda (o vertical, em +0+0), e jogos e apps X11 em tela cheia podem
--- abrir nela ou com a resolução dela. Receita do FAQ do Hyprland ("Fullscreen
--- applications open with secondary monitor's resolution"). Não resolveu o
--- jogo do Vodka nascendo no vertical: ele se posiciona pelo (0,0) do X11, e
--- não pela tela principal (hyprland/games/placement.lua, regra game-workspace).
+-- Tela principal do X11: o QHD. O X11 põe as telas lado a lado na ordem dos
+-- conectores, sem olhar as posições daqui (MonitorPositionController.cpp do
+-- Hyprland 0.57): o (0,0) é a primeira tela ligada. O QHD fica no DP-2, antes
+-- do vertical (DP-3), para ser ele o (0,0) (variables.lua); com a TV ligada,
+-- o HDMI-A-1 vem antes de todos, e o (0,0) passa a ser a TV. A marca de
+-- principal não move o (0,0), mas é por ela que jogos e apps X11 em tela
+-- cheia escolhem a tela e a resolução. Receita do FAQ do Hyprland
+-- ("Fullscreen applications open with secondary monitor's resolution"). O
+-- jogo que se posiciona pelo (0,0), como o do Vodka, segue a primeira tela
+-- (hyprland/games/placement.lua, regra game-workspace).
 -- A janela inicial da Steam também se centraliza pela tela principal: sem ela,
 -- abria fora do centro do QHD (visto em 2026-12-20).
 -- Na partida, o XWayland pode ainda não ter subido ou não listar o QHD. O
