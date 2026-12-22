@@ -65,17 +65,26 @@ local function result(line)
 end
 
 function onQuery(text)
-  noctalia.runAsync({ THEME_SET }, function(res)
+  local started = noctalia.runAsync({ THEME_SET }, function(res)
     local results = {}
-    local q = text:lower()
-    for line in res.stdout:gmatch("[^\n]+") do
-      local r = result(line)
-      if r and (q == "" or r.title:lower():find(q, 1, true)) then
-        table.insert(results, r)
+    -- o theme-set falhou: lista vazia, como no painel de temas (themes.luau)
+    if res.exitCode == 0 then
+      local q = text:lower()
+      for line in res.stdout:gmatch("[^\n]+") do
+        local r = result(line)
+        if r and (q == "" or r.title:lower():find(q, 1, true)) then
+          table.insert(results, r)
+        end
       end
     end
     launcher.setResults(text, results)
   end)
+  -- O runAsync devolve false quando não aceita o comando (já há comandos
+  -- demais rodando: 8 por entrada, 32 no Noctalia todo), e aí o callback nunca
+  -- vem. Sem isto o launcher ficaria com o resultado da consulta anterior
+  if not started then
+    launcher.setResults(text, {})
+  end
 end
 
 function onActivate(id)
