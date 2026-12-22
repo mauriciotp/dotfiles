@@ -18,7 +18,7 @@ end
 
 local function refresh()
   noctalia.runAsync({ "noctalia", "msg", "notification-dnd-status" }, function(res)
-    local on = res ~= nil and res.exitCode == 0 and res.stdout:match("^%s*on") ~= nil
+    local on = res.exitCode == 0 and res.stdout:match("^%s*on") ~= nil
     if on ~= state.dnd then
       state.dnd = on
       publish()
@@ -27,7 +27,7 @@ local function refresh()
   -- a linha do noctalia: "noctalia <uid> <usuário> <pid> noctalia idle Caffeine block"
   noctalia.runAsync({ "systemd-inhibit", "--list", "--no-pager", "--no-legend" }, function(res)
     local on = false
-    if res ~= nil and res.exitCode == 0 then
+    if res.exitCode == 0 then
       for line in res.stdout:gmatch("[^\n]+") do
         if line:match("^noctalia%s") and line:match("%sidle%s+Caffeine") then
           on = true

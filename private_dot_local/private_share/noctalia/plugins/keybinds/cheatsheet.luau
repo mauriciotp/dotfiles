@@ -160,9 +160,9 @@ local render
 
 local function load()
   loading = true
-  noctalia.runAsync({ KEYBINDS, "--tsv" }, function(res)
+  local started = noctalia.runAsync({ KEYBINDS, "--tsv" }, function(res)
     loading = false
-    failed = res == nil or res.exitCode ~= 0
+    failed = res.exitCode ~= 0
     if failed then
       categories, total = {}, 0
     else
@@ -170,6 +170,15 @@ local function load()
     end
     render()
   end)
+  -- O runAsync devolve false quando não aceita o comando (já há comandos
+  -- demais rodando: 8 por entrada, 32 no Noctalia todo), e aí o callback nunca
+  -- vem. Sem isto o painel ficaria em "Loading…" até ser reaberto
+  if not started then
+    loading = false
+    failed = true
+    categories, total = {}, 0
+    render()
+  end
 end
 
 -- Categorias e linhas que casam com a busca

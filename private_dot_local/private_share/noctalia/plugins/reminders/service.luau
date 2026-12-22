@@ -10,7 +10,7 @@ local TIMER = noctalia.expandPath("~/.local/bin/timer")
 local function refresh()
   noctalia.runAsync({ TIMER, "show", "--tsv" }, function(res)
     local list = {}
-    if res ~= nil and res.exitCode == 0 then
+    if res.exitCode == 0 then
       -- unidade, epoch do disparo, HH:MM, mensagem
       for line in res.stdout:gmatch("[^\n]+") do
         local unit, at, clock, message = line:match("^([^\t]*)\t(%d+)\t([^\t]*)\t(.*)$")

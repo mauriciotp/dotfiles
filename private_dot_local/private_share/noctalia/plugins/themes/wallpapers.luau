@@ -67,15 +67,24 @@ local function filter()
   if index < 1 then index = 1 end
 end
 
+-- Lista vazia quando o theme-set falha ou nem roda: o filter() refaz o
+-- shown, que senão ficaria com a lista da abertura anterior
+local function fail()
+  loading = false
+  all = {}
+  filter()
+  render()
+end
+
 local function load()
   loading = true
-  noctalia.runAsync({ THEME_SET, "--wallpapers" }, function(res)
-    loading = false
-    all = {}
-    if res == nil or res.exitCode ~= 0 then
-      render()
+  local started = noctalia.runAsync({ THEME_SET, "--wallpapers" }, function(res)
+    if res.exitCode ~= 0 then
+      fail()
       return
     end
+    loading = false
+    all = {}
     local n = 0
     for line in (res.stdout .. "\n"):gmatch("([^\n]*)\n") do
       n += 1
@@ -105,6 +114,12 @@ local function load()
       render()
     end)
   end)
+  -- O runAsync devolve false quando não aceita o comando (já há comandos
+  -- demais rodando: 8 por entrada, 32 no Noctalia todo), e aí o callback nunca
+  -- vem. Sem isto o painel ficaria em "Loading…" até ser reaberto
+  if not started then
+    fail()
+  end
 end
 
 local function choose(i)
