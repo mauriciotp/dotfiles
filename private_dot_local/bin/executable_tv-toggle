@@ -8,10 +8,11 @@
 # Por isso o monitors.lua começa com a TV desativada e este script a liga quando
 # você vai jogar na cama.
 #
-#   on : ativa a TV no 4K de maior taxa, 144 Hz, e põe o foco nela (posição e
-#        escala no hypr/hyprland/monitors.lua)
-#   off: desativa a TV. O Hyprland passa os workspaces dela para outra tela, e o
-#        workspaces.lua os devolve quando ela religa
+#   on : ativa a TV no 4K de maior taxa, 144 Hz, põe o foco e o som nela
+#        (posição e escala no hypr/hyprland/monitors.lua)
+#   off: desativa a TV e devolve o som ao monitor. O Hyprland passa os
+#        workspaces dela para outra tela, e o workspaces.lua os devolve quando
+#        ela religa
 set -euo pipefail
 
 # Nome da TV: do variables.lua do Hyprland, que o hypr/hyprland/monitors.lua
@@ -19,6 +20,12 @@ set -euo pipefail
 readonly SCREENS_ENV="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens.env"
 readonly MIN_REFRESH=120 # abaixo disso, o driver perdeu os modos do HDMI 2.1
 readonly WAIT_TRIES=10   # × 0,5 s: quanto esperar a TV aparecer
+# Saídas de áudio HDMI, todas ativas ao mesmo tempo (perfil próprio em
+# ~/.config/alsa-card-profile e wireplumber.conf.d/51-nvidia-hdmi.conf); no
+# Noctalia aparecem como "TV" e "Monitor"
+readonly SINK_PREFIX="alsa_output.pci-0000_01_00.1"
+readonly TV_SINK="${SINK_PREFIX}.tv"
+readonly MONITOR_SINK="${SINK_PREFIX}.monitor"
 TV=""
 
 usage() {
@@ -49,6 +56,23 @@ tv_mode() {
     echo "${best:-preferred}"
 }
 
+# Torna a saída a padrão e leva para ela o que já está tocando (sem isso, só
+# os sons novos mudam; como o omarchy-audio-output-set-default, que também
+# deixa de fora os filtros do EasyEffects). Falha de áudio não impede a tela.
+audio_to() {
+    local sink=$1 input
+    timeout 2 pactl set-default-sink "${sink}" 2>/dev/null || {
+        notify-send -a tv-toggle "Audio not switched" "Output ${sink##*.} not found." || true
+        return 0
+    }
+    LC_ALL=C timeout 2 pactl list sink-inputs 2>/dev/null |
+        awk '/^Sink Input #/ { id = substr($3, 2) }
+            /application\.name = / && !/"EasyEffects"/ { print id }' |
+        while read -r input; do
+            timeout 2 pactl move-sink-input "${input}" "${sink}" 2>/dev/null || true
+        done
+}
+
 tv_on() {
     local mode try
     mode=$(tv_mode)
@@ -67,10 +91,12 @@ tv_on() {
         exit 1
     fi
     hyprctl dispatch "hl.dsp.focus({ monitor = \"${TV}\" })" >/dev/null
+    audio_to "${TV_SINK}"
 }
 
 tv_off() {
     hyprctl eval "require('hyprland.monitors').tv_off()" >/dev/null
+    audio_to "${MONITOR_SINK}"
 }
 
 main() {
