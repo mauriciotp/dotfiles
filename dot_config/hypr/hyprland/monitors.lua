@@ -123,18 +123,6 @@ hl.on("monitor.added", function()
 	hl.exec_cmd("sleep 2; " .. X11_PRIMARY_CMD)
 end)
 
--- Áudio HDMI de acordo com as telas: com a TV ligada, a saída dela aparece no
--- Noctalia e vira a padrão; desligada, some e o som volta ao Monitor
--- (~/.local/bin/audio-screens-sync, que lê o estado pelo hyprctl). Os dois
--- eventos saem ao ligar e desligar a TV pela regra (MonitorRuleManager.cpp do
--- Hyprland 0.57), e o added também na partida. Espera 1 s porque, no removed, a
--- TV pode ainda aparecer no hyprctl.
-for _, event in ipairs({ "monitor.added", "monitor.removed" }) do
-	hl.on(event, function()
-		hl.exec_cmd("sleep 1; " .. F.bin .. "audio-screens-sync")
-	end)
-end
-
 -- Qualquer outra tela (e a VM): resolução preferida, posição automática
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 

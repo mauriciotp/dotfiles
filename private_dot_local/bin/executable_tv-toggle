@@ -12,7 +12,6 @@
 #        escala no hypr/hyprland/monitors.lua)
 #   off: desativa a TV. O Hyprland passa os workspaces dela para outra tela, e o
 #        workspaces.lua os devolve quando ela religa
-# O som vai junto pelos eventos de tela (audio-screens-sync), não por aqui.
 set -euo pipefail
 
 # Nome da TV: do variables.lua do Hyprland, que o hypr/hyprland/monitors.lua

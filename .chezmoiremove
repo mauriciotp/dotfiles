@@ -20,3 +20,7 @@
 
 # vodka-rc saiu (2026-12-22): a v0.9.0 estável tem pacote de Linux e roda pelo launcher
 .local/bin/vodka-rc
+
+# audio-screens-sync saiu (2026-12-22): a saída da TV fica indisponível sozinha
+# quando o Hyprland a desativa, e o WirePlumber escolhe pela prioridade
+.local/bin/audio-screens-sync

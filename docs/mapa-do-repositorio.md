@@ -54,8 +54,8 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 │   │                            workspaces.lua (10 por tela: monitor 1–10, TV 11–20) e
 │   │                            layouts.lua (dwindle ou scrolling por workspace, salvo)
 │   ├── uwsm/env, env-hyprland   variáveis de ambiente da sessão (NVIDIA, Qt, PATH...)
-│   ├── alsa-card-profile/       perfis do áudio HDMI da NVIDIA: as telas juntas, sem e com a TV
-│   ├── wireplumber/             nomes das saídas de áudio (TV, Monitor, Vertical Monitor, Analog) e o perfil acima
+│   ├── alsa-card-profile/       perfil do áudio HDMI da NVIDIA com as três telas ao mesmo tempo
+│   ├── wireplumber/             nomes e prioridades das saídas de áudio (TV, Monitor, Vertical Monitor, Analog) e o perfil acima
 │   ├── noctalia/config.toml     config do Noctalia (tema, templates, notificações, tela de
 │   │                            bloqueio, sync do greeter)
 │   ├── noctalia/templates/      templates próprios do Noctalia (nvim.lua: modo e cores para o Neovim;
