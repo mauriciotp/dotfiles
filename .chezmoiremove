@@ -17,3 +17,6 @@
 # LibreOffice Draw de volta ao launcher (2026-12-22): é o editor de PDF que
 # está instalado; sem esta linha, a cópia que o escondia ficava em ~
 .local/share/applications/libreoffice-draw.desktop
+
+# vodka-rc saiu (2026-12-22): a v0.9.0 estável tem pacote de Linux e roda pelo launcher
+.local/bin/vodka-rc

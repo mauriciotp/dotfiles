@@ -99,7 +99,6 @@ Um recomp é um jogo de console recompilado para rodar nativo no PC. O builder d
   recomps/
     launchers/        AppImages dos builders, com o nome original (o launcher usa o arquivo para atualizar)
     vodka/            Vodka: o programa (trocado inteiro a cada versão)
-    vodka-rc/         Vodka: a release candidate em teste (o vodka-win64.zip)
     longshot/         Zelda: Ocarina of Time
     mkw-recomp/       Mario Kart World
     <project>/        um por recomp, em minúsculas
@@ -136,7 +135,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` n
 
 **Na Steam** (jogo não-Steam adicionado pela entrada do menu): a Steam copia o comando e o ícone do `.desktop` só ao adicionar e nunca mais o lê. Se o caminho ou a versão do AppImage mudar, remova o jogo da biblioteca e adicione de novo pela entrada do menu (ou corrija o ícone e as opções de inicialização em Propriedades). O ID do atalho vem do comando e do nome, que não mudam (`gamemoderun` e o nome da entrada), então a capa, o fundo e o logo continuam.
 
-**Vodka (jogo de Xbox Series):** uma camada de compatibilidade ([skuza-oss/vodka](https://github.com/skuza-oss/vodka), GPL-3.0; no lugar do Larp desde 2026-12-17) que roda a sua extração do jogo. O pacote de Linux traz um launcher nativo (`vodka-launcher`, GTK + WebKitGTK) que roda o `vodka.exe` pelo Proton via `umu-run`. Os dados usam o mesmo formato do Larp: os saves e o `settings.ini` do F10 vieram de lá.
+**Vodka (jogo de Xbox Series):** uma camada de compatibilidade ([skuza/vodka](https://git.gtahub.st/skuza/vodka), GPL-3.0; no lugar do Larp desde 2026-12-17) que roda a sua extração do jogo. O repositório do GitHub (`skuza-oss/vodka`) saiu do ar em 2026-12-22 (HTTP 451); o canal oficial que ficou é o espelho no Gitea do gtahub, citado nas notas da própria release desde a rc.4 (conferido em 2026-12-22: mesmos commits e tags, e o binário da v0.8.1 idêntico ao do GitHub). Desconfie de outros: há dezenas de cópias e "instaladores" com o nome. O pacote de Linux traz um launcher nativo (`vodka-launcher`, GTK + WebKitGTK) que roda o `vodka.exe` pelo Proton via `umu-run`. Os dados usam o mesmo formato do Larp: os saves e o `settings.ini` do F10 vieram de lá.
 
 | Onde | O quê |
 |---|---|
@@ -145,10 +144,10 @@ O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` n
 | `~/.config/vodka/launcher-config.json` | **fora** do repositório: as escolhas do launcher, com o caminho da sua extração do jogo |
 
 1. Pacotes: `sudo pacman -S umu-launcher cabextract webkit2gtk-4.1`.
-2. Baixe da [página de releases](https://github.com/skuza-oss/vodka/releases) o `vodka-linux-x86_64.tar.gz` e o `SHA256SUMS.txt`, confira com `sha256sum -c --ignore-missing SHA256SUMS.txt` e extraia a pasta `vodka/` como `/mnt/games/recomps/vodka`.
+2. Baixe da [página de releases](https://git.gtahub.st/skuza/vodka/releases) o `vodka-linux-x86_64.tar.gz` e o `SHA256SUMS.txt`, confira com `sha256sum -c --ignore-missing SHA256SUMS.txt` e extraia a pasta `vodka/` como `/mnt/games/recomps/vodka`.
 3. Dados: `mkdir -p /mnt/games/vodka/cache` e `btrfs property set /mnt/games/vodka/cache compression none` (antes da primeira abertura).
 4. Abra `/mnt/games/recomps/vodka/vodka-launcher` e escolha o executável do jogo (`game_scarlett_master.exe`). Os caminhos de dados (`/mnt/games/vodka/data`), cache (`/mnt/games/vodka/cache`) e prefixo (`/mnt/games/vodka/proton`, em **System → Runner paths**) vão no launcher; em branco, ele usa `~/.local/share/vodka` e `~/.cache/vodka`, no disco do sistema.
-5. **System:** Runner **Proton**; **Check setup**; se faltar o compilador de shaders, **Install shader compiler…** (baixa da Microsoft e confere o hash). Depois **Prepare shaders** (Full) antes da primeira partida.
+5. **System:** Runner **Proton**, com o GE-Proton em `~/.local/share/Steam/compatibilitytools.d/` (o prefixo foi criado por ele; trocar de Proton com o mesmo prefixo dá problema); **Check setup**; se faltar o compilador de shaders, **Install shader compiler…** (baixa da Microsoft e confere o hash). Depois **Prepare shaders** (Full) antes da primeira partida.
 
 | Para quê | Como |
 |---|---|
@@ -156,17 +155,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` n
 | atualizar | à mão (o Linux não tem atualizador), com o jogo e o launcher fechados: baixe e confira o `tar.gz` novo e extraia numa pasta nova. O pacote não traz o que o launcher baixou depois: copie da `vodka/` atual para a nova o `d3dcompiler_47.dll`, o `SDL3.dll` (com o `sdl3-license.txt`) e as pastas `dlss/`, `streamline/` e `mfg/`. Depois apague a `vodka/` e ponha a nova no lugar. No launcher, **Use bundled core** se ele apontar o core antigo |
 | problemas | **Logs** no launcher; pelo terminal, `~/.cache/vodka/last-run.log` |
 
-**Release candidate (`vodka-rc`):** as RCs (a v0.9.0-rc.4 desde 2026-12-21) saem sem o pacote de Linux, só com o `vodka-win64.zip`, que já traz o `linux/run.sh`. O script `vodka-rc` faz o papel do launcher, lado a lado com a versão estável, que fica intacta. O resto das opções gráficas vai no F10. A pesquisa por trás dos valores está no vault de inspirações (`reports/Vodka 0.9 RC no Linux.md`).
-
-| Onde | O quê |
-|---|---|
-| `/mnt/games/recomps/vodka-rc/` | o `vodka-win64.zip` da RC, extraído, com `d3dcompiler_47.dll`, `SDL3.dll` (e a licença), `dlss/`, `streamline/`, `mfg/` e `ultrawide/` copiados da `vodka/` |
-| `/mnt/games/vodka-rc/` | dados, cache (sem compressão) e prefixo próprios, copiados da `/mnt/games/vodka/` com `cp -a --reflink=always` (no btrfs, sem ocupar espaço até mudarem); `last-run.log` |
-
-- **Card budget** (`--budget`, padrão 13000 MB, medido com o 4K na TV; mais que isso o jogo consome e a placa passa de 15,3 GB): o Vodka não enxerga uns 2 GB de VRAM (frame generation e Ray Reconstruction do DLSS, vkd3d, driver). Sem um teto, ele enche a placa e o Hyprland trava (`Failed to allocate NVKMS memory` no `journalctl -k`). Confira no log a linha `card memory: budget 13000 MB (--card-budget)` e, jogando, `nvidia-smi` abaixo de ~15,5 GB; se passar, baixe 500 MB por vez.
-- **Frame generation** ligada no F10: o script desliga o frame pacing novo (`LARP_FRAME_PACING=0`), que impede os quadros gerados de aparecer (issue #4946).
-- **Trocar de RC:** baixe o `vodka-win64.zip` e o `SHA256SUMS.txt` (`gh release download -R skuza-oss/vodka <tag> -p vodka-win64.zip -p SHA256SUMS.txt`), confira, extraia numa pasta nova, copie os runtimes da `vodka-rc/` atual e troque as pastas. `vodka-rc --prepare` antes de jogar se as notas falarem de shaders novos.
-- **Voltar à estável:** abra o `vodka-launcher` como sempre; para limpar, apague `/mnt/games/recomps/vodka-rc` e `/mnt/games/vodka-rc`. Quando a estável sair com o pacote de Linux, os dados da RC podem virar os principais.
+**Card budget** (Settings → Memory → VRAM limit; `cardBudget` no `launcher-config.json`): **13000 MB**, medido com o 4K na TV em 2026-12-21; mais que isso o jogo consome e a placa passa de 15,3 GB. O Vodka não enxerga uns 2 GB de VRAM (frame generation e Ray Reconstruction do DLSS, vkd3d, driver) e, até a v0.9.0, não mede esse uso sozinho. Sem um teto, ele enche a placa e o Hyprland trava (`Failed to allocate NVKMS memory` no `journalctl -k`; aconteceu em 2026-12-19, com o campo vazio). Confira no log a linha `card memory: budget 13000 MB (--card-budget)` e, jogando, `nvidia-smi` abaixo de ~15,5 GB; se passar, baixe 500 MB por vez. A pesquisa por trás do valor está no vault de inspirações (`pesquisas/`).
 
 **Antes de atualizar**, leia nas notas da release o aviso do cache: algumas versões recompilam todos os shaders uma vez. Depois de atualizar o driver NVIDIA, apague `/mnt/games/vodka/cache/*` se aparecerem engasgos (os saves ficam em `data/`).
 
