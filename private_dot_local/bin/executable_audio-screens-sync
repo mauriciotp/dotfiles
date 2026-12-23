@@ -1,0 +1,82 @@
+#!/bin/bash
+# Põe o áudio HDMI de acordo com as telas ativas no Hyprland: com a TV ligada,
+# o perfil com a TV (TV, Monitor e Vertical Monitor no painel do Noctalia) e o
+# som nela; desligada, o perfil sem ela e o som no Monitor.
+# Uso: audio-screens-sync   (sem argumentos; pode rodar quantas vezes quiser)
+#
+# Roda pelos eventos monitor.added e monitor.removed (hypr/hyprland/monitors.lua),
+# que cobrem o início da sessão e qualquer jeito de ligar a TV (SUPER+ALT+O,
+# steam-bigpicture --tv). O estado vem do Hyprland, não de quem ligou a TV.
+# Se o WirePlumber restaurar o perfil errado no boot (desligou com a TV
+# ligada), a primeira passada corrige: o Hyprland sempre começa sem a TV.
+#
+# A saída padrão só muda quando o perfil muda (ou quando ela sumiu): os eventos
+# também saem quando o vertical pisca ao sair do repouso, e uma escolha feita
+# no Noctalia não deve ser desfeita por isso. Os fluxos seguem o padrão sozinhos
+# (linking.follow-default-target do WirePlumber); movê-los à mão gravaria o
+# destino de cada um (stream.restore-target) e os prenderia a uma saída.
+#
+# Perfis em ~/.config/alsa-card-profile/mixer/profile-sets/nvidia-hdmi.conf.
+set -euo pipefail
+
+# Nome da TV: do variables.lua do Hyprland, gravado pelo monitors.lua
+readonly SCREENS_ENV="${XDG_RUNTIME_DIR:-/tmp}/hypr-screens.env"
+readonly LOCK="${XDG_RUNTIME_DIR:-/tmp}/audio-screens-sync.lock"
+readonly CARD="alsa_card.pci-0000_01_00.1"
+readonly SINK_PREFIX="alsa_output.pci-0000_01_00.1"
+readonly WAIT_TRIES=20 # × 0,1 s: quanto esperar as saídas do perfil novo
+TV=""
+
+die() {
+    echo "audio-screens-sync: $*" >&2
+    exit 1
+}
+
+tv_active() {
+    hyprctl monitors -j | jq -e --arg tv "${TV}" 'any(.[]; .name == $tv)' >/dev/null
+}
+
+active_profile() {
+    LC_ALL=C pactl -f json list cards |
+        jq -r --arg card "${CARD}" '.[] | select(.name == $card) | .active_profile'
+}
+
+sink_exists() {
+    LC_ALL=C pactl -f json list sinks |
+        jq -e --arg sink "$1" 'any(.[]; .name == $sink)' >/dev/null
+}
+
+main() {
+    [[ -r ${SCREENS_ENV} ]] || die "screen names not found (${SCREENS_ENV}). Is Hyprland running?"
+    # shellcheck source=/dev/null
+    source "${SCREENS_ENV}"
+
+    # os eventos chegam em rajada (a TV entra e o layout muda): uma passada por vez
+    exec 9>"${LOCK}"
+    flock 9
+
+    local profile sink current try
+    if tv_active; then
+        profile="output:screens" sink="${SINK_PREFIX}.tv"
+    else
+        profile="output:desk" sink="${SINK_PREFIX}.monitor"
+    fi
+
+    current=$(active_profile)
+    [[ -n ${current} ]] || die "audio card ${CARD} not found."
+
+    if [[ ${current} != "${profile}" ]]; then
+        pactl set-card-profile "${CARD}" "${profile}"
+    elif sink_exists "$(pactl get-default-sink)"; then
+        return 0
+    fi
+
+    for ((try = 0; try < WAIT_TRIES; try++)); do
+        sink_exists "${sink}" && break
+        sleep 0.1
+    done
+    sink_exists "${sink}" || die "output ${sink} did not appear after profile ${profile}."
+    pactl set-default-sink "${sink}"
+}
+
+main "$@"
