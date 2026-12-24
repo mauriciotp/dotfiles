@@ -1,0 +1,397 @@
+#!/usr/bin/python3 -I
+"""Busca ícones candidatos para um webapp, para o plugin mauriciotp/webapps
+(e o terminal). Baixa de várias fontes ao mesmo tempo, converte tudo para PNG
+quadrado de até 256 px e tira os repetidos, do melhor para o pior:
+  - o próprio site: <link rel=icon/apple-touch-icon>, o manifest do PWA e os
+    caminhos de sempre (/apple-touch-icon.png, /favicon.ico) (Omarchy)
+  - dashboardicons.com, o catálogo que o Omarchy indica, pelo nome e domínio
+  - o serviço de favicons do Google, só com o domínio (Omarchy)
+
+Uso: webapp-icons <url> [nome]             os candidatos do site
+     webapp-icons --ref <url|arquivo|nome> um ícone só: a URL de uma imagem, um
+                                           arquivo ou um nome do dashboardicons
+Saída, separada por TAB: "title <nome do site>" e "icon <arquivo> <fonte> <px>"
+Os arquivos ficam em ~/.cache/webapp-icons e somem depois de um dia.
+"""
+
+import base64
+import html.parser
+import http.client
+import ipaddress
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, wait
+
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "webapp-icons")
+CACHE_TTL = 24 * 3600
+DASHBOARD = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/{}.png"
+GOOGLE = "https://www.google.com/s2/favicons?domain={}&sz=256"
+# alguns sites só entregam a página completa a um navegador
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
+FETCH_TIMEOUT = 5  # por conexão
+# o que um site fora do ar, torto ou uma imagem ruim pode levantar
+FAILURES = (OSError, ValueError, http.client.HTTPException, subprocess.SubprocessError)
+DEADLINE = 12  # do total: site lento não segura os ícones que já chegaram
+MAX_BYTES = 3 * 1024 * 1024
+MAX_ICONS = 12
+ICON_PX = 256
+# diferença média por canal (0–255), em 16x16, até a qual duas imagens são a mesma
+SAME_IMAGE = 6
+# sufixos de dois níveis (com.br, co.uk): o nome do site é o rótulo anterior
+SECOND_LEVEL = {"com", "co", "org", "net", "gov", "edu", "ac"}
+
+
+def die(message):
+    print(f"webapp-icons: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def normalize_url(text):
+    """As mesmas regras do webapp-install: sem esquema, https; só http(s)."""
+    url = text.strip()
+    if not re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*://", url):
+        url = "https://" + url
+    try:
+        parts = urllib.parse.urlsplit(url)
+        # ler o .port confere a porta: "javascript:alert(1)" é um host com porta inválida
+        valid = parts.scheme.lower() in ("http", "https") and parts.hostname and parts.port != 0
+        valid = valid and not re.search(r"\s", url)
+    except ValueError:
+        valid = False
+    if not valid:
+        die(f"not a valid http(s) URL: {text}")
+    return url
+
+
+def fetch(url):
+    """Conteúdo e URL final. Só http(s) e data:, porque os endereços vêm da
+    página: um file:// nela leria um arquivo daqui."""
+    if url.startswith("data:"):
+        head, _, body = url[5:].partition(",")
+        if head.endswith(";base64"):
+            return base64.b64decode(urllib.parse.unquote(body)), url
+        return urllib.parse.unquote_to_bytes(body), url
+    if urllib.parse.urlsplit(url).scheme.lower() not in ("http", "https"):
+        raise ValueError("unsupported scheme")
+    # endereço com acento ou espaço: o urllib só aceita ASCII
+    url = urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]")
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT) as response:
+        return response.read(MAX_BYTES), response.geturl()
+
+
+class Page(html.parser.HTMLParser):
+    """O que interessa do <head>: ícones, manifest e o nome do site."""
+
+    def __init__(self):
+        super().__init__()
+        self.icons, self.names = [], {}
+        self.manifest, self.base, self.in_title = None, None, False
+
+    def handle_starttag(self, tag, attrs):
+        attr = {k: v or "" for k, v in attrs}
+        rel = attr.get("rel", "").lower().split()
+        href = attr.get("href", "").strip()
+        if tag == "link" and href:
+            if "manifest" in rel:
+                self.manifest = self.manifest or href
+            elif "icon" in rel or any(r.startswith("apple-touch-icon") for r in rel):
+                self.icons.append(href)
+        elif tag == "base" and href:
+            self.base = self.base or href
+        elif tag == "meta":
+            key = (attr.get("name") or attr.get("property") or "").lower()
+            if key in ("application-name", "apple-mobile-web-app-title", "og:site_name"):
+                self.names.setdefault(key, attr.get("content", ""))
+        elif tag == "title":
+            self.in_title = "title" not in self.names
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.names["title"] = self.names.get("title", "") + data
+
+
+def site_name(page, manifest):
+    """O nome curto do site. O <title> é o último recurso: costuma ser uma frase
+    ("Notion – The all-in-one workspace"), e dele fica o primeiro pedaço."""
+    named = (
+        manifest.get("short_name"),
+        manifest.get("name"),
+        page.names.get("application-name"),
+        page.names.get("apple-mobile-web-app-title"),
+        page.names.get("og:site_name"),
+        re.split(r"\s+[|·•–—-]\s+|:\s", page.names.get("title", "").strip())[0],
+    )
+    for name in named:
+        name = " ".join(name.split()) if isinstance(name, str) else ""
+        if 0 < len(name) <= 30:
+            return name.replace("/", " ")
+    return ""
+
+
+def slug(text):
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
+
+
+def is_public(host):
+    """Endereço da rede local não vai para o Google."""
+    try:
+        return ipaddress.ip_address(host).is_global
+    except ValueError:
+        return "." in host and not host.endswith((".local", ".lan", ".home", ".internal", ".localhost", ".home.arpa"))
+
+
+def split_host(host):
+    """Nome do site e subdomínios: calendar.google.com → google, [calendar].
+    Vazio para um IP ou um nome sem ponto (localhost)."""
+    labels = host.split(".")
+    if len(labels) < 2 or re.fullmatch(r"[\d.]+|.*:.*", host):
+        return "", []
+    cut = -3 if len(labels) > 2 and labels[-2] in SECOND_LEVEL and len(labels[-1]) == 2 else -2
+    return labels[cut], [label for label in labels[:cut] if label != "www"]
+
+
+def dashboard_slugs(host, name):
+    """Nomes prováveis no dashboardicons: calendar.google.com é
+    google-calendar, web.whatsapp.com é whatsapp."""
+    site, subs = split_host(host)
+    slugs = [slug(name)]
+    if subs:
+        slugs.append(f"{site}-{subs[-1]}")
+    slugs.append(site)
+    return list(dict.fromkeys(s for s in slugs if s))
+
+
+# ===== Imagens =====
+
+
+def image_format(data):
+    """Pelo conteúdo, não pela extensão: o ImageMagick recebe o formato
+    explícito e não adivinha (nem abre outra coisa) com dados de fora."""
+    head = data[:512].lstrip(b"\xef\xbb\xbf \t\r\n")
+    if data.startswith(b"\x89PNG"):
+        return "png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "jpeg"
+    if data.startswith(b"GIF8"):
+        return "gif"
+    if data.startswith(b"RIFF") and data[8:12] == b"WEBP":
+        return "webp"
+    if data[4:12] in (b"ftypavif", b"ftypavis"):
+        return "avif"
+    if data.startswith(b"\x00\x00\x01\x00"):
+        return "ico"
+    if head.startswith((b"<svg", b"<?xml", b"<!--", b"<!DOCTYPE svg")) and b"<svg" in data:
+        return "svg"
+    return None
+
+
+def run(*argv, stdin=None):
+    return subprocess.run(argv, input=stdin, capture_output=True, timeout=8, check=True).stdout
+
+
+def to_png(data, path):
+    """Grava em path um PNG quadrado de até 256 px. Devolve o tamanho original
+    (o maior lado) e uma miniatura 16x16 RGBA para achar repetidos, ou None se
+    não é uma imagem que sirva."""
+    kind = image_format(data)
+    if kind is None:
+        return None
+    if kind == "svg":
+        # o rsvg não busca nada na rede
+        data = run("rsvg-convert", "-w", str(ICON_PX), "-h", str(ICON_PX), "--keep-aspect-ratio", stdin=data)
+        kind = "png"
+    limits = ("-limit", "memory", "256MiB", "-limit", "width", "8KP", "-limit", "height", "8KP")
+    # o .ico traz vários tamanhos: fica o maior
+    frames = run("magick", *limits, f"{kind}:-", "-format", "%w %h\n", "info:", stdin=data).split(b"\n")
+    sizes = [max(map(int, frame.split())) for frame in frames if frame.strip()]
+    frame = sizes.index(max(sizes)) if kind == "ico" else 0
+    side = min(sizes[frame], ICON_PX)
+    thumb = run(
+        *("magick", *limits, f"{kind}:-[{frame}]", "-background", "none", "-alpha", "on", "-colorspace", "sRGB"),
+        *("-resize", f"{ICON_PX}x{ICON_PX}>", "-gravity", "center", "-extent", f"{side}x{side}", "-strip"),
+        *("-write", f"png32:{path}", "-resize", "16x16!", "-depth", "8", "rgba:-"),
+        stdin=data,
+    )
+    # toda transparente (ou quase): não é um ícone
+    if len(thumb) != 16 * 16 * 4 or max(thumb[3::4]) < 16:
+        os.unlink(path)
+        return None
+    return sizes[frame], thumb
+
+
+def same_image(a, b):
+    """Compara sobre fundo cinza, para a cor escondida sob o transparente não contar."""
+    diff = 0
+    for i in range(0, len(a), 4):
+        for c in range(3):
+            x = (a[i + c] * a[i + 3] + 128 * (255 - a[i + 3])) // 255
+            y = (b[i + c] * b[i + 3] + 128 * (255 - b[i + 3])) // 255
+            diff += abs(x - y)
+    return diff / (len(a) // 4 * 3) <= SAME_IMAGE
+
+
+def is_dark(thumb):
+    """Desenho escuro sobre transparente (o do GitHub): some num tema escuro."""
+    alpha = thumb[3::4]
+    if min(alpha) > 128:
+        return False
+    light = sum(max(thumb[i : i + 3]) * thumb[i + 3] for i in range(0, len(thumb), 4))
+    return light / sum(alpha) < 70
+
+
+# ===== Busca =====
+
+
+class Search:
+    """Baixa em paralelo e guarda o que chegou até o prazo."""
+
+    def __init__(self, folder):
+        self.folder, self.found, self.seen = folder, [], set()
+        self.pool, self.jobs = ThreadPoolExecutor(16), []
+        self.end = time.monotonic() + DEADLINE
+
+    def add(self, url, source):
+        if url in self.seen:
+            return
+        self.seen.add(url)
+        self.jobs.append(self.pool.submit(self.icon, url, source, len(self.jobs)))
+
+    def dashboard(self, name):
+        """O ícone e a variante clara, que o catálogo tem para os escuros."""
+        for variant in (name, f"{name}-light"):
+            self.add(DASHBOARD.format(variant), "dashboardicons")
+
+    def icon(self, url, source, order):
+        try:
+            path = os.path.join(self.folder, f"{order}.png")
+            result = to_png(fetch(url)[0], path)
+            if result:
+                self.found.append((path, source, *result, order))
+        except FAILURES:
+            pass  # um candidato a menos
+
+    def finish(self):
+        wait(self.jobs, timeout=max(0, self.end - time.monotonic()))
+        # nítidos primeiro (128 px bastam para o launcher), os que somem no
+        # escuro por último, e no empate a ordem das fontes
+        icons = sorted(list(self.found), key=lambda i: (is_dark(i[3]), -min(i[2], 128), i[4]))
+        unique = []
+        for icon in icons:
+            if not any(same_image(icon[3], other[3]) for other in unique):
+                unique.append(icon)
+        return unique[:MAX_ICONS]
+
+
+def read_site(url):
+    """Página, manifest e a URL base dos endereços relativos."""
+    page, manifest, base = Page(), {}, url
+    try:
+        data, base = fetch(url)
+        page.feed(data.decode("utf-8", "replace"))
+    except (*FAILURES, AssertionError):
+        pass  # site fora do ar ou que recusa: ficam as outras fontes
+    if page.base:
+        base = urllib.parse.urljoin(base, page.base)
+    if page.manifest:
+        try:
+            manifest_url = urllib.parse.urljoin(base, page.manifest)
+            data, manifest_url = fetch(manifest_url)
+            manifest = json.loads(data.decode("utf-8-sig"))
+            manifest = manifest if isinstance(manifest, dict) else {}
+            icons = manifest.get("icons")
+            for icon in icons if isinstance(icons, list) else []:
+                # monochrome é uma silhueta para a barra do Android
+                if isinstance(icon, dict) and icon.get("src") and icon.get("purpose") != "monochrome":
+                    page.icons.append(urllib.parse.urljoin(manifest_url, icon["src"]))
+        except (*FAILURES, TypeError):
+            pass
+    return page, manifest, base
+
+
+def new_folder():
+    """Uma pasta por busca: o Noctalia guarda a imagem pelo caminho, e um
+    caminho repetido mostraria a busca anterior."""
+    os.makedirs(CACHE, mode=0o700, exist_ok=True)
+    for entry in os.scandir(CACHE):
+        if entry.is_dir(follow_symlinks=False) and time.time() - entry.stat().st_mtime > CACHE_TTL:
+            shutil.rmtree(entry.path, ignore_errors=True)
+    return tempfile.mkdtemp(dir=CACHE)
+
+
+def search_site(url, name):
+    host = urllib.parse.urlsplit(url).hostname
+    search = Search(new_folder())
+    # o que não depende da página já começa a baixar enquanto ela chega
+    for candidate in dashboard_slugs(host, name):
+        search.dashboard(candidate)
+    if is_public(host):
+        search.add(GOOGLE.format(urllib.parse.quote(host)), "Google")
+    page, manifest, base = read_site(url)
+    for icon in page.icons:
+        try:
+            search.add(urllib.parse.urljoin(base, icon), "site")
+        except ValueError:
+            pass
+    for path in ("/apple-touch-icon.png", "/favicon.ico"):
+        search.add(urllib.parse.urljoin(url, path), "site")
+    title = site_name(page, manifest)
+    if not name and title:
+        search.dashboard(slug(title))
+    return title or split_host(host)[0].capitalize(), search.finish()
+
+
+def single_icon(ref):
+    folder = new_folder()
+    path = os.path.join(folder, "0.png")
+    local = os.path.expanduser(ref)
+    try:
+        if re.match(r"https?://", ref, re.IGNORECASE):
+            source, data = "custom", fetch(ref)[0]
+        elif os.path.isfile(local):
+            with open(local, "rb") as file:
+                source, data = "custom", file.read(MAX_BYTES)
+        elif slug(ref) and "/" not in ref:
+            source, data = "dashboardicons", fetch(DASHBOARD.format(slug(ref)))[0]
+        else:
+            die(f"no such file: {ref}")
+        result = to_png(data, path)
+    except FAILURES:
+        result = None
+    if not result:
+        die(f"no image found for: {ref}")
+    return [(path, source, *result)]
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "--ref":
+        title, icons = "", single_icon(args[1].strip())
+    elif len(args) in (1, 2) and not args[0].startswith("-"):
+        title, icons = search_site(normalize_url(args[0]), args[1] if len(args) == 2 else "")
+    else:
+        print("Usage: webapp-icons <url> [name]\n       webapp-icons --ref <image-url|file|name>", file=sys.stderr)
+        sys.exit(1)
+    if title:
+        print("title", title, sep="\t")
+    for path, source, px, *_ in icons:
+        print("icon", path, source, px, sep="\t")
+    sys.stdout.flush()
+    os._exit(0)  # sem esperar os downloads que passaram do prazo
+
+
+main()

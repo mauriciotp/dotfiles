@@ -2,10 +2,13 @@
 # Cria um webapp: um atalho no launcher (.desktop) que abre o site numa janela
 # própria do Google Chrome (webapp-launch). O ícone pode ser uma URL de imagem, um
 # arquivo ou o nome de um ícone do tema; sem ícone, usa o do navegador.
-# Uso: webapp-install <nome> <url> [ícone]
+# Uso: webapp-install [--bind <teclas>] <nome> <url> [ícone]
+#      --bind "SUPER + SHIFT + C" cria também o atalho no Hyprland (webapp-bind)
 #      webapp-install --class <url>   só mostra a classe da janela (para regras
 #                                     do Hyprland e o launch-or-focus)
 #   ex.: webapp-install WhatsApp web.whatsapp.com https://.../whatsapp.png
+# Ícones do site para escolher: webapp-icons <url>, ou o painel do Noctalia que
+# usa os três scripts (mauriciotp/webapps, SUPER+CTRL+U).
 # Remover: webapp-remove <nome>
 # Baseado no omarchy-webapp-install e no omarchy-webapp-window-class.
 set -euo pipefail
@@ -14,20 +17,26 @@ readonly APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 readonly ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
 
 usage() {
-	echo "Usage: webapp-install <name> <url> [icon-url|icon-file|icon-name]" >&2
+	echo "Usage: webapp-install [--bind <keys>] <name> <url> [icon-url|icon-file|icon-name]" >&2
 	echo "       webapp-install --class <url>" >&2
 	exit 1
 }
 
-# Sem esquema, https. Só http(s): o --app do Chrome roda javascript: e file:
-# como documento (Omarchy)
+# Sem esquema, https ("localhost:3000" também: o ":" sozinho não é esquema).
+# Só http(s): o --app do Chrome roda javascript: e file: como documento
+# (Omarchy). As aspas, a crase e a contrabarra viram %XX, como o navegador faz:
+# a URL vai para uma linha de shell (o atalho) e para o Exec do .desktop
 normalize_url() {
 	local url=$1
-	[[ $url =~ ^[a-zA-Z][a-zA-Z0-9+.-]*: ]] || url="https://$url"
-	[[ ${url,,} =~ ^https?:// && ! $url =~ [[:space:]] ]] || {
-		echo "webapp-install: the URL must be http(s), without spaces: $url" >&2
+	[[ $url =~ ^[a-zA-Z][a-zA-Z0-9+.-]*:// ]] || url="https://$url"
+	[[ ${url,,} =~ ^https?://([^/?#@]*@)?(\[[0-9a-f:.]+\]|[^]/?#:@[]+)(:[0-9]+)?([/?#]|$) && ! $url =~ [[:space:][:cntrl:]] ]] || {
+		echo "webapp-install: the URL must be http(s), without spaces: $1" >&2
 		exit 1
 	}
+	url=${url//\\/%5C}
+	url=${url//\"/%22}
+	url=${url//\'/%27}
+	url=${url//\`/%60}
 	printf '%s' "$url"
 }
 
@@ -78,26 +87,41 @@ main() {
 		window_class "$(normalize_url "$2")"
 		exit 0
 	fi
+	local keys=""
+	if [[ ${1:-} == --bind ]]; then
+		(($# >= 2)) || usage
+		keys=$2
+		shift 2
+	fi
 	(($# >= 2 && $# <= 3)) || usage
 	local name=$1 url icon slug_name desktop
-	[[ $name != */* && -n $name ]] || {
-		echo "webapp-install: the name cannot contain '/': $name" >&2
+	[[ $name != */* && ! $name =~ [[:cntrl:]] && -n $(slug "$name") ]] || {
+		echo "webapp-install: the name needs a letter or number, and no '/': $name" >&2
 		exit 1
 	}
 	url=$(normalize_url "$2")
 	slug_name="webapp-$(slug "$name")"
 	icon=$(icon_for "${3:-}" "$slug_name")
 	desktop="$APPS_DIR/$slug_name.desktop"
-	# no Exec do .desktop, o % é código de campo: o da URL vai dobrado (%%)
+	# O atalho antes do .desktop: se ele falhar (tecla ocupada, dotfiles fora de
+	# sincronia), o webapp não fica criado pela metade
+	if [[ -n $keys ]]; then
+		"$HOME/.local/bin/webapp-bind" --add "$name" "$url" "$(window_class "$url")" "$keys"
+	fi
+	# no Exec do .desktop, o % é código de campo: o da URL vai dobrado (%%). As
+	# aspas são para o & e o ; da URL, e dentro delas o $ precisa de contrabarra,
+	# que por sua vez é dobrada nos valores do arquivo
+	local exec_url=${url//%/%%}
+	exec_url=${exec_url//\$/\\\\\$}
 
 	mkdir -p "$APPS_DIR"
 	cat >"$desktop" <<EOF
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=$name
-Comment=$name (web app)
-Exec=$HOME/.local/bin/webapp-launch ${url//%/%%}
+Name=${name//\\/\\\\}
+Comment=${name//\\/\\\\} (web app)
+Exec=$HOME/.local/bin/webapp-launch "$exec_url"
 Icon=$icon
 Terminal=false
 StartupNotify=true

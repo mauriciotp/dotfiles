@@ -2,6 +2,7 @@
 # Apaga um webapp criado pelo webapp-install (o .desktop e o ícone baixado),
 # ou um TUI criado pelo tui-install. Sem nome, lista os que existem.
 # Uso: webapp-remove [nome]
+# O atalho do Hyprland, se houver, fica: quem o tira é o webapp-bind --remove
 set -euo pipefail
 
 readonly APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
@@ -28,6 +29,10 @@ for prefix in webapp tui; do
 		removed=1
 	fi
 done
+# atalho com a descrição que o webapp-bind escreve: ele ainda abriria o site
+if grep -qiF -- "\"Apps: $1 (web app)\"" "$HOME/.config/hypr/hyprland/keybinds.lua" 2>/dev/null; then
+	echo "Its shortcut is still there. To remove it: webapp-bind --remove '$1'"
+fi
 ((removed)) || {
 	echo "webapp-remove: no web app or TUI named '$1' (run webapp-remove to list them)" >&2
 	exit 1

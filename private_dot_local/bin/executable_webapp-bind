@@ -1,0 +1,543 @@
+#!/usr/bin/lua
+-- Atalhos dos webapps no Hyprland, escritos onde os outros estão: a entrada em
+-- `apps` (hypr/variables.lua) e a linha no bloco dos webapps
+-- (hypr/hyprland/keybinds.lua). Edita a fonte do chezmoi, aplica, recarrega o
+-- Hyprland e, se a config der erro, desfaz tudo. O commit fica para você.
+-- Uso: webapp-bind --list                              atalhos em uso, com TAB:
+--                                                      teclas, descrição e, nos
+--                                                      webapps, classe da janela
+--      webapp-bind --add <nome> <url> <classe> <teclas> cria ou troca o atalho
+--      webapp-bind --remove <nome>                     tira o atalho e o app
+--   ex.: webapp-bind --add Notion https://notion.so \
+--          chrome-notion.so__-Default "SUPER + SHIFT + C"
+-- Quem chama o --add é o webapp-install --bind, que sabe a classe da janela.
+
+local HYPR = os.getenv("HOME") .. "/.config/hypr/"
+local VARIABLES = HYPR .. "variables.lua"
+local KEYBINDS = HYPR .. "hyprland/keybinds.lua"
+-- onde as linhas entram
+local APPS_HEAD = "\tapps = {"
+local BLOCK_HEAD = 'if F.cmd_present("google-chrome-stable") then'
+-- o formato do StyLua (hypr/stylua.toml): a linha maior que isso é quebrada
+local COLUMNS, TAB = 120, 4
+
+local RESERVED = {}
+for word in
+	([[and break do else elseif end false for function global goto if in local nil not or repeat return then true
+	until while]]):gmatch("%a+")
+do
+	RESERVED[word] = true
+end
+
+---@param message string
+local function die(message)
+	io.stderr:write("webapp-bind: ", message, "\n")
+	os.exit(1)
+end
+
+-- ===== Comandos e arquivos =====
+
+---@param text string
+---@return string
+local function quote(text)
+	return "'" .. text:gsub("'", "'\\''") .. "'"
+end
+
+--- Roda um comando e devolve se deu certo e a saída, com os erros junto
+---@param ... string
+---@return boolean ok, string output
+local function run(...)
+	local argv = {}
+	for i, arg in ipairs({ ... }) do
+		argv[i] = quote(arg)
+	end
+	local pipe = assert(io.popen(table.concat(argv, " ") .. " 2>&1 </dev/null"))
+	local output = pipe:read("a")
+	return pipe:close() == true, (output:gsub("%s+$", ""))
+end
+
+---@param path string
+---@return string
+local function read(path)
+	local file, err = io.open(path, "r")
+	if not file then
+		die("cannot read " .. tostring(err))
+	end
+	---@cast file file*
+	local text = file:read("a")
+	file:close()
+	return text
+end
+
+---@param path string
+---@param text string
+---@return boolean ok, string? err
+local function write(path, text)
+	local file, err = io.open(path, "w")
+	if not file then
+		return false, err
+	end
+	local ok, write_err = file:write(text)
+	local closed, close_err = file:close()
+	return ok ~= nil and closed == true, write_err or close_err
+end
+
+---@param text string
+---@return string[]
+local function lines_of(text)
+	local lines = {}
+	for line in text:gmatch("([^\n]*)\n") do
+		lines[#lines + 1] = line
+	end
+	return lines
+end
+
+-- ===== Texto em Lua =====
+
+--- Um texto como o StyLua o escreve: aspas duplas, ou simples se ele tem duplas
+---@param text string
+---@return string
+local function literal(text)
+	text = text:gsub("\\", "\\\\")
+	if text:find('"', 1, true) then
+		if not text:find("'", 1, true) then
+			return "'" .. text .. "'"
+		end
+		text = text:gsub('"', '\\"')
+	end
+	return '"' .. text .. '"'
+end
+
+--- Largura da linha, com cada tab valendo TAB colunas
+---@param line string
+---@return integer
+local function width(line)
+	local _, tabs = line:gsub("\t", "")
+	return (utf8.len(line) or #line) + tabs * (TAB - 1)
+end
+
+--- Nome do app em `apps`: minúsculas, sem acento, com "_" no resto ("Notion
+--- Calendar" → notion_calendar). Nome sem letra latina usa a classe da janela
+---@param name string
+---@param class? string
+---@return string
+local function app_key(name, class)
+	local _, plain = run("sh", "-c", 'printf %s "$1" | iconv -f UTF-8 -t ASCII//TRANSLIT', "sh", name)
+	-- o iconv troca o que não conhece por "?", e "é" pode virar "'e"
+	local key = plain:lower():gsub("['\"^~`?]", ""):gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")
+	if key == "" and class then
+		key = class:gsub("^chrome%-", ""):gsub("%-Default$", ""):lower():gsub("[^%w]+", "_"):gsub("_+$", "")
+	end
+	if key:find("^%d") or RESERVED[key] then
+		key = "app_" .. key
+	end
+	return key
+end
+
+--- A entrada em `apps`, como as que já existem
+---@param key string
+---@param class string
+---@param url string
+---@return string[]
+local function app_lines(key, class, url)
+	-- o comando passa pelo shell (F.app, utils/functions.lua): URL com &, ; ou $
+	-- vai entre aspas simples (as que ela tinha viraram %27 no webapp-install)
+	local argument = url:find("[^%w%-._~:/@%%+=,]") and "'" .. url .. "'" or url
+	local classes = "classes = { " .. literal(class) .. " }"
+	local command = "command = " .. literal("webapp-launch " .. argument)
+	local line = ("\t\t%s = { %s, %s },"):format(key, classes, command)
+	if width(line) <= COLUMNS then
+		return { line }
+	end
+	return { "\t\t" .. key .. " = {", "\t\t\t" .. classes .. ",", "\t\t\t" .. command .. ",", "\t\t}," }
+end
+
+--- A linha do atalho, como as que já existem
+---@param keys string
+---@param name string
+---@param key string
+---@return string[]
+local function bind_lines(keys, name, key)
+	local desc = literal("Apps: " .. name .. " (web app)")
+	local action = "open_app(" .. literal(key) .. ")"
+	local line = ("\tbind(%s, %s, %s)"):format(literal(keys), desc, action)
+	if width(line) <= COLUMNS then
+		return { line }
+	end
+	return { "\tbind(", "\t\t" .. literal(keys) .. ",", "\t\t" .. desc .. ",", "\t\t" .. action, "\t)" }
+end
+
+-- ===== Blocos dos arquivos =====
+
+---@class Statement
+---@field first integer primeira linha
+---@field last integer última linha
+---@field text string
+
+--- As linhas de um bloco, entre o cabeçalho e o fim dele
+---@param lines string[]
+---@param head string
+---@param tail string
+---@param path string para a mensagem de erro
+---@return integer head, integer tail
+local function block(lines, head, tail, path)
+	for i, line in ipairs(lines) do
+		if line == head then
+			for j = i + 1, #lines do
+				if lines[j] == tail then
+					return i, j
+				end
+			end
+		end
+	end
+	die(("could not find the block %q in %s"):format(head:gsub("^%s+", ""), path))
+	return 0, 0
+end
+
+--- Os comandos de um bloco: cada um começa numa linha que casa com `start` e
+--- termina nela mesma ou, quebrado pelo StyLua, na linha `close`
+---@param lines string[]
+---@param first integer
+---@param last integer
+---@param start string padrão do Lua
+---@param close string
+---@return Statement[]
+local function statements(lines, first, last, start, close)
+	local out = {}
+	local i = first + 1
+	while i < last do
+		if lines[i]:find(start) then
+			local j = i
+			-- quebrado: a primeira linha termina no "(" ou no "{"
+			if lines[i]:find("[%({]$") then
+				while j < last and lines[j] ~= close do
+					j = j + 1
+				end
+			end
+			out[#out + 1] = { first = i, last = j, text = table.concat(lines, "\n", i, j) }
+			i = j
+		end
+		i = i + 1
+	end
+	return out
+end
+
+---@param lines string[]
+---@param first integer
+---@param last integer
+---@param new string[] o que entra no lugar de first..last (vazio: só tira)
+local function replace(lines, first, last, new)
+	local size = #lines
+	local tail = table.move(lines, last + 1, size, 1, {})
+	for i = first, size do
+		lines[i] = nil
+	end
+	table.move(new, 1, #new, first, lines)
+	table.move(tail, 1, #tail, #lines + 1, lines)
+end
+
+---@param lines string[]
+---@return Statement[] apps, integer tail
+local function parse_apps(lines)
+	local head, tail = block(lines, APPS_HEAD, "\t},", "variables.lua")
+	return statements(lines, head, tail, "^\t\t[%a_][%w_]* = {", "\t\t},"), tail
+end
+
+---@param lines string[]
+---@return Statement[] binds, integer tail
+local function parse_binds(lines)
+	local head, tail = block(lines, BLOCK_HEAD, "end", "keybinds.lua")
+	return statements(lines, head, tail, "^\tbind%(", "\t)"), tail
+end
+
+---@param list Statement[]
+---@param text string
+---@return Statement?
+local function find(list, text)
+	for _, item in ipairs(list) do
+		if item.text:find(text, 1, true) then
+			return item
+		end
+	end
+end
+
+---@param app Statement
+---@return string
+local function key_of(app)
+	return assert(app.text:match("^\t\t([%a_][%w_]*)"))
+end
+
+-- ===== Atalhos em uso =====
+
+--- "SUPER + SHIFT + c" → "SUPER+SHIFT+C", com os modificadores em ordem fixa
+---@param keys string
+---@return string
+local function canonical(keys)
+	local mods, key = {}, ""
+	for part in keys:gmatch("[^%s+]+") do
+		mods[part:upper()] = true
+		key = part:upper()
+	end
+	local out = {}
+	for _, mod in ipairs({ "SUPER", "CTRL", "ALT", "SHIFT" }) do
+		if mods[mod] and mod ~= key then
+			out[#out + 1] = mod
+		end
+	end
+	out[#out + 1] = key
+	return table.concat(out, "+")
+end
+
+---@class Bind
+---@field keys string
+---@field desc string
+
+--- Todos os atalhos que valem fora de um submapa, inclusive os sem descrição.
+--- modmask: SHIFT=1 CTRL=4 ALT=8 SUPER=64 (como no script keybinds)
+---@return Bind[]
+local function active_binds()
+	local filter = [[.[] | select((.submap // "") == "") | [.modmask, .key, .description // ""] | @tsv]]
+	local ok, output = run("sh", "-c", 'hyprctl binds -j | jq -r "$1"', "sh", filter)
+	if not ok or output == "" then
+		die("could not read the shortcuts (hyprctl binds)")
+	end
+	local binds = {}
+	for line in (output .. "\n"):gmatch("([^\n]*)\n") do
+		local mask, key, desc = line:match("^(%d+)\t([^\t]*)\t(.*)$")
+		if mask and key ~= "" then
+			local mods = math.tointeger(mask) or 0
+			local combo = (mods & 64 ~= 0 and "SUPER+" or "")
+				.. (mods & 4 ~= 0 and "CTRL+" or "")
+				.. (mods & 8 ~= 0 and "ALT+" or "")
+				.. (mods & 1 ~= 0 and "SHIFT+" or "")
+			binds[#binds + 1] = { keys = combo .. key:upper(), desc = desc }
+		end
+	end
+	return binds
+end
+
+-- ===== Edição =====
+
+---@class Source
+---@field target string o arquivo em ~
+---@field path string o arquivo na fonte do chezmoi
+---@field before string
+---@field lines string[]
+
+---@param target string
+---@return Source
+local function open_source(target)
+	local ok, path = run("chezmoi", "source-path", target)
+	if not ok then
+		die("chezmoi does not manage " .. target)
+	end
+	-- Edição pendente, na fonte ou em ~, iria junto no apply ou se perderia nele
+	if not run("chezmoi", "verify", target) then
+		die(target .. " differs from the chezmoi source: run chezmoi diff and settle it first")
+	end
+	local before = read(path)
+	return { target = target, path = path, before = before, lines = lines_of(before) }
+end
+
+--- Grava na fonte e aplica. O variables.lua vai antes: o Hyprland recarrega
+--- sozinho a cada arquivo, e o keybinds.lua já precisa do app definido
+---@param sources Source[]
+---@param texts string[]
+---@return boolean ok, string? err
+local function apply(sources, texts)
+	for i, source in ipairs(sources) do
+		local ok, err = write(source.path, texts[i])
+		if not ok then
+			return false, err
+		end
+	end
+	for _, source in ipairs(sources) do
+		-- --force: sem terminal, uma pergunta do chezmoi viraria erro (o destino
+		-- já foi conferido no open_source)
+		local ok, output = run("chezmoi", "apply", "--force", source.target)
+		if not ok then
+			return false, output
+		end
+	end
+	local ok, output = run("hyprctl", "reload")
+	if not ok then
+		return false, output
+	end
+	-- o configerrors sai com 0 mesmo com erro: vale a saída
+	_, output = run("hyprctl", "configerrors")
+	if output ~= "" and output ~= "no errors" then
+		return false, output
+	end
+	return true
+end
+
+---@param sources Source[] na ordem de aplicar
+local function commit(sources)
+	local after, before = {}, {}
+	for i, source in ipairs(sources) do
+		after[i], before[i] = table.concat(source.lines, "\n") .. "\n", source.before
+		local chunk, err = load(after[i], "=" .. source.target, "t")
+		if not chunk then
+			die("the edit would break the config, nothing changed: " .. tostring(err))
+		end
+	end
+	local ok, err = apply(sources, after)
+	if ok then
+		return
+	end
+	-- na ordem inversa: o atalho sai antes do app que ele usa
+	local undo, undo_texts = {}, {}
+	for i = #sources, 1, -1 do
+		undo[#undo + 1], undo_texts[#undo_texts + 1] = sources[i], before[i]
+	end
+	local undone, undo_err = apply(undo, undo_texts)
+	die(
+		(undone and "the config gave an error, nothing changed: " or "could not undo the edit, check chezmoi diff: ")
+			.. tostring(undone and err or undo_err)
+	)
+end
+
+-- ===== Comandos =====
+
+--- As classes dos webapps com atalho, pela tecla (dos arquivos em uso, em ~)
+---@return table<string, string>
+local function classes_by_keys()
+	local class_of, out = {}, {}
+	for _, app in ipairs((parse_apps(lines_of(read(VARIABLES))))) do
+		class_of[key_of(app)] = app.text:match('classes = { "(chrome%-[^"]+)" }')
+	end
+	for _, bind in ipairs((parse_binds(lines_of(read(KEYBINDS))))) do
+		local keys, key = bind.text:match('bind%(%s*"([^"]+)".*open_app%("([^"]+)"%)')
+		if keys then
+			out[canonical(keys)] = class_of[key]
+		end
+	end
+	return out
+end
+
+local function list()
+	local classes = classes_by_keys()
+	for _, bind in ipairs(active_binds()) do
+		print(bind.keys .. "\t" .. bind.desc .. "\t" .. (classes[bind.keys] or ""))
+	end
+end
+
+---@param name string
+---@param url string
+---@param class string
+---@param keys string
+local function add(name, url, class, keys)
+	-- as duas formas da convenção do keybinds.lua para abrir apps
+	local alt, letter = keys:upper():match("^%s*SUPER%s*%+%s*SHIFT%s*%+(%s*ALT%s*%+)%s*(%a)%s*$")
+	letter = letter or keys:upper():match("^%s*SUPER%s*%+%s*SHIFT%s*%+%s*(%a)%s*$")
+	if not letter then
+		die('the shortcut must be "SUPER + SHIFT + letter" or "SUPER + SHIFT + ALT + letter": ' .. keys)
+	end
+	keys = "SUPER + SHIFT + " .. (alt and "ALT + " or "") .. letter
+	if name:find("%c") or url:find("[%s%c'\"\\`]") then
+		die("invalid name or URL")
+	end
+
+	local variables, keybinds = open_source(VARIABLES), open_source(KEYBINDS)
+	local apps, apps_tail = parse_apps(variables.lines)
+	local key = app_key(name, class)
+	-- webapp que já está lá, pela janela: fica com o nome que tem
+	local app = find(apps, literal(class))
+	if app then
+		key = key_of(app)
+	else
+		for _, other in ipairs(apps) do
+			if key_of(other) == key then
+				die(("%q is already another app in variables.lua: pick a different name"):format(key))
+			end
+		end
+	end
+
+	local binds, binds_tail = parse_binds(keybinds.lines)
+	local current = find(binds, "open_app(" .. literal(key) .. ")")
+	local current_keys = current and current.text:match('bind%(%s*"([^"]*)"')
+	if current and not current_keys then
+		die(("the shortcut of %q has more than one key: edit keybinds.lua by hand"):format(key))
+	end
+	if not (current_keys and canonical(current_keys) == canonical(keys)) then
+		for _, bind in ipairs(active_binds()) do
+			if bind.keys == canonical(keys) then
+				die(("%s is already in use: %s"):format(keys, bind.desc ~= "" and bind.desc or "no description"))
+			end
+		end
+	end
+
+	if app then
+		replace(variables.lines, app.first, app.last, app_lines(key, class, url))
+	else
+		replace(variables.lines, apps_tail, apps_tail - 1, app_lines(key, class, url))
+	end
+	local bind = bind_lines(keys, name, key)
+	if current then
+		replace(keybinds.lines, current.first, current.last, bind)
+	else
+		replace(keybinds.lines, binds_tail, binds_tail - 1, bind)
+	end
+	commit({ variables, keybinds })
+	print(("Shortcut: %s (%s)"):format(keys, key))
+end
+
+--- O app é citado em mais algum lugar da config, fora o atalho que sai? (o
+--- youtube é: as teclas de mídia usam as classes dele)
+---@param key string
+---@param keybinds string o keybinds.lua já sem o atalho
+---@return boolean
+local function used_elsewhere(key, keybinds)
+	local _, files = run("find", HYPR, "-name", "*.lua")
+	for path in files:gmatch("[^\n]+") do
+		local text = path == KEYBINDS and keybinds or read(path)
+		if text:find("apps%." .. key .. "%f[^%w_]") or text:find("_%a+%(" .. literal(key) .. "%)") then
+			return true
+		end
+	end
+	return false
+end
+
+---@param name string
+local function remove(name)
+	local variables, keybinds = open_source(VARIABLES), open_source(KEYBINDS)
+	local key = app_key(name)
+	local bind = find((parse_binds(keybinds.lines)), "open_app(" .. literal(key) .. ")")
+	if not bind then
+		die(("no web app shortcut for %q in keybinds.lua"):format(name))
+	end
+	---@cast bind Statement
+	-- o comentário logo acima é do atalho (o "M de mensagem")
+	local first = bind.first
+	while keybinds.lines[first - 1]:find("^\t%-%-") do
+		first = first - 1
+	end
+	replace(keybinds.lines, first, bind.last, {})
+	local kept = used_elsewhere(key, table.concat(keybinds.lines, "\n"))
+	if not kept then
+		for _, app in ipairs((parse_apps(variables.lines))) do
+			if key_of(app) == key then
+				replace(variables.lines, app.first, app.last, {})
+				break
+			end
+		end
+	end
+	commit({ keybinds, variables })
+	print(("Removed the shortcut of %s"):format(key) .. (kept and " (the app stays: the config still uses it)" or ""))
+end
+
+local command = arg[1]
+if command == "--list" and #arg == 1 then
+	list()
+elseif command == "--add" and #arg == 5 then
+	add(arg[2], arg[3], arg[4], arg[5])
+elseif command == "--remove" and #arg == 2 then
+	remove(arg[2])
+else
+	io.stderr:write(
+		"Usage: webapp-bind --list\n",
+		"       webapp-bind --add <name> <url> <window-class> <keys>\n",
+		"       webapp-bind --remove <name>\n"
+	)
+	os.exit(1)
+end
