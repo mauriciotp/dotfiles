@@ -2,7 +2,7 @@
 -- Painel de criar webapp (SUPER+CTRL+U).
 --
 -- Só a URL é obrigatória (com ela e Ctrl+Enter, o resto é o sugerido): quando a digitação para, o webapp-icons busca os
--- ícones e o nome do site, e o painel já escolhe o melhor ícone, preenche o
+-- ícones e o nome do site, e o painel já escolhe o melhor ícone, propõe o
 -- nome e sugere uma tecla livre. Tudo pode ser trocado antes de criar. O que
 -- você mexeu (nome, ícone, tecla) nenhuma busca muda mais.
 --
@@ -48,7 +48,7 @@ local LAYER_OPTIONS = {
 
 -- ===== Estado =====
 
-local draft -- { url, name, nameTouched, icon, iconTouched, layer, letter, keyTouched }
+local draft -- { url, name, title, icon, iconTouched, layer, letter, keyTouched }
 local icons = {} -- { path, source, px }
 local fetched = "" -- a URL da última busca
 local fetching, creating, addingIcon = false, false, false
@@ -76,7 +76,7 @@ local function reset()
   draft = {
     url = "",
     name = "",
-    nameTouched = false,
+    title = "", -- o nome do site, que vale enquanto o campo está vazio
     icon = NO_ICON,
     iconTouched = false,
     layer = "",
@@ -111,6 +111,14 @@ local function hostOf(url)
   return nil
 end
 
+-- O nome do webapp: o digitado, ou o do site com o campo vazio. O do site
+-- aparece como placeholder, e não como texto: preencher o campo exigiria
+-- recriá-lo, e quem já estava nele perdia o foco e o que digitava
+local function nameOf()
+  local typed = trim(draft.name)
+  return if typed ~= "" then typed else draft.title
+end
+
 -- ===== Atalho =====
 
 -- O webapp que já existe para esta URL, com a tecla e o nome dele, ou nil. É
@@ -124,7 +132,7 @@ local function suggestKey()
   if draft.keyTouched then
     return
   end
-  if trim(draft.name) == "" then
+  if nameOf() == "" then
     draft.layer, draft.letter = "", ""
     return
   end
@@ -133,7 +141,7 @@ local function suggestKey()
   if own then
     layer, letter = own.layer, own.letter
   else
-    layer, letter = shortcuts.best(draft.name, taken)
+    layer, letter = shortcuts.best(nameOf(), taken)
   end
   draft.layer, draft.letter = layer or "", letter or ""
 end
@@ -210,7 +218,7 @@ local function fetch()
   fetching = true
   iconProblem = ""
   local argv = { ICONS, url }
-  if draft.nameTouched and trim(draft.name) ~= "" then
+  if trim(draft.name) ~= "" then
     table.insert(argv, trim(draft.name))
   end
   local started = noctalia.runAsync(argv, function(res)
@@ -227,11 +235,8 @@ local function fetch()
       -- o que já existe continua com o nome que você deu a ele
       local own = existing()
       title = own and own.name or title
-      if not draft.nameTouched and title ~= "" then
-        draft.name = title
-        nameRev += 1
-        suggestKey()
-      end
+      draft.title = title
+      suggestKey()
       if #list == 0 then
         iconProblem = "No icon found. Add one below, or keep the Chrome icon."
       end
@@ -272,9 +277,9 @@ local function missing(waiting)
     return "Enter the site URL."
   elseif hostOf(draft.url) == nil then
     return "That doesn't look like a site URL."
-  elseif trim(draft.name) == "" then
+  elseif nameOf() == "" then
     return if waiting then nil else "Enter a name."
-  elseif draft.name:find("/", 1, true) then
+  elseif nameOf():find("/", 1, true) then
     return "The name can't have a slash."
   elseif draft.layer ~= "" and draft.letter == "" then
     return "Pick a key, or None."
@@ -288,7 +293,7 @@ create = function()
   if creating or createAfterFetch then
     return
   end
-  local waiting = (fetching or dueAt ~= nil) and not (draft.iconTouched and draft.nameTouched)
+  local waiting = (fetching or dueAt ~= nil) and not (draft.iconTouched and nameOf() ~= "")
   problem = missing(waiting) or ""
   if problem ~= "" then
     render()
@@ -302,7 +307,7 @@ create = function()
     render()
     return
   end
-  local name, url = trim(draft.name), trim(draft.url)
+  local name, url = nameOf(), trim(draft.url)
   local argv = { INSTALL }
   local keys = ""
   if draft.layer ~= "" then
@@ -371,11 +376,8 @@ function onUrlChange(value)
       draft.icon, draft.iconTouched = NO_ICON, false
     end
     -- e nem o nome que veio dele
-    if not draft.nameTouched and draft.name ~= "" then
-      draft.name = ""
-      nameRev += 1
-      suggestKey()
-    end
+    draft.title = ""
+    suggestKey()
   end
   if hostOf(value) and trim(value) ~= fetched then
     dueAt = noctalia.nowMs() + DEBOUNCE_MS
@@ -401,8 +403,6 @@ function onNameChange(value)
     return
   end
   draft.name = value
-  -- apagou o nome todo: a próxima busca pode preencher de novo
-  draft.nameTouched = trim(value) ~= ""
   problem = ""
   suggestKey()
   render()
@@ -451,7 +451,7 @@ function onLayerChange(_index, value)
   if value == "" then
     draft.letter = ""
   elseif draft.letter == "" or ownerOf(value, draft.letter) then
-    draft.letter = shortcuts.suggest(draft.name, value, taken)[1] or ""
+    draft.letter = shortcuts.suggest(nameOf(), value, taken)[1] or ""
   end
   render()
 end
@@ -580,8 +580,8 @@ local function keyboard()
   -- em "None" o teclado mostra a camada de sempre: clicar numa tecla a escolhe
   local layer = if draft.layer == "" then shortcuts.LAYERS[1] else draft.layer
   local suggested = {}
-  if trim(draft.name) ~= "" then
-    for _, letter in ipairs(shortcuts.suggest(draft.name, layer, taken)) do
+  if nameOf() ~= "" then
+    for _, letter in ipairs(shortcuts.suggest(nameOf(), layer, taken)) do
       suggested[letter] = true
     end
   end
@@ -646,7 +646,7 @@ render = function()
       ui.input({
         key = `name-{nameRev}`,
         value = draft.name,
-        placeholder = "Name",
+        placeholder = if draft.title ~= "" then `Name: {draft.title}` else "Name",
         onChange = "onNameChange",
         onSubmit = "onNameSubmit",
       }),
