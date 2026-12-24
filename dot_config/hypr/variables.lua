@@ -62,6 +62,7 @@ local vars = {
 		},
 		youtube = { classes = { "chrome-youtube.com__-Default" }, command = "webapp-launch https://youtube.com" },
 		tiktok = { classes = { "chrome-www.tiktok.com__-Default" }, command = "webapp-launch https://www.tiktok.com/" },
+		fluxer = { classes = { "chrome-fluxer.com__app-Default" }, command = "webapp-launch https://fluxer.com/app" },
 	},
 
 	-- ===== Aparência =====
