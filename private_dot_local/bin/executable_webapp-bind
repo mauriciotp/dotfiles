@@ -7,7 +7,9 @@
 --                                                      teclas, descrição e, nos
 --                                                      webapps, classe da janela
 --      webapp-bind --add <nome> <url> <classe> <teclas> cria ou troca o atalho
---      webapp-bind --remove <nome>                     tira o atalho e o app
+--      webapp-bind --remove <nome|classe>              tira o atalho e o app; pela
+--                                                      classe da janela, não ter
+--                                                      atalho não é erro
 --   ex.: webapp-bind --add Notion https://notion.so \
 --          chrome-notion.so__-Default "SUPER + SHIFT + C"
 -- Quem chama o --add é o webapp-install --bind, que sabe a classe da janela.
@@ -339,6 +341,14 @@ local function open_source(target)
 	return { target = target, path = path, before = before, lines = lines_of(before) }
 end
 
+--- Os erros da config em uso, ou nil. O configerrors sai com 0 mesmo com erro:
+--- vale a saída
+---@return string?
+local function config_errors()
+	local _, output = run("hyprctl", "configerrors")
+	return output ~= "" and output ~= "no errors" and output or nil
+end
+
 --- Grava na fonte e aplica. O variables.lua vai antes: o Hyprland recarrega
 --- sozinho a cada arquivo, e o keybinds.lua já precisa do app definido
 ---@param sources Source[]
@@ -363,12 +373,8 @@ local function apply(sources, texts)
 	if not ok then
 		return false, output
 	end
-	-- o configerrors sai com 0 mesmo com erro: vale a saída
-	_, output = run("hyprctl", "configerrors")
-	if output ~= "" and output ~= "no errors" then
-		return false, output
-	end
-	return true
+	local errors = config_errors()
+	return errors == nil, errors
 end
 
 ---@param sources Source[] na ordem de aplicar
@@ -380,6 +386,11 @@ local function commit(sources)
 		if not chunk then
 			die("the edit would break the config, nothing changed: " .. tostring(err))
 		end
+	end
+	-- um erro de antes pareceria desta edição, e nem desfazê-la o tiraria
+	local errors = config_errors()
+	if errors then
+		die("the Hyprland config already has an error, fix it first: " .. errors)
 	end
 	local ok, err = apply(sources, after)
 	if ok then
@@ -498,10 +509,21 @@ local function used_elsewhere(key, keybinds)
 	return false
 end
 
----@param name string
+---@param name string o nome do webapp ou a classe da janela dele
 local function remove(name)
+	local key
+	if name:find("^chrome%-.+%-Default$") then
+		-- nos arquivos em uso: sem atalho, os dotfiles nem precisam estar em dia
+		local app = find((parse_apps(lines_of(read(VARIABLES)))), literal(name))
+		key = app and key_of(app)
+		local binds = parse_binds(lines_of(read(KEYBINDS)))
+		if not key or not find(binds, "open_app(" .. literal(key) .. ")") then
+			return
+		end
+	else
+		key = app_key(name)
+	end
 	local variables, keybinds = open_source(VARIABLES), open_source(KEYBINDS)
-	local key = app_key(name)
 	local bind = find((parse_binds(keybinds.lines)), "open_app(" .. literal(key) .. ")")
 	if not bind then
 		die(("no web app shortcut for %q in keybinds.lua"):format(name))
@@ -537,7 +559,7 @@ else
 	io.stderr:write(
 		"Usage: webapp-bind --list\n",
 		"       webapp-bind --add <name> <url> <window-class> <keys>\n",
-		"       webapp-bind --remove <name>\n"
+		"       webapp-bind --remove <name|window-class>\n"
 	)
 	os.exit(1)
 end

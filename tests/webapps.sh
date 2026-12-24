@@ -42,6 +42,8 @@ case $1 in
 binds) lua "$HOME/fake/binds.lua" ;;
 reload) echo ok ;;
 configerrors)
+    # broken: erro se a config tem o trecho; needs: erro se não tem
+    [[ -e $HOME/fake/needs ]] && ! grep -q "$(<"$HOME/fake/needs")" "$HOME/.config/hypr/hyprland/keybinds.lua" && echo "boom"
     [[ -e $HOME/fake/broken ]] && grep -q "$(<"$HOME/fake/broken")" "$HOME/.config/hypr/hyprland/keybinds.lua" && echo "boom"
     exit 0
     ;;
@@ -192,8 +194,23 @@ group_install() {
     fails "URL with a space" "must be http" webapp-install X 'https://a.com/b c'
     fails "name with only symbols" "needs a letter" webapp-install '...' a.com
     check "local server with a port" "$(webapp-install --class localhost:3000)" "chrome-localhost__-Default"
-    check "webapp-remove tells about the shortcut" "$(webapp-remove "Notion Calendar" | grep -c "webapp-bind --remove 'Notion Calendar'")" 1
-    check "webapp-remove deletes the launcher" "$(ls "${apps}" | grep -c notion)" 0
+    check "webapp-remove --list" "$(webapp-remove --list)" \
+        $'webapp-notion-calendar\tNotion Calendar\t'"${XDG_DATA_HOME}/icons/hicolor/256x256/apps/webapp-notion-calendar.png"$'\tchrome-calendar.notion.so__a-Default'
+    echo 'open_app("youtube")' >"${HOME}/fake/broken"
+    fails "an error from before is not ours" "already has an error" webapp-remove "Notion Calendar"
+    rm "${HOME}/fake/broken"
+    echo 'open_app("notion_calendar")' >"${HOME}/fake/needs"
+    fails "config error stops the removal" "nothing changed" webapp-remove "Notion Calendar"
+    rm "${HOME}/fake/needs"
+    check "and the web app is whole" "$(ls "${apps}" | grep -c notion):$(grep -c 'open_app("notion_calendar")' "${KEYBINDS}")" 1:1
+    printf '[Desktop Entry]\nName=Notion Calendar\n' >"${apps}/tui-notion-calendar.desktop"
+    webapp-remove webapp-notion-calendar >/dev/null
+    check "remove by id: launcher, icon and only them" "$(ls "${apps}" "${XDG_DATA_HOME}/icons/hicolor/256x256/apps" | grep notion)" tui-notion-calendar.desktop
+    check "the shortcut goes with it" "$(cat "${KEYBINDS}" "${VARIABLES}" | grep -c notion)" 0
+    webapp-install "Plain" plain.com "${icon}" >/dev/null
+    echo "-- pendente" >>"${KEYBINDS}"
+    check "without a shortcut, the dotfiles don't matter" "$(webapp-remove Plain)" "Removed webapp-plain"
+    fails "unknown name" "no web app or TUI" webapp-remove Nada
 }
 
 group_icons() {

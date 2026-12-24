@@ -1,5 +1,5 @@
 --!nonstrict
--- Painel de criar webapp (SUPER+CTRL+U).
+-- Painel dos webapps (SUPER+CTRL+U): a aba New cria, a Installed remove.
 --
 -- Só a URL é obrigatória (com ela e Ctrl+Enter, o resto é o sugerido): quando a digitação para, o webapp-icons busca os
 -- ícones e o nome do site, e o painel já escolhe o melhor ícone, propõe o
@@ -9,9 +9,14 @@
 -- Ctrl+Enter ou Enter no nome cria; Esc fecha (o host), e fechar limpa tudo.
 -- Quem cria é o webapp-install --bind; se der erro, o painel fica aberto com a
 -- mensagem, e nada foi criado.
+--
+-- Remover pede confirmação na própria linha, porque também edita os dotfiles
+-- (o atalho). Quem remove é o webapp-remove, com a mesma garantia: se o atalho
+-- não puder sair, o webapp continua inteiro.
 
 local INSTALL = noctalia.expandPath("~/.local/bin/webapp-install")
 local ICONS = noctalia.expandPath("~/.local/bin/webapp-icons")
+local REMOVE = noctalia.expandPath("~/.local/bin/webapp-remove")
 local BIND = noctalia.expandPath("~/.local/bin/webapp-bind")
 local LAUNCH = noctalia.expandPath("~/.local/bin/webapp-launch")
 local shortcuts = require("./shortcuts.luau")
@@ -25,6 +30,10 @@ local ICONS_PER_ROW = 7
 local TILE, ICON = 72, 48
 local ICON_ROWS = 2 -- no máximo
 local KEY_W, KEY_H = 44, 32
+-- A lista ocupa a altura do formulário com uma linha de ícones: a troca de aba
+-- não muda o tamanho do painel, e as abas não saem de baixo do mouse
+local LIST_H = 502
+local ROW_H, ROW_ICON = 56, 32
 local TYPE = {
   title = { fontSize = 18, fontWeight = "bold" },
   section = { fontSize = 13, fontWeight = "bold" },
@@ -39,6 +48,7 @@ local ICONS_TIMEOUT_MS = 30000
 -- baixar nada, mas aplicar com o chezmoi e recarregar o Hyprland (e desfazer)
 local INSTALL_TIMEOUT_MS = 60000
 
+local VIEWS = { { label = "New", value = "new" }, { label = "Installed", value = "installed" } }
 local NO_ICON = { path = "", source = "Chrome icon", px = 0 }
 local LAYER_OPTIONS = {
   { label = "None", value = "" },
@@ -54,10 +64,16 @@ local fetched = "" -- a URL da última busca
 local fetching, creating, addingIcon = false, false, false
 -- criar foi pedido com a busca em curso: espera o ícone chegar
 local createAfterFetch = false
+local view = "new"
+local installed = nil -- { id, name, icon, class }; nil enquanto carrega
+local listProblem = "" -- a lista não pôde ser lida
+local confirming, removing = "", "" -- o id do webapp em cada situação
+local removeProblem = { id = "", text = "" }
 local dueAt: number? = nil -- quando a busca pendente sai (ms)
 local problem, iconProblem = "", ""
 local taken = {} -- teclas → descrição
 local webapps = {} -- os que já têm atalho: classe da janela → { layer, letter, name }
+local keysOf = {} -- classe da janela → teclas ("SUPER+SHIFT+T")
 -- Resposta de uma busca que já não é a última é descartada
 local generation = 0
 -- e a de um ícone pedido antes de o formulário ser limpo, também
@@ -86,6 +102,8 @@ local function reset()
   icons, fetched = {}, ""
   fetching, addingIcon, createAfterFetch, dueAt = false, false, false, nil
   problem, iconProblem = "", ""
+  view, installed, listProblem = "new", nil, ""
+  confirming, removeProblem = "", { id = "", text = "" }
   generation += 1
   session += 1
   urlRev += 1
@@ -163,7 +181,7 @@ end
 local function loadShortcuts()
   noctalia.runAsync({ BIND, "--list" }, function(res)
     if res.exitCode == 0 then
-      taken, webapps = shortcuts.parse(res.stdout)
+      taken, webapps, keysOf = shortcuts.parse(res.stdout)
       suggestKey()
       render()
     end
@@ -358,6 +376,63 @@ function onCreatedAction(_id, url)
   noctalia.runAsync({ LAUNCH, if url:find("^%a[%w+.-]*://") then url else `https://{url}` })
 end
 
+-- ===== Instalados =====
+
+local function loadInstalled()
+  local mine = session
+  local started = noctalia.runAsync({ REMOVE, "--list" }, function(res)
+    if mine ~= session then
+      return
+    end
+    installed, listProblem = {}, ""
+    if res.exitCode ~= 0 then
+      listProblem = errorOf(res)
+    end
+    for line in res.stdout:gmatch("[^\n]+") do
+      local id, name, icon, class = line:match("^([^\t]+)\t([^\t]*)\t([^\t]*)\t(.*)$")
+      if id then
+        table.insert(installed, { id = id, name = name, icon = icon, class = class })
+      end
+    end
+    table.sort(installed, function(a, b)
+      return a.name:lower() < b.name:lower()
+    end)
+    render()
+  end)
+  if not started then
+    installed, listProblem = {}, "Noctalia is busy. Open the panel again."
+  end
+end
+
+local function remove(app)
+  if removing ~= "" then
+    return
+  end
+  confirming, removing = "", app.id
+  removeProblem = { id = "", text = "" }
+  local mine = session
+  local started = noctalia.runAsync({ REMOVE, app.id }, function(res)
+    removing = ""
+    if res.exitCode ~= 0 then
+      local reason = errorOf(res)
+      noctalia.log(`webapp-remove failed: {res.stderr}`)
+      if mine == session then
+        removeProblem = { id = app.id, text = reason }
+      else
+        noctalia.notifyError(`Could not remove {app.name}`, reason)
+      end
+    end
+    loadInstalled()
+    loadShortcuts()
+    render()
+  end, INSTALL_TIMEOUT_MS)
+  if not started then
+    removing = ""
+    removeProblem = { id = app.id, text = "Noctalia is busy. Try again." }
+  end
+  render()
+end
+
 -- ===== Eventos dos campos =====
 
 function onUrlChange(value)
@@ -456,13 +531,15 @@ function onLayerChange(_index, value)
   render()
 end
 
-function onClear()
-  reset()
+function onViewChange(_index, value)
+  view = value
+  confirming = ""
+  removeProblem = { id = "", text = "" }
   render()
 end
 
 function onKey(_chord, pressed)
-  if pressed then
+  if pressed and view == "new" then
     create()
   end
 end
@@ -596,7 +673,113 @@ local function keyboard()
   return ui.column({ gap = S.sm }, rows)
 end
 
-render = function()
+local function installedRow(app)
+  local icon
+  local path = if app.icon:sub(1, 1) == "/" then app.icon else noctalia.appIconPath(app.icon, ROW_ICON)
+  if path then
+    icon = ui.image({ path = path, width = ROW_ICON, height = ROW_ICON, fit = "contain", radius = S.xs })
+  else
+    icon = ui.glyph({ name = "world", size = ROW_ICON - S.sm, color = "on_surface_variant" })
+  end
+
+  local keys = keysOf[app.class]
+  local note, noteColor = if keys then keys:gsub("%+", " + ") else "No shortcut", "on_surface_variant"
+  local actions = {}
+  if removing == app.id then
+    note = "Removing…"
+  elseif confirming == app.id then
+    note = if keys then "Remove it and its shortcut?" else "Remove it?"
+    noteColor = "on_surface"
+    actions = {
+      ui.button({
+        key = "cancel",
+        text = "Cancel",
+        variant = "ghost",
+        controlSize = "sm",
+        onClick = function()
+          confirming = ""
+          render()
+        end,
+      }),
+      ui.button({
+        key = "remove",
+        text = "Remove",
+        variant = "destructive",
+        controlSize = "sm",
+        onClick = function()
+          remove(app)
+        end,
+      }),
+    }
+  else
+    if removeProblem.id == app.id then
+      note, noteColor = removeProblem.text, "error"
+    end
+    actions = {
+      ui.button({
+        key = "ask",
+        glyph = "trash",
+        variant = "ghost",
+        controlSize = "sm",
+        tooltip = "Remove",
+        -- uma remoção por vez: cada uma edita e aplica os mesmos arquivos
+        enabled = removing == "" and not creating,
+        onClick = function()
+          confirming = app.id
+          removeProblem = { id = "", text = "" }
+          render()
+        end,
+      }),
+    }
+  end
+
+  return ui.row({
+    key = app.id,
+    height = ROW_H,
+    gap = S.md,
+    paddingH = S.md,
+    align = "center",
+    radius = RADIUS,
+    fill = "surface_container",
+  }, {
+    icon,
+    ui.column({ flexGrow = 1, gap = 2 }, {
+      label(app.name, TYPE.body, "on_surface", { maxLines = 1 }),
+      label(note, TYPE.meta, noteColor, { maxLines = 1 }),
+    }),
+    ui.row({ gap = S.sm, align = "center" }, actions),
+  })
+end
+
+local function installedView()
+  local message
+  if installed == nil then
+    message = "Loading…"
+  elseif listProblem ~= "" then
+    message = listProblem
+  elseif #installed == 0 then
+    message = "No web apps yet"
+  end
+  if message then
+    return ui.column(
+      { key = "installed-empty", height = LIST_H, minHeight = LIST_H, align = "center", justify = "center", gap = S.md },
+      {
+        ui.glyph({ name = "world", size = 32, color = "on_surface_variant" }),
+        label(message, TYPE.body, if listProblem ~= "" then "error" else "on_surface_variant"),
+      }
+    )
+  end
+  local rows = {}
+  for _, app in ipairs(installed) do
+    table.insert(rows, installedRow(app))
+  end
+  -- a altura vai na coluna: numa lista curta, a do ui.scroll não segura o painel
+  return ui.column({ key = "installed", height = LIST_H, minHeight = LIST_H }, {
+    ui.scroll({ flexGrow = 1, gap = S.sm }, rows),
+  })
+end
+
+local function newView()
   local keysNote = if draft.letter == "" then "No shortcut" else shortcuts.spec(draft.layer, draft.letter)
   if existing() then
     -- sem --bind, o webapp-install não mexe no atalho que existe
@@ -624,13 +807,7 @@ render = function()
     end
   end
 
-  panel.render(ui.column({ gap = S.lg, align = "stretch" }, {
-    ui.row({ align = "center", gap = S.sm }, {
-      ui.glyph({ name = "world-plus", color = "primary" }),
-      label("New web app", TYPE.title, "on_surface", { flexGrow = 1 }),
-      ui.button({ text = "Clear", variant = "ghost", controlSize = "sm", onClick = "onClear", enabled = not creating }),
-    }),
-
+  return ui.column({ key = "new", gap = S.lg, align = "stretch" }, {
     ui.column({ gap = S.sm }, {
       ui.input({
         key = `url-{urlRev}`,
@@ -683,12 +860,28 @@ render = function()
         onClick = create,
       }),
     }),
+  })
+end
+
+render = function()
+  panel.render(ui.column({ gap = S.lg, align = "stretch" }, {
+    ui.row({ align = "center", gap = S.sm }, {
+      ui.glyph({ name = "world-plus", color = "primary" }),
+      label("Web apps", TYPE.title, "on_surface", { flexGrow = 1 }),
+      ui.segmented({
+        options = VIEWS,
+        selectedIndex = if view == "new" then 0 else 1,
+        onChange = "onViewChange",
+      }),
+    }),
+    if view == "new" then newView() else installedView(),
   }))
 end
 
 function onOpen(_context)
   render()
   loadShortcuts()
+  loadInstalled()
 end
 
 -- Cada abertura começa do zero. Limpa ao fechar, e não ao abrir, para a busca

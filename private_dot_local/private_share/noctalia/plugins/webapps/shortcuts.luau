@@ -51,19 +51,23 @@ local PLAIN = {
 
 -- Saída do webapp-bind --list ("teclas<TAB>descrição<TAB>classe") →
 -- { teclas → descrição } e, só dos webapps, { classe → { layer, letter, name } }
+-- e { classe → teclas }, também dos escritos à mão fora da convenção
 function M.parse(stdout)
-  local taken, webapps = {}, {}
+  local taken, webapps, keysOf = {}, {}, {}
   for line in stdout:gmatch("[^\n]+") do
     local keys, desc, class = line:match("^([^\t]+)\t([^\t]*)\t(.*)$")
     if keys then
       taken[keys] = desc
       local layer, letter = keys:match("^(.*)%+(%a)$")
+      if class ~= "" then
+        keysOf[class] = keys
+      end
       if class ~= "" and table.find(M.LAYERS, layer) then
         webapps[class] = { layer = layer, letter = letter, name = desc:match("^Apps: (.+) %(web app%)$") }
       end
     end
   end
-  return taken, webapps
+  return taken, webapps, keysOf
 end
 
 -- A classe da janela de uma URL: a mesma conta do webapp-install (window_class)

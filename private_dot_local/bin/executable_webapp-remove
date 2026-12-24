@@ -1,8 +1,14 @@
 #!/bin/bash
-# Apaga um webapp criado pelo webapp-install (o .desktop e o ícone baixado),
-# ou um TUI criado pelo tui-install. Sem nome, lista os que existem.
+# Apaga um webapp criado pelo webapp-install (o atalho do Hyprland, se houver,
+# o .desktop e o ícone baixado), ou um TUI criado pelo tui-install. Sem nome,
+# lista os que existem.
 # Uso: webapp-remove [nome]
-# O atalho do Hyprland, se houver, fica: quem o tira é o webapp-bind --remove
+#      webapp-remove <id>     o nome do .desktop (webapp-notion): só esse, e não
+#                             um TUI de mesmo nome
+#      webapp-remove --list   os webapps, com TAB: id, nome, ícone e classe, para
+#                             o plugin do Noctalia (mauriciotp/webapps)
+# O atalho sai primeiro, pelo webapp-bind, que edita os dotfiles: se ele falhar,
+# o webapp continua inteiro. O login e os dados do site ficam no Chrome.
 set -euo pipefail
 
 readonly APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
@@ -12,28 +18,58 @@ slug() {
 	printf '%s\n' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//'
 }
 
-if (($# == 0)); then
-	shopt -s nullglob
-	for f in "$APPS_DIR"/webapp-*.desktop "$APPS_DIR"/tui-*.desktop; do
-		sed -n 's/^Name=//p' "$f"
-	done
-	exit 0
-fi
-
-removed=0
-for prefix in webapp tui; do
-	name="$prefix-$(slug "$1")"
-	if [[ -f $APPS_DIR/$name.desktop ]]; then
-		rm -f -- "$APPS_DIR/$name.desktop" "$ICON_DIR/$name".*
-		echo "Removed $name"
-		removed=1
-	fi
-done
-# atalho com a descrição que o webapp-bind escreve: ele ainda abriria o site
-if grep -qiF -- "\"Apps: $1 (web app)\"" "$HOME/.config/hypr/hyprland/keybinds.lua" 2>/dev/null; then
-	echo "Its shortcut is still there. To remove it: webapp-bind --remove '$1'"
-fi
-((removed)) || {
-	echo "webapp-remove: no web app or TUI named '$1' (run webapp-remove to list them)" >&2
-	exit 1
+# field <arquivo> <chave>: o valor no .desktop (a contrabarra vem dobrada nele)
+field() {
+	sed -n "s/^$2=//p" "$1" | head -n 1 | sed 's/\\\\/\\/g'
 }
+
+list_webapps() {
+	local file id icon path
+	for file in "$APPS_DIR"/webapp-*.desktop; do
+		id=$(basename "$file" .desktop)
+		icon=$(field "$file" Icon)
+		# o arquivo, se foi baixado; senão, o nome de um ícone do tema
+		for path in "$ICON_DIR/$icon".*; do icon=$path; done
+		printf '%s\t%s\t%s\t%s\n' "$id" "$(field "$file" Name)" "$icon" "$(field "$file" StartupWMClass)"
+	done
+}
+
+remove() {
+	local id=$1 class
+	class=$(field "$APPS_DIR/$id.desktop" StartupWMClass)
+	if [[ $id == webapp-* && -n $class ]]; then
+		"$HOME/.local/bin/webapp-bind" --remove "$class"
+	fi
+	rm -f -- "$APPS_DIR/$id.desktop" "$ICON_DIR/$id".*
+	echo "Removed $id"
+}
+
+main() {
+	shopt -s nullglob
+	if (($# == 0)); then
+		local file
+		for file in "$APPS_DIR"/webapp-*.desktop "$APPS_DIR"/tui-*.desktop; do
+			field "$file" Name
+		done
+		return
+	fi
+	if [[ $1 == --list ]]; then
+		list_webapps
+		return
+	fi
+
+	local ids=("webapp-$(slug "$1")" "tui-$(slug "$1")") id removed=0
+	[[ $1 =~ ^(webapp|tui)-[^/]+$ && -f $APPS_DIR/$1.desktop ]] && ids=("$1")
+	for id in "${ids[@]}"; do
+		if [[ -f $APPS_DIR/$id.desktop ]]; then
+			remove "$id"
+			removed=1
+		fi
+	done
+	((removed)) || {
+		echo "webapp-remove: no web app or TUI named '$1' (run webapp-remove to list them)" >&2
+		exit 1
+	}
+}
+
+main "$@"
