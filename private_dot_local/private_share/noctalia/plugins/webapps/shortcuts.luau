@@ -74,7 +74,7 @@ end
 function M.windowClass(url)
   local address = url:gsub("^%a[%w+.-]*://", ""):gsub("[?#].*$", "")
   local host, path = address:match("^([^/]*)(.*)$")
-  host = host:gsub("^.*@", ""):gsub(":.*$", ""):lower()
+  host = host:gsub("^.*@", ""):gsub(":%d*$", ""):lower()
   path = (if path == "" then "/" else path):gsub("/", "_")
   return `chrome-{host}_{path}-Default`
 end

@@ -3,15 +3,15 @@
 # do Omarchy, com a escolha do ícone e da tecla. O plugin só desenha: quem
 # busca os ícones é o ~/.local/bin/webapp-icons, e quem cria o atalho no
 # launcher e a tecla no Hyprland são o webapp-install e o webapp-bind. A aba
-# Installed lista os que existem e os remove, com o webapp-remove
+# Installed lista os que existem, para editar (na aba New) ou remover (webapp-remove)
 id          = "mauriciotp/webapps"
 name        = "Web apps"
-version     = "1.1.0"
+version     = "1.2.0"
 # 60: ui.segmented; 61: selectAll no ui.input
 plugin_api  = 61
 author      = "mauriciotp"
 icon        = "world-plus"
-description = "Create and remove web apps, with their icon and Hyprland shortcut."
+description = "Create, edit and remove web apps, with their icon and Hyprland shortcut."
 
 [[panel]]
 id             = "create"

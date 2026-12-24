@@ -1,5 +1,6 @@
 --!nonstrict
--- Painel dos webapps (SUPER+CTRL+U): a aba New cria, a Installed remove.
+-- Painel dos webapps (SUPER+CTRL+U): a aba New cria; a Installed lista, edita (na
+-- própria New, já preenchida) e remove.
 --
 -- Só a URL é obrigatória (com ela e Ctrl+Enter, o resto é o sugerido): quando a digitação para, o webapp-icons busca os
 -- ícones e o nome do site, e o painel já escolhe o melhor ícone, propõe o
@@ -58,19 +59,20 @@ local LAYER_OPTIONS = {
 
 -- ===== Estado =====
 
-local draft -- { url, name, title, icon, iconTouched, layer, letter, keyTouched }
-local icons = {} -- { path, source, px }
+local draft -- { editing (o webapp em edição, ou nil), url, name, title, ref, icon, iconTouched, layer, letter, keyTouched }
+local icons = {} -- { path, source, px, pinned }; pinned: posto à mão, nenhuma busca tira
 local fetched = "" -- a URL da última busca
 local fetching, creating, addingIcon = false, false, false
--- criar foi pedido com a busca em curso: espera o ícone chegar
+-- criar foi pedido com a busca, ou o ícone posto à mão, a caminho: espera
 local createAfterFetch = false
 local view = "new"
-local installed = nil -- { id, name, icon, class }; nil enquanto carrega
+local installed = nil -- { id, name, icon, class, url }; nil enquanto carrega
 local listProblem = "" -- a lista não pôde ser lida
 local confirming, removing = "", "" -- o id do webapp em cada situação
 local removeProblem = { id = "", text = "" }
 local dueAt: number? = nil -- quando a busca pendente sai (ms)
 local problem, iconProblem = "", ""
+local shortcutsProblem = "" -- os atalhos não puderam ser lidos
 local taken = {} -- teclas → descrição
 local webapps = {} -- os que já têm atalho: classe da janela → { layer, letter, name }
 local keysOf = {} -- classe da janela → teclas ("SUPER+SHIFT+T")
@@ -82,7 +84,7 @@ local session = 0
 -- chave nova para trocar o texto por aqui
 local urlRev, nameRev, refRev = 0, 0, 0
 
-local render, create
+local render, create, addIcon
 
 local function trim(s)
   return s:match("^%s*(.-)%s*$")
@@ -93,6 +95,7 @@ local function reset()
     url = "",
     name = "",
     title = "", -- o nome do site, que vale enquanto o campo está vazio
+    ref = "", -- o texto do campo "Other icon"
     icon = NO_ICON,
     iconTouched = false,
     layer = "",
@@ -112,9 +115,10 @@ local function reset()
 end
 
 -- "notion.so/x" → "notion.so"; nil enquanto não parece um endereço. Quem valida
--- de verdade é o script; aqui é só para não buscar "noti"
+-- de verdade é o script; aqui é só para não buscar "noti". Um nome sem ponto
+-- (da rede local) vale com o http:// ou com a porta
 local function hostOf(url)
-  local rest = trim(url):gsub("^[hH][tT][tT][pP][sS]?://", "")
+  local rest, schemes = trim(url):gsub("^[hH][tT][tT][pP][sS]?://", "")
   if rest:find("[%s]") or rest:find("^%a[%w+.-]*://") then
     return nil
   end
@@ -122,8 +126,13 @@ local function hostOf(url)
   if host == nil then
     return nil
   end
-  local bare = host:gsub(":%d+$", "")
-  if bare == "localhost" or bare:find("^%[[%x:]+%]$") or bare:find("^[^.].*%.[^.]+$") then
+  local bare, ports = host:gsub(":%d+$", "")
+  if
+    bare == "localhost"
+    or (schemes + ports > 0 and bare:find("^%w[%w_-]*$"))
+    or bare:find("^%[[%x:]+%]$")
+    or bare:find("^[^.].*%.[^.]+$")
+  then
     return host
   end
   return nil
@@ -142,7 +151,20 @@ end
 -- O webapp que já existe para esta URL, com a tecla e o nome dele, ou nil. É
 -- pela janela, como no webapp-bind, e não pelo nome, que pode ter mudado
 local function existing()
-  return webapps[shortcuts.windowClass(trim(draft.url))]
+  local own = webapps[shortcuts.windowClass(trim(draft.url))]
+  -- em edição, com outra URL: o atalho dele vai junto
+  return own or (draft.editing and webapps[draft.editing.class])
+end
+
+-- O webapp instalado que abre esta janela, com ou sem atalho, ou nil
+local function installedHere()
+  local class = shortcuts.windowClass(trim(draft.url))
+  for _, app in ipairs(installed or {}) do
+    if app.class == class then
+      return app
+    end
+  end
+  return draft.editing
 end
 
 -- A tecla acompanha o nome até você escolher uma
@@ -158,7 +180,7 @@ local function suggestKey()
   local layer, letter
   if own then
     layer, letter = own.layer, own.letter
-  else
+  elseif not draft.editing then -- sem atalho, não ganha um só por ser editado
     layer, letter = shortcuts.best(nameOf(), taken)
   end
   draft.layer, draft.letter = layer or "", letter or ""
@@ -178,37 +200,43 @@ local function ownerOf(layer, letter)
   return if desc == "" then "another shortcut" else desc
 end
 
-local function loadShortcuts()
-  noctalia.runAsync({ BIND, "--list" }, function(res)
-    if res.exitCode == 0 then
-      taken, webapps, keysOf = shortcuts.parse(res.stdout)
-      suggestKey()
-      render()
-    end
-  end)
-end
-
--- ===== Ícones =====
-
-local function lastLine(text)
-  local last = ""
-  for line in text:gmatch("[^\n]+") do
-    last = line
-  end
-  return last
-end
-
--- "webapp-install: the URL must be..." → "The URL must be..."
+-- A mensagem do script: "webapp-install: the URL must be..." → "The URL must
+-- be...". O que ela tiver nas linhas seguintes (os erros do Hyprland) vai junto
+-- só no log; sem o prefixo, vale a última linha
 local function errorOf(res)
   if res.timedOut then
     return "It took too long and was stopped."
   end
-  local text = lastLine(res.stderr):gsub("^webapp%-%a+: ", "")
+  local text = ""
+  for line in res.stderr:gmatch("[^\n]+") do
+    local message = line:match("^webapp%-%a+: (.+)$")
+    if message then
+      text = message
+      break
+    end
+    text = line
+  end
   if text == "" then
     return "Something went wrong (see the Noctalia log)."
   end
   return text:sub(1, 1):upper() .. text:sub(2)
 end
+
+local function loadShortcuts()
+  local started = noctalia.runAsync({ BIND, "--list" }, function(res)
+    shortcutsProblem = if res.exitCode == 0 then "" else errorOf(res)
+    if res.exitCode == 0 then
+      taken, webapps, keysOf = shortcuts.parse(res.stdout)
+      suggestKey()
+    end
+    render()
+  end)
+  if not started then
+    shortcutsProblem = "Noctalia is busy. Open the panel again."
+  end
+end
+
+-- ===== Ícones =====
 
 local function parseIcons(stdout)
   local title, list = "", {}
@@ -221,6 +249,16 @@ local function parseIcons(stdout)
     end
   end
   return title, list
+end
+
+-- O que se esperava chegou: cria, se foi pedido e não falta mais nada
+local function createIfWaiting()
+  if createAfterFetch and not fetching and not addingIcon then
+    createAfterFetch = false
+    create()
+  else
+    render()
+  end
 end
 
 local function fetch()
@@ -251,7 +289,7 @@ local function fetch()
       local title, list = parseIcons(res.stdout)
       icons = list
       -- o que já existe continua com o nome que você deu a ele
-      local own = existing()
+      local own = existing() or installedHere()
       title = own and own.name or title
       draft.title = title
       suggestKey()
@@ -260,17 +298,12 @@ local function fetch()
       end
     end
     -- o ícone que você pôs à mão continua, na frente dos do site
-    if draft.iconTouched and draft.icon.source == "custom" then
+    if draft.iconTouched and draft.icon.pinned then
       table.insert(icons, 1, draft.icon)
     else
       draft.icon, draft.iconTouched = icons[1] or NO_ICON, false
     end
-    if createAfterFetch then
-      createAfterFetch = false
-      create()
-      return
-    end
-    render()
+    createIfWaiting()
   end, ICONS_TIMEOUT_MS)
   if not started then
     fetching, createAfterFetch, fetched = false, false, ""
@@ -288,6 +321,33 @@ function onFrameTick(_deltaMs)
 end
 
 -- ===== Criar =====
+
+-- Os webapps que existem, para a aba Installed
+local function loadInstalled()
+  local mine = session
+  local started = noctalia.runAsync({ REMOVE, "--list" }, function(res)
+    if mine ~= session then
+      return
+    end
+    installed, listProblem = {}, ""
+    if res.exitCode ~= 0 then
+      listProblem = errorOf(res)
+    end
+    for line in res.stdout:gmatch("[^\n]+") do
+      local id, name, icon, class, url = line:match("^([^\t]+)\t([^\t]*)\t([^\t]*)\t([^\t]*)\t(.*)$")
+      if id then
+        table.insert(installed, { id = id, name = name, icon = icon, class = class, url = url })
+      end
+    end
+    table.sort(installed, function(a, b)
+      return a.name:lower() < b.name:lower()
+    end)
+    render()
+  end)
+  if not started then
+    installed, listProblem = {}, "Noctalia is busy. Open the panel again."
+  end
+end
 
 -- O que falta para criar, ou nil. Com a busca em curso o nome ainda pode vir dela
 local function missing(waiting)
@@ -311,7 +371,17 @@ create = function()
   if creating or createAfterFetch then
     return
   end
-  local waiting = (fetching or dueAt ~= nil) and not (draft.iconTouched and nameOf() ~= "")
+  if removing ~= "" then
+    -- os dois editam e aplicam os mesmos arquivos
+    problem = "Wait for the removal to finish."
+    render()
+    return
+  end
+  -- "Other icon" preenchido sem o Enter: é o ícone que você quer
+  if trim(draft.ref) ~= "" and not addingIcon and missing(true) == nil then
+    addIcon(trim(draft.ref))
+  end
+  local waiting = addingIcon or (fetching or dueAt ~= nil) and not (draft.iconTouched and nameOf() ~= "")
   problem = missing(waiting) or ""
   if problem ~= "" then
     render()
@@ -327,15 +397,22 @@ create = function()
   end
   local name, url = nameOf(), trim(draft.url)
   local argv = { INSTALL }
+  if draft.editing then
+    table.insert(argv, "--replace")
+    table.insert(argv, draft.editing.id)
+  end
   local keys = ""
   if draft.layer ~= "" then
     keys = shortcuts.spec(draft.layer, draft.letter)
     table.insert(argv, "--bind")
     table.insert(argv, keys)
+  elseif existing() then
+    table.insert(argv, "--no-bind")
   end
   for _, arg in ipairs({ name, url, draft.icon.path }) do
     table.insert(argv, arg)
   end
+  local updating = installedHere() ~= nil
   creating = true
   local mine = session
   local started = noctalia.runAsync(argv, function(res)
@@ -347,7 +424,7 @@ create = function()
       if mine == session then
         problem = reason
       else
-        noctalia.notifyError(`Could not create {name}`, reason)
+        noctalia.notifyError(`Could not {if updating then "update" else "create"} {name}`, reason)
       end
       loadShortcuts()
       render()
@@ -358,12 +435,17 @@ create = function()
       panel.close()
     end
     loadShortcuts()
+    loadInstalled()
     render()
-    noctalia.notify(`{name} is ready`, if keys == "" then "Open it from the launcher." else `Open it with {keys}.`, {
-      actions = { { id = "open", label = "Open" } },
-      onAction = "onCreatedAction",
-      context = url,
-    })
+    noctalia.notify(
+      `{name} is {if updating then "updated" else "ready"}`,
+      if keys == "" then "Open it from the launcher." else `Open it with {keys}.`,
+      {
+        actions = { { id = "open", label = "Open" } },
+        onAction = "onCreatedAction",
+        context = url,
+      }
+    )
   end, INSTALL_TIMEOUT_MS)
   if not started then
     creating = false
@@ -378,30 +460,23 @@ end
 
 -- ===== Instalados =====
 
-local function loadInstalled()
-  local mine = session
-  local started = noctalia.runAsync({ REMOVE, "--list" }, function(res)
-    if mine ~= session then
-      return
-    end
-    installed, listProblem = {}, ""
-    if res.exitCode ~= 0 then
-      listProblem = errorOf(res)
-    end
-    for line in res.stdout:gmatch("[^\n]+") do
-      local id, name, icon, class = line:match("^([^\t]+)\t([^\t]*)\t([^\t]*)\t(.*)$")
-      if id then
-        table.insert(installed, { id = id, name = name, icon = icon, class = class })
-      end
-    end
-    table.sort(installed, function(a, b)
-      return a.name:lower() < b.name:lower()
-    end)
-    render()
-  end)
-  if not started then
-    installed, listProblem = {}, "Noctalia is busy. Open the panel again."
+-- Leva o webapp para a aba New, como ele está: criar de novo o atualiza
+local function edit(app)
+  if creating then
+    return
   end
+  local apps = installed
+  reset()
+  installed = apps
+  draft.editing, draft.url, draft.name = app, app.url, app.name
+  if app.icon:sub(1, 1) == "/" then
+    draft.icon = { path = app.icon, source = "Current icon", px = 0, pinned = true }
+    draft.iconTouched = true
+    icons = { draft.icon }
+  end
+  suggestKey()
+  fetch()
+  render()
 end
 
 local function remove(app)
@@ -446,7 +521,7 @@ function onUrlChange(value)
   if trim(value) ~= fetched then
     generation += 1
     fetching, fetched, iconProblem = false, "", ""
-    icons = if draft.iconTouched and draft.icon.source == "custom" then { draft.icon } else {}
+    icons = if draft.iconTouched and draft.icon.pinned then { draft.icon } else {}
     if #icons == 0 then
       draft.icon, draft.iconTouched = NO_ICON, false
     end
@@ -464,7 +539,7 @@ function onUrlChange(value)
 end
 
 function onUrlSubmit(value)
-  draft.url = value
+  onUrlChange(value)
   if hostOf(value) == nil then
     problem = missing() or ""
     render()
@@ -488,11 +563,18 @@ function onNameSubmit(value)
   create()
 end
 
+function onRefChange(value)
+  draft.ref = value
+end
+
 function onRefSubmit(value)
-  local ref = trim(value)
-  if ref == "" or addingIcon then
-    return
+  draft.ref = value
+  if trim(value) ~= "" and not addingIcon then
+    addIcon(trim(value))
   end
+end
+
+addIcon = function(ref)
   addingIcon, iconProblem = true, ""
   local mine = session
   local started = noctalia.runAsync({ ICONS, "--ref", ref }, function(res)
@@ -502,16 +584,19 @@ function onRefSubmit(value)
     addingIcon = false
     if res.exitCode ~= 0 then
       iconProblem = errorOf(res)
+      -- pediu para criar com este ícone: sem ele, a escolha volta para você
+      createAfterFetch = false
     else
       local _, list = parseIcons(res.stdout)
       if list[1] then
-        list[1].source = "custom"
+        list[1].source, list[1].pinned = "custom", true
         table.insert(icons, 1, list[1])
         draft.icon, draft.iconTouched = list[1], true
+        draft.ref = ""
         refRev += 1
       end
     end
-    render()
+    createIfWaiting()
   end, ICONS_TIMEOUT_MS)
   if not started then
     addingIcon, iconProblem = false, "Noctalia is busy. Try again."
@@ -532,14 +617,20 @@ function onLayerChange(_index, value)
 end
 
 function onViewChange(_index, value)
+  -- voltar à lista larga a edição: a New é de um webapp novo
+  if value == "installed" and draft.editing and not creating then
+    local apps = installed
+    reset()
+    installed = apps
+  end
   view = value
   confirming = ""
   removeProblem = { id = "", text = "" }
   render()
 end
 
-function onKey(_chord, pressed)
-  if pressed and view == "new" then
+function onKey(_chord, pressed, repeated)
+  if pressed and not repeated and view == "new" then
     create()
   end
 end
@@ -717,6 +808,17 @@ local function installedRow(app)
     end
     actions = {
       ui.button({
+        key = "edit",
+        glyph = "pencil",
+        variant = "ghost",
+        controlSize = "sm",
+        tooltip = "Edit",
+        enabled = removing == "" and not creating,
+        onClick = function()
+          edit(app)
+        end,
+      }),
+      ui.button({
         key = "ask",
         glyph = "trash",
         variant = "ghost",
@@ -745,7 +847,7 @@ local function installedRow(app)
     icon,
     ui.column({ flexGrow = 1, gap = 2 }, {
       label(app.name, TYPE.body, "on_surface", { maxLines = 1 }),
-      label(note, TYPE.meta, noteColor, { maxLines = 1 }),
+      label(note, TYPE.meta, noteColor, { maxLines = if noteColor == "error" then 2 else 1 }),
     }),
     ui.row({ gap = S.sm, align = "center" }, actions),
   })
@@ -781,11 +883,16 @@ end
 
 local function newView()
   local keysNote = if draft.letter == "" then "No shortcut" else shortcuts.spec(draft.layer, draft.letter)
-  if existing() then
-    -- sem --bind, o webapp-install não mexe no atalho que existe
-    keysNote = if draft.letter == ""
-      then "The current shortcut stays"
-      else `{keysNote} · already set up, will be updated`
+  local app = installedHere()
+  local current = app and keysOf[app.class]
+  if existing() and draft.letter == "" then
+    keysNote = "The shortcut will be removed"
+  elseif draft.letter == "" and current then
+    -- escrito à mão, fora da convenção: não é daqui que ele muda
+    local stays = shortcuts.windowClass(trim(draft.url)) == app.class
+    keysNote = `{current:gsub("%+", " + ")} {if stays then "stays" else "will be removed"}`
+  elseif existing() or app then
+    keysNote ..= " · already set up, will be updated"
   end
   local iconNote, iconColor = "", "on_surface_variant"
   if fetching then
@@ -834,15 +941,21 @@ local function newView()
       iconGrid(),
       ui.input({
         key = `ref-{refRev}`,
+        value = draft.ref,
         placeholder = "Other icon: image URL, file or dashboardicons.com name, then Enter",
         controlSize = "sm",
         fontSize = 12,
+        onChange = "onRefChange",
         onSubmit = "onRefSubmit",
       }),
     }),
 
     ui.column({ gap = S.sm }, {
-      sectionHead("Shortcut", keysNote),
+      sectionHead(
+        "Shortcut",
+        if shortcutsProblem ~= "" then shortcutsProblem else keysNote,
+        if shortcutsProblem ~= "" then "error" else nil
+      ),
       -- numa linha centralizada, para ficar do tamanho das opções, sobre o teclado
       ui.row({ justify = "center" }, {
         ui.segmented({ options = LAYER_OPTIONS, selectedIndex = layerIndex, onChange = "onLayerChange" }),
@@ -853,8 +966,12 @@ local function newView()
     ui.row({ align = "center", gap = S.md }, {
       label(problem, TYPE.meta, "error", { flexGrow = 1, maxLines = 2 }),
       ui.button({
-        text = if creating then "Creating…" elseif createAfterFetch then "Getting the icon…" else "Create",
-        glyph = "plus",
+        text = if creating
+          then "Creating…"
+          elseif createAfterFetch then "Getting the icon…"
+          elseif installedHere() then "Update"
+          else "Create",
+        glyph = if installedHere() then "check" else "plus",
         variant = "primary",
         enabled = not creating and not createAfterFetch,
         onClick = create,
