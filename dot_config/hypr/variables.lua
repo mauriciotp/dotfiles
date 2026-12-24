@@ -61,6 +61,7 @@ local vars = {
 			command = "webapp-launch https://web.telegram.org/a/",
 		},
 		youtube = { classes = { "chrome-youtube.com__-Default" }, command = "webapp-launch https://youtube.com" },
+		tiktok = { classes = { "chrome-www.tiktok.com__-Default" }, command = "webapp-launch https://www.tiktok.com/" },
 	},
 
 	-- ===== Aparência =====

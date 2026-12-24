@@ -78,6 +78,7 @@ if F.cmd_present("google-chrome-stable") then
 	bind("SUPER + SHIFT + X", "Apps: X (web app)", open_app("x"))
 	bind("SUPER + SHIFT + T", "Apps: Telegram (web app)", open_app("telegram"))
 	bind("SUPER + SHIFT + Y", "Apps: YouTube (web app)", open_app("youtube"))
+	bind("SUPER + SHIFT + ALT + T", "Apps: TikTok (web app)", open_app("tiktok"))
 end
 -- painel do plugin mauriciotp/webapps, com U de URL: cria um webapp, com o ícone
 -- e o atalho. Os atalhos que ele cria entram no bloco acima (webapp-bind)
