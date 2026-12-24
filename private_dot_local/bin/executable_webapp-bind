@@ -124,7 +124,9 @@ end
 ---@param class? string
 ---@return string
 local function app_key(name, class)
-	local _, plain = run("sh", "-c", 'printf %s "$1" | iconv -f UTF-8 -t ASCII//TRANSLIT', "sh", name)
+	-- com o locale fixo: no C, o iconv não sabe tirar acento
+	local convert = 'printf %s "$1" | LC_ALL=C.UTF-8 iconv -f UTF-8 -t ASCII//TRANSLIT 2>/dev/null'
+	local _, plain = run("sh", "-c", convert, "sh", name)
 	-- o iconv troca o que não conhece por "?", e "é" pode virar "'e"
 	local key = plain:lower():gsub("['\"^~`?]", ""):gsub("[^%w]+", "_"):gsub("^_+", ""):gsub("_+$", "")
 	if key == "" and class then
@@ -299,7 +301,7 @@ end
 ---@return Bind[]
 local function active_binds()
 	local filter = [[.[] | select((.submap // "") == "") | [.modmask, .key, .description // ""] | @tsv]]
-	local ok, output = run("sh", "-c", 'hyprctl binds -j | jq -r "$1"', "sh", filter)
+	local ok, output = run("sh", "-c", 'hyprctl binds -j 2>/dev/null | jq -r "$1" 2>/dev/null', "sh", filter)
 	if not ok or output == "" then
 		die("could not read the shortcuts (hyprctl binds)")
 	end
@@ -329,13 +331,14 @@ end
 ---@param target string
 ---@return Source
 local function open_source(target)
-	local ok, path = run("chezmoi", "source-path", target)
+	-- sem o stderr: um aviso do chezmoi entraria no caminho
+	local ok, path = run("sh", "-c", 'chezmoi source-path "$1" 2>/dev/null', "sh", target)
 	if not ok then
 		die("chezmoi does not manage " .. target)
 	end
 	-- Edição pendente, na fonte ou em ~, iria junto no apply ou se perderia nele
 	if not run("chezmoi", "verify", target) then
-		die(target .. " differs from the chezmoi source: run chezmoi diff and settle it first")
+		die(target:match("[^/]+$") .. " differs from the chezmoi source: run chezmoi diff and settle it first")
 	end
 	local before = read(path)
 	return { target = target, path = path, before = before, lines = lines_of(before) }
@@ -379,13 +382,17 @@ end
 
 ---@param sources Source[] na ordem de aplicar
 local function commit(sources)
-	local after, before = {}, {}
+	local after, before, changed = {}, {}, false
 	for i, source in ipairs(sources) do
 		after[i], before[i] = table.concat(source.lines, "\n") .. "\n", source.before
+		changed = changed or after[i] ~= before[i]
 		local chunk, err = load(after[i], "=" .. source.target, "t")
 		if not chunk then
 			die("the edit would break the config, nothing changed: " .. tostring(err))
 		end
+	end
+	if not changed then
+		return
 	end
 	-- um erro de antes pareceria desta edição, e nem desfazê-la o tiraria
 	local errors = config_errors()
@@ -437,7 +444,8 @@ end
 ---@param url string
 ---@param class string
 ---@param keys string
-local function add(name, url, class, keys)
+---@param old_class string? a janela de antes, quando a URL do webapp mudou
+local function add(name, url, class, keys, old_class)
 	-- as duas formas da convenção do keybinds.lua para abrir apps
 	local alt, letter = keys:upper():match("^%s*SUPER%s*%+%s*SHIFT%s*%+(%s*ALT%s*%+)%s*(%a)%s*$")
 	letter = letter or keys:upper():match("^%s*SUPER%s*%+%s*SHIFT%s*%+%s*(%a)%s*$")
@@ -454,6 +462,11 @@ local function add(name, url, class, keys)
 	local key = app_key(name, class)
 	-- webapp que já está lá, pela janela: fica com o nome que tem
 	local app = find(apps, literal(class))
+	local moved = old_class and find(apps, literal(old_class))
+	if app and moved then
+		die("another web app with a shortcut already opens that site")
+	end
+	app = app or moved
 	if app then
 		key = key_of(app)
 	else
@@ -551,14 +564,14 @@ end
 local command = arg[1]
 if command == "--list" and #arg == 1 then
 	list()
-elseif command == "--add" and #arg == 5 then
-	add(arg[2], arg[3], arg[4], arg[5])
+elseif command == "--add" and (#arg == 5 or #arg == 6) then
+	add(arg[2], arg[3], arg[4], arg[5], arg[6])
 elseif command == "--remove" and #arg == 2 then
 	remove(arg[2])
 else
 	io.stderr:write(
 		"Usage: webapp-bind --list\n",
-		"       webapp-bind --add <name> <url> <window-class> <keys>\n",
+		"       webapp-bind --add <name> <url> <window-class> <keys> [old-window-class]\n",
 		"       webapp-bind --remove <name|window-class>\n"
 	)
 	os.exit(1)

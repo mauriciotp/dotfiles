@@ -2,8 +2,11 @@
 # Cria um webapp: um atalho no launcher (.desktop) que abre o site numa janela
 # própria do Google Chrome (webapp-launch). O ícone pode ser uma URL de imagem, um
 # arquivo ou o nome de um ícone do tema; sem ícone, usa o do navegador.
-# Uso: webapp-install [--bind <teclas>] <nome> <url> [ícone]
+# Uso: webapp-install [--bind <teclas>|--no-bind] [--replace <id>] <nome> <url> [ícone]
 #      --bind "SUPER + SHIFT + C" cria também o atalho no Hyprland (webapp-bind)
+#      --no-bind tira o atalho que o webapp tiver
+#      --replace webapp-notion edita esse webapp: outro nome ou outra URL, e o
+#      atalho vai junto
 #      webapp-install --class <url>   só mostra a classe da janela (para regras
 #                                     do Hyprland e o launch-or-focus)
 #   ex.: webapp-install WhatsApp web.whatsapp.com https://.../whatsapp.png
@@ -17,7 +20,7 @@ readonly APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 readonly ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
 
 usage() {
-	echo "Usage: webapp-install [--bind <keys>] <name> <url> [icon-url|icon-file|icon-name]" >&2
+	echo "Usage: webapp-install [--bind <keys>|--no-bind] [--replace <id>] <name> <url> [icon-url|icon-file|icon-name]" >&2
 	echo "       webapp-install --class <url>" >&2
 	exit 1
 }
@@ -49,7 +52,7 @@ window_class() {
 	host=${address%%/*}
 	path=${address:${#host}}
 	host=${host##*@}
-	host=${host%%:*}
+	[[ $host =~ ^(.*):[0-9]*$ ]] && host=${BASH_REMATCH[1]} # a porta; num [::1] só ela
 	printf 'chrome-%s_%s-Default\n' "${host,,}" "${path:-/}" | sed 's|/|_|g'
 }
 
@@ -58,27 +61,44 @@ slug() {
 	printf '%s\n' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/[^[:alnum:]]\+/-/g; s/^-//; s/-$//'
 }
 
-# Ícone: URL baixada, arquivo copiado ou nome do tema usado como está
-icon_for() {
-	local ref=$1 name=$2 file
-	if [[ -z $ref ]]; then
-		echo google-chrome
-	elif [[ $ref =~ ^https?:// ]]; then
-		mkdir -p "$ICON_DIR"
-		file="$ICON_DIR/$name.png"
-		curl -fsSL --max-time 10 -o "$file" "$ref" && [[ $(file -b --mime-type "$file") == image/* ]] || {
-			rm -f "$file"
-			echo "webapp-install: could not download an image from $ref" >&2
-			exit 1
-		}
-		echo "$name"
-	elif [[ -f $ref ]]; then
-		mkdir -p "$ICON_DIR"
-		cp "$ref" "$ICON_DIR/$name.${ref##*.}"
-		echo "$name"
-	else
-		echo "$ref"
-	fi
+# field <arquivo> <chave>: o valor no .desktop
+field() {
+	sed -n "s/^$2=//p" "$1" | head -n 1
+}
+
+# O endereço que um .desktop abre, para comparar: sem aspas nem a barra final
+opens() {
+	field "$1" Exec | sed 's/.*webapp-launch //; s/"//g; s|/$||'
+}
+
+# users_of <chave> <valor>: quantos webapps e TUIs têm esse valor
+users_of() {
+	find "$APPS_DIR" -maxdepth 1 \( -name 'webapp-*.desktop' -o -name 'tui-*.desktop' \) \
+		-exec cat {} + 2>/dev/null | grep -cxF "$1=$2" || true
+}
+
+# Os arquivos de um ícone (webapp-x.png, mas não o webapp-x.1a2b3c4d.png)
+icon_files() {
+	find "$ICON_DIR" -maxdepth 1 -name "$1.*" ! -name "$1.*.*" 2>/dev/null || true
+}
+
+# Apaga um ícone baixado que nenhum webapp ou TUI usa mais
+drop_icon() {
+	[[ $1 =~ ^(webapp|tui)- ]] && (($(users_of Icon "$1") == 0)) || return 0
+	icon_files "$1" | while read -r file; do rm -f -- "$file"; done
+}
+
+# Renomear um webapp: o launcher de antes, com o mesmo endereço, sai, e o ícone
+# dele também, se ninguém mais usa
+drop_renamed() {
+	local desktop=$1 other icon
+	for other in "$APPS_DIR"/webapp-*.desktop; do
+		[[ $other != "$desktop" && $(opens "$other") == "$(opens "$desktop")" ]] || continue
+		icon=$(field "$other" Icon)
+		rm -f -- "$other"
+		drop_icon "$icon"
+		echo "Replaced $(basename "$other")"
+	done
 }
 
 main() {
@@ -87,33 +107,94 @@ main() {
 		window_class "$(normalize_url "$2")"
 		exit 0
 	fi
-	local keys=""
-	if [[ ${1:-} == --bind ]]; then
-		(($# >= 2)) || usage
-		keys=$2
-		shift 2
-	fi
+	local keys="" no_bind=0 old="" old_class="" old_icon=""
+	while [[ ${1:-} == --* ]]; do
+		case $1 in
+		--bind)
+			(($# >= 2)) || usage
+			keys=$2
+			shift 2
+			;;
+		--no-bind)
+			no_bind=1
+			shift
+			;;
+		--replace)
+			[[ ${2:-} =~ ^webapp-[^/]+$ && -f $APPS_DIR/$2.desktop ]] || {
+				echo "webapp-install: there is no web app '${2:-}' to replace" >&2
+				exit 1
+			}
+			old="$APPS_DIR/$2.desktop"
+			shift 2
+			;;
+		*) usage ;;
+		esac
+	done
+	[[ -z $keys ]] || ((!no_bind)) || usage
 	(($# >= 2 && $# <= 3)) || usage
-	local name=$1 url icon slug_name desktop
+	local name=$1 url ref=${3:-google-chrome} class icon image="" slug_name desktop
 	[[ $name != */* && ! $name =~ [[:cntrl:]] && -n $(slug "$name") ]] || {
 		echo "webapp-install: the name needs a letter or number, and no '/': $name" >&2
 		exit 1
 	}
 	url=$(normalize_url "$2")
 	slug_name="webapp-$(slug "$name")"
-	icon=$(icon_for "${3:-}" "$slug_name")
+	class=$(window_class "$url")
 	desktop="$APPS_DIR/$slug_name.desktop"
-	# O atalho antes do .desktop: se ele falhar (tecla ocupada, dotfiles fora de
-	# sincronia), o webapp não fica criado pela metade
-	if [[ -n $keys ]]; then
-		"$HOME/.local/bin/webapp-bind" --add "$name" "$url" "$(window_class "$url")" "$keys"
+	# numa edição, qualquer outro com o nome; senão, só o de outro site (criar de
+	# novo atualiza)
+	if [[ -f $desktop && $desktop != "$old" && (-n $old || $(field "$desktop" StartupWMClass) != "$class") ]]; then
+		echo "webapp-install: you already have a web app named '$name': pick another name" >&2
+		exit 1
 	fi
 	# no Exec do .desktop, o % é código de campo: o da URL vai dobrado (%%). As
 	# aspas são para o & e o ; da URL, e dentro delas o $ precisa de contrabarra,
 	# que por sua vez é dobrada nos valores do arquivo
 	local exec_url=${url//%/%%}
 	exec_url=${exec_url//\$/\\\\\$}
-
+	# editar para o endereço de outro webapp apagaria o outro (drop_renamed)
+	if [[ -n $old && $(opens "$old") != "${exec_url%/}" ]]; then
+		local other
+		for other in "$APPS_DIR"/webapp-*.desktop; do
+			[[ $(opens "$other") != "${exec_url%/}" ]] || {
+				echo "webapp-install: '$(field "$other" Name)' already opens that address" >&2
+				exit 1
+			}
+		done
+	fi
+	[[ -z $old && -f $desktop ]] && old=$desktop
+	if [[ -n $old ]]; then
+		old_class=$(field "$old" StartupWMClass)
+		old_icon=$(field "$old" Icon)
+	fi
+	# Ícone: uma URL ou um arquivo viram PNG pelo webapp-icons; o resto é o nome
+	# de um ícone do tema. Só entra no lugar depois do atalho, que pode falhar
+	icon=$ref
+	if [[ $ref =~ ^https?:// || -f $ref ]]; then
+		image=$("$HOME/.local/bin/webapp-icons" --ref "$ref" | cut -f 2)
+		# o conteúdo entra no nome: o Noctalia guarda a imagem pelo caminho, e com
+		# o mesmo nome mostraria a antiga até reiniciar
+		icon="$slug_name.$(md5sum <"$image" | cut -c 1-8)"
+	fi
+	# O atalho antes do .desktop: se ele falhar (tecla ocupada, dotfiles fora de
+	# sincronia), o webapp não fica criado pela metade
+	# outro site: o atalho de antes muda para ele, ou sai (mas fica se outro
+	# webapp abre a mesma janela)
+	local moved=""
+	if [[ -n $old_class && $old_class != "$class" ]] && (($(users_of StartupWMClass "$old_class") == 1)); then
+		moved=$old_class
+	fi
+	if [[ -n $keys ]]; then
+		"$HOME/.local/bin/webapp-bind" --add "$name" "$url" "$class" "$keys" ${moved:+"$moved"}
+	elif [[ -n $moved ]]; then
+		"$HOME/.local/bin/webapp-bind" --remove "$moved"
+	elif ((no_bind)) && [[ -z $old_class || $old_class == "$class" ]]; then
+		"$HOME/.local/bin/webapp-bind" --remove "$class"
+	fi
+	if [[ -n $image ]]; then
+		mkdir -p "$ICON_DIR"
+		cp -- "$image" "$ICON_DIR/$icon.png"
+	fi
 	mkdir -p "$APPS_DIR"
 	cat >"$desktop" <<EOF
 [Desktop Entry]
@@ -125,12 +206,15 @@ Exec=$HOME/.local/bin/webapp-launch "$exec_url"
 Icon=$icon
 Terminal=false
 StartupNotify=true
-StartupWMClass=$(window_class "$url")
+StartupWMClass=$class
 Categories=Network;WebBrowser;
 EOF
+	[[ -z $old || $old == "$desktop" ]] || rm -f -- "$old"
+	[[ -z $old_icon ]] || drop_icon "$old_icon"
+	drop_renamed "$desktop"
 	gtk-update-icon-cache -q "${ICON_DIR%/256x256/apps}" 2>/dev/null || true
 	echo "Created $desktop"
-	echo "Window class: $(window_class "$url")"
+	echo "Window class: $class"
 }
 
 main "$@"

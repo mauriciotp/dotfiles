@@ -185,7 +185,7 @@ group_install() {
     check "Exec is quoted and escaped" "$(grep ^Exec= "${apps}/webapp-notion-calendar.desktop")" \
         "Exec=${BIN}/webapp-launch \"https://calendar.notion.so/a?x=1&y=%%20\\\\\$z\""
     check "desktop file is valid" "$(desktop-file-validate "${apps}/webapp-notion-calendar.desktop" 2>&1)" ""
-    check "icon copied" "$(file -b --mime-type "${XDG_DATA_HOME}/icons/hicolor/256x256/apps/webapp-notion-calendar.png")" image/png
+    check "icon copied" "$(file -b --mime-type "${XDG_DATA_HOME}"/icons/hicolor/256x256/apps/webapp-notion-calendar.*.png)" image/png
     check "bind created" "$(grep -c 'open_app("notion_calendar")' "${KEYBINDS}")" 1
     fails "taken key stops the install" "already in use" webapp-install --bind "SUPER + SHIFT + T" Other other.com "${icon}"
     check "and leaves no launcher" "$(ls "${apps}" | grep -c other)" 0
@@ -195,7 +195,7 @@ group_install() {
     fails "name with only symbols" "needs a letter" webapp-install '...' a.com
     check "local server with a port" "$(webapp-install --class localhost:3000)" "chrome-localhost__-Default"
     check "webapp-remove --list" "$(webapp-remove --list)" \
-        $'webapp-notion-calendar\tNotion Calendar\t'"${XDG_DATA_HOME}/icons/hicolor/256x256/apps/webapp-notion-calendar.png"$'\tchrome-calendar.notion.so__a-Default'
+        $'webapp-notion-calendar\tNotion Calendar\t'"$(echo "${XDG_DATA_HOME}"/icons/hicolor/256x256/apps/webapp-notion-calendar.*.png)"$'\tchrome-calendar.notion.so__a-Default\thttps://calendar.notion.so/a?x=1&y=%20$z'
     echo 'open_app("youtube")' >"${HOME}/fake/broken"
     fails "an error from before is not ours" "already has an error" webapp-remove "Notion Calendar"
     rm "${HOME}/fake/broken"
@@ -211,6 +211,92 @@ group_install() {
     echo "-- pendente" >>"${KEYBINDS}"
     check "without a shortcut, the dotfiles don't matter" "$(webapp-remove Plain)" "Removed webapp-plain"
     fails "unknown name" "no web app or TUI" webapp-remove Nada
+}
+
+# recriar, renomear e falhar no meio
+group_reinstall() {
+    local apps="${XDG_DATA_HOME}/applications" icons="${XDG_DATA_HOME}/icons/hicolor/256x256/apps" sum
+    magick -size 64x64 xc:red "${HOME}/red.png"
+    magick -size 64x64 xc:blue "${HOME}/blue.png"
+    echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><circle cx="4" cy="4" r="4" fill="#08f"/></svg>' >"${HOME}/dot.svg"
+    webapp-install Notes notes.com "${HOME}/red.png" >/dev/null
+    sum=$(md5sum <"$(echo "${icons}"/webapp-notes.*)")
+    fails "taken key on a reinstall" "already in use" webapp-install --bind "SUPER + SHIFT + T" Notes notes.com "${HOME}/blue.png"
+    check "keeps the old icon" "$(md5sum <"$(echo "${icons}"/webapp-notes.*)")" "${sum}"
+    fails "taken key on a new one" "already in use" webapp-install --bind "SUPER + SHIFT + T" Other other.com "${HOME}/blue.png"
+    check "leaves no icon behind" "$(ls "${icons}" | sed "s/\.[0-9a-f]\{8\}\././")" webapp-notes.png
+    fails "same name, another site" "already have a web app named" webapp-install Notes another.com "${HOME}/blue.png"
+    check "the first one is untouched" "$(grep -c 'https://notes.com' "${apps}/webapp-notes.desktop"):$(md5sum <"$(echo "${icons}"/webapp-notes.*)")" "1:${sum}"
+    webapp-install Notes notes.com "${HOME}/dot.svg" >/dev/null
+    check "an SVG becomes a PNG, one file only" "$(cd "${icons}" && file -b --mime-type -- *)" image/png
+    webapp-install "My Notes" notes.com "$(basename "${icons}"/webapp-notes.* .png)" >/dev/null
+    check "renaming replaces the launcher" "$(ls "${apps}")" webapp-my-notes.desktop
+    check "and keeps the icon it uses" "$(ls "${icons}" | sed "s/\.[0-9a-f]\{8\}\././")" webapp-notes.png
+    webapp-remove "My Notes" >/dev/null
+    check "removing takes the icon with another name" "$(ls "${icons}")" ""
+    webapp-install "Tab A" "notes.com/?tab=a" >/dev/null
+    webapp-install "Tab B" "notes.com/?tab=b" >/dev/null
+    check "two addresses of one site can coexist" "$(ls "${apps}" | wc -l)" 2
+    webapp-install Paint paint.com "${HOME}/red.png" >/dev/null
+    sum=$(ls "${icons}")
+    webapp-install Paint paint.com "${HOME}/blue.png" >/dev/null
+    check "another icon gets another file name" "$([[ $(ls "${icons}") != "${sum}" ]] && ls "${icons}" | wc -l)" 1
+    check "IPv6 class" "$(webapp-install --class 'http://[::1]:8080/x')" "chrome-[::1]__x-Default"
+}
+
+# editar: --replace e --no-bind
+group_edit() {
+    local apps="${XDG_DATA_HOME}/applications" icons="${XDG_DATA_HOME}/icons/hicolor/256x256/apps" keys="SUPER + SHIFT + C"
+    magick -size 64x64 xc:red "${HOME}/red.png"
+    webapp-install --bind "${keys}" Notes notes.com "${HOME}/red.png" >/dev/null
+    webapp-install Other other.com >/dev/null
+    webapp-install --bind "${keys}" --replace webapp-notes "My Notes" app.notes.com "$(echo "${icons}"/webapp-notes.*)" >/dev/null
+    check "another name and site: one launcher" "$(cd "${apps}" && echo webapp-*)" "webapp-my-notes.desktop webapp-other.desktop"
+    check "one icon" "$(ls "${icons}" | wc -l)" 1
+    check "the shortcut moved" "$(webapp-bind --list | grep -P '\tchrome-(app\.)?notes')" $'SUPER+SHIFT+C\tApps: My Notes (web app)\tchrome-app.notes.com__-Default'
+    check "the old window is gone" "$(grep -c 'chrome-notes.com' "${VARIABLES}")" 0
+    fails "a name in use" "already have a web app named" webapp-install --replace webapp-my-notes Other app.notes.com
+    fails "the address of another web app" "already opens that address" webapp-install --replace webapp-my-notes "My Notes" other.com/
+    check "and the other one stays" "$(ls "${apps}" | grep -c other)" 1
+    fails "nothing to replace" "no web app" webapp-install --replace webapp-nope Nope nope.com
+    webapp-install --no-bind --replace webapp-my-notes "My Notes" app.notes.com >/dev/null
+    check "--no-bind removes the shortcut" "$(grep -c 'notes.com' "${VARIABLES}"):$(webapp-bind --list | grep -c "My Notes")" 0:0
+    check "and keeps the web app" "$(ls "${apps}" | wc -l)" 2
+}
+
+# o ambiente em volta: avisos no stderr e locale C
+group_environment() {
+    local real
+    real=$(command -v chezmoi)
+    printf '#!/bin/bash\necho "chezmoi: warning: config file template has changed" >&2\nexec %s "$@"\n' "${real}" >"${HOME}/fake/chezmoi"
+    chmod +x "${HOME}/fake/chezmoi"
+    LC_ALL=C webapp-bind --add "Ação" https://acao.com chrome-acao.com__-Default "SUPER + SHIFT + C" >/dev/null
+    check "chezmoi warnings and the C locale" "$(grep -c '^		acao = {' "${VARIABLES}")" 1
+    cat >>"${HOME}/fake/hyprctl" <<<'[[ $1 == reload ]] && echo x >>"$HOME/reloads"'
+    webapp-bind --add "Ação" https://acao.com chrome-acao.com__-Default "SUPER + SHIFT + C" >/dev/null
+    check "no change, no reload" "$(cat "${HOME}/reloads" 2>/dev/null)" ""
+}
+
+# um servidor que manda um byte por segundo não passa do prazo
+group_slow() {
+    local port server start
+    cat >"${HOME}/slow.py" <<'EOF'
+import socket, threading, time
+s = socket.create_server(("127.0.0.1", 0)); print(s.getsockname()[1], flush=True)
+def drip(c):
+    try:
+        c.recv(999); c.sendall(b"HTTP/1.0 200 OK\r\n\r\n")
+        while True: c.sendall(b" "); time.sleep(1)
+    except OSError: pass
+while True: threading.Thread(target=drip, args=(s.accept()[0],), daemon=True).start()
+EOF
+    python3 "${HOME}/slow.py" >"${HOME}/port" &
+    server=$!
+    until port=$(grep . "${HOME}/port"); do sleep 0.1; done
+    start=${SECONDS}
+    WEBAPP_ICONS_DEADLINE=2 timeout 10 webapp-icons "http://127.0.0.1:${port}" >/dev/null
+    check "a dripping site respects the deadline" "$?:$((SECONDS - start <= 4))" 0:1
+    kill "${server}"
 }
 
 group_icons() {
@@ -254,12 +340,12 @@ EOF
 
 main() {
     local group pids=() fails
-    for group in bind bind_text bind_width bind_errors remove install icons; do
+    for group in bind bind_text bind_width bind_errors remove install reinstall edit environment slow icons; do
         (setup "${group}" && "group_${group}") >"${WORK}/${group}.log" 2>&1 &
         pids+=("$!")
     done
     wait "${pids[@]}"
-    for group in bind bind_text bind_width bind_errors remove install icons; do
+    for group in bind bind_text bind_width bind_errors remove install reinstall edit environment slow icons; do
         echo "${group}"
         cat "${WORK}/${group}.log"
     done

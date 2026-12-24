@@ -40,7 +40,7 @@ USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Ge
 FETCH_TIMEOUT = 5  # por conexão
 # o que um site fora do ar, torto ou uma imagem ruim pode levantar
 FAILURES = (OSError, ValueError, http.client.HTTPException, subprocess.SubprocessError)
-DEADLINE = 12  # do total: site lento não segura os ícones que já chegaram
+DEADLINE = float(os.environ.get("WEBAPP_ICONS_DEADLINE", 12))  # do total: site lento não segura os ícones que já chegaram
 MAX_BYTES = 3 * 1024 * 1024
 MAX_ICONS = 12
 ICON_PX = 256
@@ -137,7 +137,7 @@ def site_name(page, manifest):
     )
     for name in named:
         name = " ".join(name.split()) if isinstance(name, str) else ""
-        if 0 < len(name) <= 30:
+        if 0 < len(name) <= 30 and "\ufffd" not in name:
             return name.replace("/", " ")
     return ""
 
@@ -341,7 +341,12 @@ def search_site(url, name):
         search.dashboard(candidate)
     if is_public(host):
         search.add(GOOGLE.format(urllib.parse.quote(host)), "Google")
-    page, manifest, base = read_site(url)
+    # numa thread, com prazo: o FETCH_TIMEOUT é por leitura, e um site que manda
+    # um byte por vez nunca o atinge
+    try:
+        page, manifest, base = search.pool.submit(read_site, url).result(DEADLINE * 2 / 3)
+    except TimeoutError:
+        page, manifest, base = Page(), {}, url
     for icon in page.icons:
         try:
             search.add(urllib.parse.urljoin(base, icon), "site")

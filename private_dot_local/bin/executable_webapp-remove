@@ -5,8 +5,8 @@
 # Uso: webapp-remove [nome]
 #      webapp-remove <id>     o nome do .desktop (webapp-notion): só esse, e não
 #                             um TUI de mesmo nome
-#      webapp-remove --list   os webapps, com TAB: id, nome, ícone e classe, para
-#                             o plugin do Noctalia (mauriciotp/webapps)
+#      webapp-remove --list   os webapps, com TAB: id, nome, ícone, classe e URL,
+#                             para o plugin do Noctalia (mauriciotp/webapps)
 # O atalho sai primeiro, pelo webapp-bind, que edita os dotfiles: se ele falhar,
 # o webapp continua inteiro. O login e os dados do site ficam no Chrome.
 set -euo pipefail
@@ -23,24 +23,52 @@ field() {
 	sed -n "s/^$2=//p" "$1" | head -n 1 | sed 's/\\\\/\\/g'
 }
 
+# A URL que o .desktop abre, sem os escapes do Exec (webapp-install)
+url_of() {
+	field "$1" Exec | sed 's/.*webapp-launch //; s/"//g; s/\\\$/$/g; s/%%/%/g'
+}
+
+# users_of <chave> <valor>: quantos webapps e TUIs têm esse valor
+users_of() {
+	find "$APPS_DIR" -maxdepth 1 \( -name 'webapp-*.desktop' -o -name 'tui-*.desktop' \) \
+		-exec cat {} + 2>/dev/null | grep -cxF "$1=$2" || true
+}
+
+# Os arquivos de um ícone (webapp-x.png, mas não o webapp-x.1a2b3c4d.png)
+icon_files() {
+	find "$ICON_DIR" -maxdepth 1 -name "$1.*" ! -name "$1.*.*" 2>/dev/null || true
+}
+
+# Apaga um ícone baixado que nenhum webapp ou TUI usa mais
+drop_icon() {
+	[[ $1 =~ ^(webapp|tui)- ]] && (($(users_of Icon "$1") == 0)) || return 0
+	icon_files "$1" | while read -r file; do rm -f -- "$file"; done
+}
+
 list_webapps() {
 	local file id icon path
 	for file in "$APPS_DIR"/webapp-*.desktop; do
 		id=$(basename "$file" .desktop)
 		icon=$(field "$file" Icon)
 		# o arquivo, se foi baixado; senão, o nome de um ícone do tema
-		for path in "$ICON_DIR/$icon".*; do icon=$path; done
-		printf '%s\t%s\t%s\t%s\n' "$id" "$(field "$file" Name)" "$icon" "$(field "$file" StartupWMClass)"
+		path=$(icon_files "$icon" | head -n 1)
+		icon=${path:-$icon}
+		printf '%s\t%s\t%s\t%s\t%s\n' "$id" "$(field "$file" Name)" "$icon" \
+			"$(field "$file" StartupWMClass)" "$(url_of "$file")"
 	done
 }
 
 remove() {
-	local id=$1 class
+	local id=$1 class icon
 	class=$(field "$APPS_DIR/$id.desktop" StartupWMClass)
-	if [[ $id == webapp-* && -n $class ]]; then
+	icon=$(field "$APPS_DIR/$id.desktop" Icon)
+	# o atalho é da janela: fica se outro webapp abre a mesma (dois endereços do
+	# mesmo site)
+	if [[ $id == webapp-* && -n $class ]] && (($(users_of StartupWMClass "$class") == 1)); then
 		"$HOME/.local/bin/webapp-bind" --remove "$class"
 	fi
-	rm -f -- "$APPS_DIR/$id.desktop" "$ICON_DIR/$id".*
+	rm -f -- "$APPS_DIR/$id.desktop"
+	drop_icon "$icon"
 	echo "Removed $id"
 }
 
