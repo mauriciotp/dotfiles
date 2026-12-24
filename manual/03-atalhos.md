@@ -16,7 +16,8 @@ A lista completa está sempre a um **SUPER+F1** de distância, porque ela é ger
 | SUPER+SHIFT+B / F / N | navegador (sempre janela nova) / arquivos (Luciole) / Neovim |
 | SUPER+S / M | especiais: scratchpad / Spotify (veja [Workspaces](04-workspaces-e-monitores.md)); SUPER+ALT+S manda a janela para o scratchpad, SUPER+SHIFT+S a tira do especial |
 | SUPER+SHIFT+D / O | Discord / Obsidian (abre ou vai até a janela) |
-| SUPER+SHIFT+I / M / X / T / Y | Instagram / WhatsApp / X / Telegram / YouTube, como webapps do Chrome (abre ou vai até a janela). Outro webapp com atalho: `webapp-install --class <url>` dá a classe para o `apps` do `variables.lua` |
+| SUPER+SHIFT+I / M / X / T / Y | Instagram / WhatsApp / X / Telegram / YouTube, como webapps do Chrome (abre ou vai até a janela). Outro webapp com atalho: SUPER+CTRL+U |
+| SUPER+CTRL+U | **criar um webapp**: painel do plugin local `mauriciotp/webapps`. Digite a URL: ele busca os ícones e o nome do site e sugere uma tecla livre; troque o que quiser e Ctrl+Enter cria. O ícone também pode vir de uma URL, de um arquivo ou de um nome do [dashboardicons.com](https://dashboardicons.com). As teclas apagadas já têm dono (o nome aparece ao passar o mouse). O atalho é escrito na fonte do chezmoi (`variables.lua` e `keybinds.lua`) e aplicado; o commit fica para você |
 | CTRL+SHIFT+Escape | especial do btop |
 | SUPER+\` (crase) | console do Claude (meia tela, logo abaixo da barra) |
 | SUPER+SHIFT+G, SUPER+SHIFT+ALT+G | Steam (também sai do gamescope), Heroic |

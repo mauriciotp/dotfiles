@@ -23,6 +23,7 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
 ├── system/noctalia-greeter/greeter.toml   tela de login (greetd); não vai para ~, instala com sudo (manual/06-bloqueio-e-login.md)
 ├── system/wayland-sessions/hyprland-uwsm-quiet.desktop   sessão do greeter com a saída do uwsm no journal; idem
 ├── tests/hypr-jogos.sh          testes dos jogos e launchers num Hyprland aninhado; não vai para ~
+├── tests/webapps.sh             testes dos scripts de webapps (webapp-install, -bind, -icons, -remove) num HOME temporário; idem
 ├── ES-DE/custom_systems/        ~/ES-DE: sistemas e regras de emulador do ES-DE (Switch, Switch 2)
 ├── ES-DE/theme-extras/          ~/ES-DE: logo, arte e metadados que faltam no tema Linear (Switch 2)
 ├── dot_gitconfig                ~/.gitconfig (e-mail noreply, credenciais via gh, commits assinados por SSH, ajustes do Omarchy)
@@ -85,7 +86,8 @@ No chezmoi, o nome de cada arquivo no repositório diz onde ele vai parar: `dot_
             ├── themes/          plugin próprio: seletor de temas (painel e /theme no launcher) e carrossel de papéis de parede
             ├── keybinds/        plugin próprio: cola dos atalhos do Hyprland num painel (SUPER+F1)
             ├── indicators/      plugin próprio: não perturbe, night light e caffeine na barra, só enquanto ligados (como no Omarchy)
-            └── reminders/       plugin próprio: lembretes (painel no SUPER+CTRL+R e indicador na barra), pelo script timer
+            ├── reminders/       plugin próprio: lembretes (painel no SUPER+CTRL+R e indicador na barra), pelo script timer
+            └── webapps/         plugin próprio: cria webapps, com a escolha do ícone e do atalho (SUPER+CTRL+U), pelos scripts webapp-*
 ```
 
 **zsh por assunto** (`dot_config/zsh/conf.d/`): `options`, `history`, `completion`, `vi-mode`, `tools` (starship, zoxide, fzf, mise, bat como `man`), `aliases` e `plugins` (autosuggestions e syntax-highlighting, sempre por último). O `.zshrc` carrega todos em ordem.

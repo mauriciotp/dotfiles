@@ -150,7 +150,7 @@ directory = "~/Pictures/Wallpapers"
 # "noctalia msg plugins enable"; o "enabled" aqui é para eles voltarem sozinhos
 # numa instalação nova
 [plugins]
-enabled = ["noctalia/screen_recorder", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "thepunkoff/pomodoro", "mauriciotp/indicators"]
+enabled = ["noctalia/screen_recorder", "yuuto/arch-updater", "ayagmar/headroom", "mauriciotp/themes", "mauriciotp/keybinds", "mauriciotp/reminders", "thepunkoff/pomodoro", "mauriciotp/indicators", "mauriciotp/webapps"]
 
 # Plugin Screen Recorder (oficial): grava a tela pelo gpu-screen-recorder (NVENC)
 # e mantém um replay buffer. Atalhos SUPER+CTRL+V (hypr/hyprland/keybinds.lua).

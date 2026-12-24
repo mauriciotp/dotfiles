@@ -79,6 +79,9 @@ if F.cmd_present("google-chrome-stable") then
 	bind("SUPER + SHIFT + T", "Apps: Telegram (web app)", open_app("telegram"))
 	bind("SUPER + SHIFT + Y", "Apps: YouTube (web app)", open_app("youtube"))
 end
+-- painel do plugin mauriciotp/webapps, com U de URL: cria um webapp, com o ícone
+-- e o atalho. Os atalhos que ele cria entram no bloco acima (webapp-bind)
+bind("SUPER + CTRL + U", "Apps: new web app", ipc("panel-toggle mauriciotp/webapps:create"))
 -- painel do plugin mauriciotp/keybinds (~/.local/share/noctalia/plugins/keybinds):
 -- abre na hora e segue o tema. A versão no terminal continua: keybinds
 bind({ "SUPER + F1", "SUPER + slash" }, "Apps: keybinds cheatsheet", ipc("panel-toggle mauriciotp/keybinds:cheatsheet"))
