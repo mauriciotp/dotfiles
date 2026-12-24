@@ -6,7 +6,7 @@
 -- nome e sugere uma tecla livre. Tudo pode ser trocado antes de criar. O que
 -- você mexeu (nome, ícone, tecla) nenhuma busca muda mais.
 --
--- Ctrl+Enter ou Enter no nome cria; Esc fecha (o host) e guarda o rascunho.
+-- Ctrl+Enter ou Enter no nome cria; Esc fecha (o host), e fechar limpa tudo.
 -- Quem cria é o webapp-install --bind; se der erro, o painel fica aberto com a
 -- mensagem, e nada foi criado.
 
@@ -58,7 +58,6 @@ local dueAt: number? = nil -- quando a busca pendente sai (ms)
 local problem, iconProblem = "", ""
 local taken = {} -- teclas → descrição
 local webapps = {} -- os que já têm atalho: classe da janela → { layer, letter, name }
-local isOpen = false
 -- Resposta de uma busca que já não é a última é descartada
 local generation = 0
 -- e a de um ícone pedido antes de o formulário ser limpo, também
@@ -315,22 +314,28 @@ create = function()
     table.insert(argv, arg)
   end
   creating = true
+  local mine = session
   local started = noctalia.runAsync(argv, function(res)
     creating = false
     if res.exitCode ~= 0 then
-      problem = errorOf(res)
+      local reason = errorOf(res)
       noctalia.log(`webapp-install failed: {res.stderr}`)
-      -- fechado no meio: o erro não teria onde aparecer
-      if not isOpen then
-        noctalia.notifyError(`Could not create {name}`, problem)
+      -- fechado (e limpo) no meio: o erro já não é do que está no painel
+      if mine == session then
+        problem = reason
+      else
+        noctalia.notifyError(`Could not create {name}`, reason)
       end
       loadShortcuts()
       render()
       return
     end
-    reset()
+    -- fechado e reaberto no meio: o painel já é de outro webapp, e continua
+    if mine == session then
+      panel.close()
+    end
+    loadShortcuts()
     render()
-    panel.close()
     noctalia.notify(`{name} is ready`, if keys == "" then "Open it from the launcher." else `Open it with {keys}.`, {
       actions = { { id = "open", label = "Open" } },
       onAction = "onCreatedAction",
@@ -682,19 +687,15 @@ render = function()
 end
 
 function onOpen(_context)
-  isOpen = true
-  problem = ""
-  -- o rascunho de antes continua; os campos nascem com ele, e a URL
-  -- selecionada, para digitar outra por cima
-  if dueAt then
-    panel.setNeedsFrameTick(true)
-  end
   render()
   loadShortcuts()
 end
 
+-- Cada abertura começa do zero. Limpa ao fechar, e não ao abrir, para a busca
+-- em curso ser descartada e o painel já nascer vazio, sem mostrar o de antes
 function onClose()
-  isOpen = false
+  reset()
+  render()
 end
 
 reset()
