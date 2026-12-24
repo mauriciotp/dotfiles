@@ -33,6 +33,12 @@ local SLOTS = 10
 -- (hyprland/games/placement.lua)
 W.GAMES_SLOT = 10
 
+-- A tela em pé: no scrolling, a fita dela rola para baixo, com cada janela na
+-- largura toda e duas empilhadas (como o niri-stack-to-n faz no niri). O
+-- Hyprland 0.57 só aceita a direção por workspace (layout_opts), não o
+-- column_width, que continua o mesmo do general.lua, agora na altura
+W.SCROLL_DOWN_SCREEN = "vertical"
+
 ---@class WorkspaceBlock
 ---@field key string a chave da tela em variables.lua (screens), ou o nome da conexão
 ---@field base integer o id antes do primeiro (0, 10, 20...)
@@ -79,6 +85,8 @@ for i, screen in ipairs(configured) do
 			-- os primeiros existem sempre, mesmo vazios, e por isso aparecem
 			-- na barra (Omarchy, ml4w, KoolDots: 1–5; jinra, por regra)
 			persistent = slot <= vars.persistent_workspaces or nil,
+			-- só vale quando o workspace está em scrolling (utils/layouts.lua)
+			layout_opts = screen.key == W.SCROLL_DOWN_SCREEN and { direction = "down" } or nil,
 		})
 	end
 end
@@ -166,6 +174,15 @@ local function block_of(id, list)
 		end
 	end
 	return found
+end
+
+--- Se o scrolling do id rola para baixo (o bloco da tela em pé). Usado pelo
+--- utils/layouts.lua para medir a fita no eixo certo
+---@param id integer
+---@return boolean
+function W.scrolls_down(id)
+	local block = block_of(id, W.blocks())
+	return block ~= nil and block.key == W.SCROLL_DOWN_SCREEN
 end
 
 --- Tela dona de um id, ou nil se o bloco é de uma tela desligada

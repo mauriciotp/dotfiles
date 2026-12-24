@@ -191,15 +191,25 @@ function L.split(dwindle_msg, scrolling_msg)
 	end
 end
 
--- Posição (x) de cada janela antes de ir para tela cheia ou maximizada no
--- scrolling, pelo endereço
+-- Posição de cada janela no eixo da fita (x, ou y na tela em pé) antes de ir
+-- para tela cheia ou maximizada no scrolling, pelo endereço
 local before_fullscreen = {} ---@type table<string, number>
+
+--- Posição da janela no eixo em que a fita anda: o y no vertical, onde ela rola
+--- para baixo (W.scrolls_down), o x nas outras telas
+---@param w HL.Window
+---@param down boolean
+---@return number
+local function tape_pos(w, down)
+	return down and w.at.y or w.at.x
+end
 
 --- Tela cheia ou maximizar (SUPER+F, SUPER+ALT+F) que devolve a fita do
 --- scrolling ao lugar. Ao maximizar a coluna da direita, a fita anda até ela;
 --- ao voltar, ficava ali: a coluna em foco na borda esquerda e a da esquerda
---- fora da tela. Por isso guarda o x da janela ao entrar e, ao sair, move a fita
---- (layoutmsg move) até a janela voltar ao mesmo x. No dwindle, só alterna.
+--- fora da tela. Por isso guarda a posição da janela ao entrar e, ao sair, move
+--- a fita (layoutmsg move) até a janela voltar ao mesmo lugar. No vertical, a
+--- fita rola para baixo e a conta é no y. No dwindle, só alterna.
 ---@param mode string "fullscreen" ou "maximized"
 ---@return function
 function L.fullscreen(mode)
@@ -208,12 +218,13 @@ function L.fullscreen(mode)
 		local ws = F.focused_workspace()
 		local scrolling = w and not w.floating and ws and ws.tiled_layout == "scrolling"
 		local entering = w and (w.fullscreen or 0) == 0
+		local down = scrolling and ws and W.scrolls_down(ws.id) or false
 		if w and scrolling and entering then
-			before_fullscreen[w.address] = w.at.x
+			before_fullscreen[w.address] = tape_pos(w, down)
 		end
 		hl.dispatch(hl.dsp.window.fullscreen({ mode = mode, action = "toggle" }))
-		local x = w and before_fullscreen[w.address]
-		if not w or not scrolling or entering or not x then
+		local pos = w and before_fullscreen[w.address]
+		if not w or not scrolling or entering or not pos then
 			return
 		end
 		local address = w.address
@@ -225,12 +236,13 @@ function L.fullscreen(mode)
 			if not now or now.address ~= address or (now.fullscreen or 0) ~= 0 then
 				return
 			end
-			local dx = math.floor(x - now.at.x + 0.5)
-			if dx ~= 0 then
+			-- o move anda no eixo da fita: com ela para baixo, é o y
+			local delta = math.floor(pos - tape_pos(now, down) + 0.5)
+			if delta ~= 0 then
 				-- o move também passa o foco para outra coluna (na última, para a
 				-- penúltima): o foco volta à janela, que já está toda à vista, e
 				-- a fita não anda de novo
-				hl.dispatch(hl.dsp.layout("move " .. (dx > 0 and "+" or "") .. dx))
+				hl.dispatch(hl.dsp.layout("move " .. (delta > 0 and "+" or "") .. delta))
 				hl.dispatch(hl.dsp.focus({ window = F.selector(now) }))
 			end
 		end)
