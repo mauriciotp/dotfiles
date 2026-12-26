@@ -10,7 +10,7 @@
 #     monitors.lua, sem atalhos;
 #   - o estado dos workspaces vai para uma pasta temporária (F.runtime_file e
 #     XDG_STATE_HOME trocados), e não para os arquivos da sessão real;
-#   - as telas são headless com os nomes do variables.lua (DP-2, DP-3,
+#   - as telas são headless com os nomes do variables.lua (DP-1, DP-3,
 #     HDMI-A-1), e as janelas de teste são do Ghostty, com classes inventadas
 #     (o Ghostty exige ponto na classe; por isso os launchers de teste,
 #     com.teste.launcher e com.teste.gamelauncher, entram no catálogo só aqui).
@@ -103,7 +103,7 @@ EOF
     [[ -z ${errors//[[:space:]]/} ]] || die "Config errors in the test instance: ${errors}"
 
     # as três telas do variables.lua: QHD 1–10, vertical 11–20, TV 21–30
-    hc output create headless DP-2 >/dev/null
+    hc output create headless DP-1 >/dev/null
     hc output create headless DP-3 >/dev/null
     hc output create headless HDMI-A-1 >/dev/null
     sleep 1
@@ -177,7 +177,7 @@ focused_monitor() { hc monitors -j | jq -r '.[] | select(.focused) | .name'; }
 # O 10 de cada tela (blocos do variables.lua)
 games_ws_of() {
     case $1 in
-        DP-2) echo 10 ;;
+        DP-1) echo 10 ;;
         DP-3) echo 20 ;;
         HDMI-A-1) echo 30 ;;
         *) echo "?" ;;
@@ -199,7 +199,7 @@ check() {
 
 scenario_classes() {
     echo "Games by class (on the QHD, after a normal window had focus)"
-    focus_monitor DP-2
+    focus_monitor DP-1
     open com.teste.janela
     open com.teste.exe
     check "class game gets the rule tags" "$(tags_of com.teste.exe)" "game*,wine*"

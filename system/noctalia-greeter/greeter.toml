@@ -50,13 +50,13 @@ font_family = "Noto Sans"
 blur = 0.3
 tint = 0.45
 
-# O Sync grava um papel de parede por monitor ([appearance.wallpapers.DP-2] no
+# O Sync grava um papel de parede por monitor ([appearance.wallpapers.DP-1] no
 # sync.toml), e a entrada por monitor ignora o blur e o tint acima: sem repetir
 # aqui, o monitor ficava com o papel de parede nítido e a hora ilegível.
 # Cuidado: ela também precisa da entrada do mesmo monitor no sync.toml (é de lá
 # que vem o path). Sem essa, o greeter fica sem papel de parede, em vez de usar
 # o geral. Ela só existe depois de um wallpaper-set (manual/06-bloqueio-e-login.md)
-[appearance.wallpapers.DP-2]
+[appearance.wallpapers.DP-1]
 blur = 0.3
 tint = 0.45
 
@@ -72,7 +72,7 @@ date_font_size = 16
 [output]
 # só o monitor principal, o QHD: a TV (HDMI-A-1) fica desligada até o
 # tv-toggle, e o Full HD (DP-3) fica na vertical, ao lado
-name = "DP-2"
+name = "DP-1"
 # o modo do Hyprland (monitors.lua): evita uma troca de modo, com a tela
 # piscando, ao passar do greeter para a sessão
 width = 2560

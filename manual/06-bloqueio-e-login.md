@@ -4,7 +4,7 @@ A tela de bloqueio (Noctalia) e a tela de login (Noctalia Greeter), com a instal
 
 [← Índice](../README.md)
 
-**Tela de bloqueio** (SUPER+Escape, e sozinha aos 10 min): widgets do Noctalia, no bloco `[lockscreen_widgets]` do `noctalia/config.toml`, iguais no monitor principal (DP-2, com posições e tamanhos ×4/3, por ser QHD) e na TV, e rearranjados em retrato no vertical (DP-3). Inspiração: dois prints de outro setup.
+**Tela de bloqueio** (SUPER+Escape, e sozinha aos 10 min): widgets do Noctalia, no bloco `[lockscreen_widgets]` do `noctalia/config.toml`, iguais no monitor principal (DP-1, com posições e tamanhos ×4/3, por ser QHD) e na TV, e rearranjados em retrato no vertical (DP-3). Inspiração: dois prints de outro setup.
 
 - No meio, a hora empilhada (horas na cor de destaque, minutos claros), o único elemento grande.
 - Em cima, à esquerda, a data e o clima com previsão de 3 dias; à direita, suspender, reiniciar e desligar.
@@ -22,7 +22,7 @@ chezmoi apply ~/.config/noctalia/config.toml
 
 Para ver o resultado sem bloquear: `noctalia msg lockscreen-widgets-edit` mostra os widgets (atrás das janelas: use um workspace vazio) e `noctalia msg lockscreen-widgets-exit` fecha.
 
-**Tela de login** (Noctalia Greeter): a mesma família visual, com o login em destaque. Papel de parede e cores do tema atual pelo Sync do Noctalia, desfoque e véu como os da tela de bloqueio, energia no mesmo canto, teclado do Hyprland, só no DP-2. Config em `system/noctalia-greeter/greeter.toml`, comentada; instalação e manutenção [abaixo](#instalar-a-tela-de-login-noctalia-greeter). A foto vem do AccountsService (veja lá).
+**Tela de login** (Noctalia Greeter): a mesma família visual, com o login em destaque. Papel de parede e cores do tema atual pelo Sync do Noctalia, desfoque e véu como os da tela de bloqueio, energia no mesmo canto, teclado do Hyprland, só no DP-1. Config em `system/noctalia-greeter/greeter.toml`, comentada; instalação e manutenção [abaixo](#instalar-a-tela-de-login-noctalia-greeter). A foto vem do AccountsService (veja lá).
 
 ## Instalar a tela de login (Noctalia Greeter)
 
@@ -55,7 +55,7 @@ sudo systemctl enable greetd                     # liga no próximo boot (sem --
 reboot
 ```
 
-O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Como ele só copia quando o tema muda, faça a primeira cópia à mão, depois de entrar pelo greeter: `noctalia msg greeter-sync` (ou **Settings → Lock Screen → Sync Now**). Sem ela, o greeter fica com o visual padrão, sem o seu papel de parede. Antes dela, é preciso ter escolhido um papel de parede (`theme-set <tema>` ou `noctalia msg wallpaper-set <imagem>`): é o que cria a entrada do monitor no `sync.toml`, e sem a entrada o `[appearance.wallpapers.DP-2]` do `greeter.toml` deixa o greeter sem imagem (2026-12-17). Ao trocar de monitor principal, repita os dois comandos.
+O Auto-Sync já vem ligado no `noctalia/config.toml` (`[shell.greeter_sync]`): a cada troca de tema, o Noctalia copia papel de parede e cores para o greeter. Como ele só copia quando o tema muda, faça a primeira cópia à mão, depois de entrar pelo greeter: `noctalia msg greeter-sync` (ou **Settings → Lock Screen → Sync Now**). Sem ela, o greeter fica com o visual padrão, sem o seu papel de parede. Antes dela, é preciso ter escolhido um papel de parede (`theme-set <tema>` ou `noctalia msg wallpaper-set <imagem>`): é o que cria a entrada do monitor no `sync.toml`, e sem a entrada o `[appearance.wallpapers.DP-1]` do `greeter.toml` deixa o greeter sem imagem (2026-12-17). Ao trocar de monitor principal, repita os dois comandos.
 
 **Foto:** o greeter lê a foto do AccountsService (`sudo pacman -S accountsservice && sudo systemctl enable --now accounts-daemon`), que guarda uma cópia em `/var/lib/AccountsService/icons/<usuário>`. Escolher o avatar no Noctalia (clique nele no Control Center) atualiza essa cópia; um avatar escolhido antes de instalar o AccountsService não foi registrado e precisa ser escolhido de novo, ou registrado à mão:
 
@@ -76,7 +76,7 @@ NOCTALIA_GREETER_STATE_DIR=/tmp/greeter-teste GREETER_BIN=/usr/bin/noctalia-gree
   timeout 15 noctalia-greeter-compositor --
 ```
 
-O aviso "Login service is unavailable" é só da prévia (sem o greetd). A janela se chama `WL-1`: renomeie para ela as entradas `[appearance.wallpapers.DP-2]`.
+O aviso "Login service is unavailable" é só da prévia (sem o greetd). A janela se chama `WL-1`: renomeie para ela as entradas `[appearance.wallpapers.DP-1]`.
 
 **Sessão silenciosa:** o greetd abre a sessão no console do tty1. Com a sessão do pacote (`Hyprland (uwsm-managed)`), a saída do `uwsm start` ("Selected compositor ID: ...") aparece na tela entre o login e o Hyprland. A do repositório, `Hyprland (uwsm, quiet)`, é o mesmo comando com `systemd-cat` na frente, como o `login-session` do Omarchy: a saída vai para o journal (`journalctl --user -b -t hyprland-session`). O greeter lê as sessões de `/usr/local/share/wayland-sessions/` e de `/usr/share/wayland-sessions/`, então a do pacote continua no menu como reserva.
 
