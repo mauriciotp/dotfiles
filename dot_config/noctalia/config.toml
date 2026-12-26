@@ -294,7 +294,7 @@ mode = "dark"
 # cartões translúcidos com o mesmo fundo e raio do campo de senha, sempre com
 # as cores do tema (acompanham o papel de parede). Margem de 60 px das bordas.
 # Coordenadas lógicas de uma tela 1920×1080 (cx/cy é o centro do widget); na
-# DP-1 (2560×1440), as mesmas ×4/3; no DP-3 (vertical, 1080×1920), os mesmos
+# DP-3 (2560×1440), as mesmas ×4/3; no DP-2 (vertical, 1080×1920), os mesmos
 # widgets rearranjados em retrato. Ao bloquear, o Noctalia salva estes
 # widgets no ~/.local/state/noctalia/settings.toml, que tem prioridade: para
 # uma mudança daqui valer, apague a seção [lockscreen_widgets] de lá
@@ -302,30 +302,6 @@ mode = "dark"
 enabled        = true
 schema_version = 2
 widget_order   = [
-    "lock-hours@DP-1",
-    "lock-minutes@DP-1",
-    "lock-date@DP-1",
-    "lock-weather@DP-1",
-    "lock-suspend@DP-1",
-    "lock-reboot@DP-1",
-    "lock-poweroff@DP-1",
-    "lock-media@DP-1",
-    "lock-cpu@DP-1",
-    "lock-gpu@DP-1",
-    "lock-ram@DP-1",
-    "lockscreen-login-box@DP-1",
-    "lock-hours@HDMI-A-1",
-    "lock-minutes@HDMI-A-1",
-    "lock-date@HDMI-A-1",
-    "lock-weather@HDMI-A-1",
-    "lock-suspend@HDMI-A-1",
-    "lock-reboot@HDMI-A-1",
-    "lock-poweroff@HDMI-A-1",
-    "lock-media@HDMI-A-1",
-    "lock-cpu@HDMI-A-1",
-    "lock-gpu@HDMI-A-1",
-    "lock-ram@HDMI-A-1",
-    "lockscreen-login-box@HDMI-A-1",
     "lock-hours@DP-3",
     "lock-minutes@DP-3",
     "lock-date@DP-3",
@@ -338,35 +314,59 @@ widget_order   = [
     "lock-gpu@DP-3",
     "lock-ram@DP-3",
     "lockscreen-login-box@DP-3",
+    "lock-hours@HDMI-A-1",
+    "lock-minutes@HDMI-A-1",
+    "lock-date@HDMI-A-1",
+    "lock-weather@HDMI-A-1",
+    "lock-suspend@HDMI-A-1",
+    "lock-reboot@HDMI-A-1",
+    "lock-poweroff@HDMI-A-1",
+    "lock-media@HDMI-A-1",
+    "lock-cpu@HDMI-A-1",
+    "lock-gpu@HDMI-A-1",
+    "lock-ram@HDMI-A-1",
+    "lockscreen-login-box@HDMI-A-1",
+    "lock-hours@DP-2",
+    "lock-minutes@DP-2",
+    "lock-date@DP-2",
+    "lock-weather@DP-2",
+    "lock-suspend@DP-2",
+    "lock-reboot@DP-2",
+    "lock-poweroff@DP-2",
+    "lock-media@DP-2",
+    "lock-cpu@DP-2",
+    "lock-gpu@DP-2",
+    "lock-ram@DP-2",
+    "lockscreen-login-box@DP-2",
 ]
 
-    # ===== DP-1 (QHD, o principal) =====
+    # ===== DP-3 (QHD, o principal) =====
     # o layout de 1920×1080 com posições e tamanhos ×4/3 (margem de 80 px)
     # relógio empilhado no meio, o protagonista: horas na cor de destaque,
     # minutos claros. Tamanho e vão medidos no print de referência (dígitos de
     # ~149 px, ~58 px entre as linhas); a caixa é maior que o texto
-    [lockscreen_widgets.widget."lock-hours@DP-1"]
+    [lockscreen_widgets.widget."lock-hours@DP-3"]
     type       = "clock"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 1280.0
     cy         = 576.0
     box_width  = 586.7
     box_height = 392.0
-        [lockscreen_widgets.widget."lock-hours@DP-1".settings]
+        [lockscreen_widgets.widget."lock-hours@DP-3".settings]
         format      = "{:%H}"
         center_text = true
         color       = "primary"
         shadow      = false
         background  = false
 
-    [lockscreen_widgets.widget."lock-minutes@DP-1"]
+    [lockscreen_widgets.widget."lock-minutes@DP-3"]
     type       = "clock"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 1280.0
     cy         = 852.0
     box_width  = 586.7
     box_height = 392.0
-        [lockscreen_widgets.widget."lock-minutes@DP-1".settings]
+        [lockscreen_widgets.widget."lock-minutes@DP-3".settings]
         format      = "{:%M}"
         center_text = true
         color       = "on_surface"
@@ -374,28 +374,28 @@ widget_order   = [
         background  = false
 
     # data e clima no canto de cima, à esquerda (alinhados em x = 80)
-    [lockscreen_widgets.widget."lock-date@DP-1"]
+    [lockscreen_widgets.widget."lock-date@DP-3"]
     type       = "clock"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 373.3
     cy         = 94.0
     box_width  = 586.7
     box_height = 44.0
-        [lockscreen_widgets.widget."lock-date@DP-1".settings]
+        [lockscreen_widgets.widget."lock-date@DP-3".settings]
         format      = "{:%A, %B %d}"
         center_text = false
         color       = "on_surface"
         shadow      = true
         background  = false
 
-    [lockscreen_widgets.widget."lock-weather@DP-1"]
+    [lockscreen_widgets.widget."lock-weather@DP-3"]
     type       = "weather"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 170.7
     cy         = 233.3
     box_width  = 200.0
     box_height = 200.0
-        [lockscreen_widgets.widget."lock-weather@DP-1".settings]
+        [lockscreen_widgets.widget."lock-weather@DP-3".settings]
         show_forecast = true
         forecast_days = 3
         color         = "on_surface"
@@ -403,54 +403,54 @@ widget_order   = [
         background    = false
 
     # suspender, reiniciar e desligar no canto de cima, à direita
-    [lockscreen_widgets.widget."lock-suspend@DP-1"]
+    [lockscreen_widgets.widget."lock-suspend@DP-3"]
     type       = "button"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 2298.7
     cy         = 93.3
     box_width  = 64.0
     box_height = 64.0
-        [lockscreen_widgets.widget."lock-suspend@DP-1".settings]
+        [lockscreen_widgets.widget."lock-suspend@DP-3".settings]
         glyph      = "moon"
         command    = "systemctl suspend"
         background = false
         color      = "on_surface"
 
-    [lockscreen_widgets.widget."lock-reboot@DP-1"]
+    [lockscreen_widgets.widget."lock-reboot@DP-3"]
     type       = "button"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 2373.3
     cy         = 93.3
     box_width  = 64.0
     box_height = 64.0
-        [lockscreen_widgets.widget."lock-reboot@DP-1".settings]
+        [lockscreen_widgets.widget."lock-reboot@DP-3".settings]
         glyph      = "refresh"
         command    = "systemctl reboot"
         background = false
         color      = "on_surface"
 
-    [lockscreen_widgets.widget."lock-poweroff@DP-1"]
+    [lockscreen_widgets.widget."lock-poweroff@DP-3"]
     type       = "button"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 2448.0
     cy         = 93.3
     box_width  = 64.0
     box_height = 64.0
-        [lockscreen_widgets.widget."lock-poweroff@DP-1".settings]
+        [lockscreen_widgets.widget."lock-poweroff@DP-3".settings]
         glyph      = "power"
         command    = "systemctl poweroff"
         background = false
         color      = "on_surface"
 
     # música tocando (MPRIS) no canto de baixo, à esquerda; some sem player ativo
-    [lockscreen_widgets.widget."lock-media@DP-1"]
+    [lockscreen_widgets.widget."lock-media@DP-3"]
     type       = "media_player"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 306.7
     cy         = 1266.7
     box_width  = 453.3
     box_height = 186.7
-        [lockscreen_widgets.widget."lock-media@DP-1".settings]
+        [lockscreen_widgets.widget."lock-media@DP-3".settings]
         layout               = "horizontal"
         hide_when_no_media   = true
         album_art_background = false
@@ -465,42 +465,42 @@ widget_order   = [
 
     # monitor discreto no canto de baixo, à direita (alinhado em x = 2480): CPU,
     # GPU e RAM em texto solto, como os cantos de cima (o Noctalia não tem uptime)
-    [lockscreen_widgets.widget."lock-cpu@DP-1"]
+    [lockscreen_widgets.widget."lock-cpu@DP-3"]
     type       = "sysmon"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 2144.0
     cy         = 1342.7
     box_width  = 120.0
     box_height = 34.7
-        [lockscreen_widgets.widget."lock-cpu@DP-1".settings]
+        [lockscreen_widgets.widget."lock-cpu@DP-3".settings]
         stat       = "cpu_temp"
         display    = "gauge"
         color      = "on_surface"
         shadow     = true
         background = false
 
-    [lockscreen_widgets.widget."lock-gpu@DP-1"]
+    [lockscreen_widgets.widget."lock-gpu@DP-3"]
     type       = "sysmon"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 2290.7
     cy         = 1342.7
     box_width  = 120.0
     box_height = 34.7
-        [lockscreen_widgets.widget."lock-gpu@DP-1".settings]
+        [lockscreen_widgets.widget."lock-gpu@DP-3".settings]
         stat       = "gpu_temp"
         display    = "gauge"
         color      = "on_surface"
         shadow     = true
         background = false
 
-    [lockscreen_widgets.widget."lock-ram@DP-1"]
+    [lockscreen_widgets.widget."lock-ram@DP-3"]
     type       = "sysmon"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 2437.3
     cy         = 1342.7
     box_width  = 120.0
     box_height = 34.7
-        [lockscreen_widgets.widget."lock-ram@DP-1".settings]
+        [lockscreen_widgets.widget."lock-ram@DP-3".settings]
         stat       = "ram_pct"
         display    = "gauge"
         color      = "on_surface"
@@ -509,14 +509,14 @@ widget_order   = [
 
     # campo de senha compacto embaixo; Caps Lock e layout do teclado junto dele
     # (o aviso de Caps Lock aparece no cartão logo acima, no lugar da dica)
-    [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
     type       = "login_box"
-    output     = "DP-1"
+    output     = "DP-3"
     cx         = 1280.0
     cy         = 1316.0
     box_width  = 0.0
     box_height = 0.0
-        [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
         layout               = "compact"
         background_color     = "surface"
         background_opacity   = 0.5
@@ -708,114 +708,114 @@ widget_order   = [
         show_password_reveal = false
 
 
-    # ===== DP-3 (Full HD na vertical, à esquerda) =====
+    # ===== DP-2 (Full HD na vertical, à esquerda) =====
     # os widgets da TV em retrato (1080×1920 lógicos), mesmos tamanhos e margem
     # de 60 px: relógio no meio, data e clima no alto à esquerda, botões no alto
     # à direita, mídia e sensores no rodapé e o campo de senha logo acima deles
     # (no meio do rodapé, ele cobriria a mídia e os sensores numa tela estreita)
-    [lockscreen_widgets.widget."lock-hours@DP-3"]
+    [lockscreen_widgets.widget."lock-hours@DP-2"]
     type       = "clock"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 540.0
     cy         = 857.0
     box_width  = 440.0
     box_height = 294.0
-        [lockscreen_widgets.widget."lock-hours@DP-3".settings]
+        [lockscreen_widgets.widget."lock-hours@DP-2".settings]
         format      = "{:%H}"
         center_text = true
         color       = "primary"
         shadow      = false
         background  = false
 
-    [lockscreen_widgets.widget."lock-minutes@DP-3"]
+    [lockscreen_widgets.widget."lock-minutes@DP-2"]
     type       = "clock"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 540.0
     cy         = 1064.0
     box_width  = 440.0
     box_height = 294.0
-        [lockscreen_widgets.widget."lock-minutes@DP-3".settings]
+        [lockscreen_widgets.widget."lock-minutes@DP-2".settings]
         format      = "{:%M}"
         center_text = true
         color       = "on_surface"
         shadow      = false
         background  = false
 
-    [lockscreen_widgets.widget."lock-date@DP-3"]
+    [lockscreen_widgets.widget."lock-date@DP-2"]
     type       = "clock"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 280.0
     cy         = 70.5
     box_width  = 440.0
     box_height = 33.0
-        [lockscreen_widgets.widget."lock-date@DP-3".settings]
+        [lockscreen_widgets.widget."lock-date@DP-2".settings]
         format      = "{:%A, %B %d}"
         center_text = false
         color       = "on_surface"
         shadow      = true
         background  = false
 
-    [lockscreen_widgets.widget."lock-weather@DP-3"]
+    [lockscreen_widgets.widget."lock-weather@DP-2"]
     type       = "weather"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 128.0
     cy         = 175.0
     box_width  = 150.0
     box_height = 150.0
-        [lockscreen_widgets.widget."lock-weather@DP-3".settings]
+        [lockscreen_widgets.widget."lock-weather@DP-2".settings]
         show_forecast = true
         forecast_days = 3
         color         = "on_surface"
         shadow        = true
         background    = false
 
-    [lockscreen_widgets.widget."lock-suspend@DP-3"]
+    [lockscreen_widgets.widget."lock-suspend@DP-2"]
     type       = "button"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 884.0
     cy         = 70.0
     box_width  = 48.0
     box_height = 48.0
-        [lockscreen_widgets.widget."lock-suspend@DP-3".settings]
+        [lockscreen_widgets.widget."lock-suspend@DP-2".settings]
         glyph      = "moon"
         command    = "systemctl suspend"
         background = false
         color      = "on_surface"
 
-    [lockscreen_widgets.widget."lock-reboot@DP-3"]
+    [lockscreen_widgets.widget."lock-reboot@DP-2"]
     type       = "button"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 940.0
     cy         = 70.0
     box_width  = 48.0
     box_height = 48.0
-        [lockscreen_widgets.widget."lock-reboot@DP-3".settings]
+        [lockscreen_widgets.widget."lock-reboot@DP-2".settings]
         glyph      = "refresh"
         command    = "systemctl reboot"
         background = false
         color      = "on_surface"
 
-    [lockscreen_widgets.widget."lock-poweroff@DP-3"]
+    [lockscreen_widgets.widget."lock-poweroff@DP-2"]
     type       = "button"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 996.0
     cy         = 70.0
     box_width  = 48.0
     box_height = 48.0
-        [lockscreen_widgets.widget."lock-poweroff@DP-3".settings]
+        [lockscreen_widgets.widget."lock-poweroff@DP-2".settings]
         glyph      = "power"
         command    = "systemctl poweroff"
         background = false
         color      = "on_surface"
 
-    [lockscreen_widgets.widget."lock-media@DP-3"]
+    [lockscreen_widgets.widget."lock-media@DP-2"]
     type       = "media_player"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 230.0
     cy         = 1790.0
     box_width  = 340.0
     box_height = 140.0
-        [lockscreen_widgets.widget."lock-media@DP-3".settings]
+        [lockscreen_widgets.widget."lock-media@DP-2".settings]
         layout               = "horizontal"
         hide_when_no_media   = true
         album_art_background = false
@@ -828,56 +828,56 @@ widget_order   = [
         background_radius    = 20.0
         background_padding   = 14.0
 
-    [lockscreen_widgets.widget."lock-cpu@DP-3"]
+    [lockscreen_widgets.widget."lock-cpu@DP-2"]
     type       = "sysmon"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 768.0
     cy         = 1847.0
     box_width  = 90.0
     box_height = 26.0
-        [lockscreen_widgets.widget."lock-cpu@DP-3".settings]
+        [lockscreen_widgets.widget."lock-cpu@DP-2".settings]
         stat       = "cpu_temp"
         display    = "gauge"
         color      = "on_surface"
         shadow     = true
         background = false
 
-    [lockscreen_widgets.widget."lock-gpu@DP-3"]
+    [lockscreen_widgets.widget."lock-gpu@DP-2"]
     type       = "sysmon"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 878.0
     cy         = 1847.0
     box_width  = 90.0
     box_height = 26.0
-        [lockscreen_widgets.widget."lock-gpu@DP-3".settings]
+        [lockscreen_widgets.widget."lock-gpu@DP-2".settings]
         stat       = "gpu_temp"
         display    = "gauge"
         color      = "on_surface"
         shadow     = true
         background = false
 
-    [lockscreen_widgets.widget."lock-ram@DP-3"]
+    [lockscreen_widgets.widget."lock-ram@DP-2"]
     type       = "sysmon"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 988.0
     cy         = 1847.0
     box_width  = 90.0
     box_height = 26.0
-        [lockscreen_widgets.widget."lock-ram@DP-3".settings]
+        [lockscreen_widgets.widget."lock-ram@DP-2".settings]
         stat       = "ram_pct"
         display    = "gauge"
         color      = "on_surface"
         shadow     = true
         background = false
 
-    [lockscreen_widgets.widget."lockscreen-login-box@DP-3"]
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
     type       = "login_box"
-    output     = "DP-3"
+    output     = "DP-2"
     cx         = 540.0
     cy         = 1600.0
     box_width  = 0.0
     box_height = 0.0
-        [lockscreen_widgets.widget."lockscreen-login-box@DP-3".settings]
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
         layout               = "compact"
         background_color     = "surface"
         background_opacity   = 0.5

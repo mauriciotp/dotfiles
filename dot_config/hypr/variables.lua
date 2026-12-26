@@ -12,16 +12,17 @@ local vars = {
 	-- ===== Telas =====
 	-- Nomes e modos: hyprctl monitors all
 	screens = {
-		-- QHD 240 Hz (ASUS), o principal, no meio. Fica no conector que vem
-		-- antes do vertical (desde 2026-12-22): o X11 põe no (0,0) a primeira tela
-		-- na ordem dos conectores, e jogos que abrem no (0,0) do X11 ou escolhem a
-		-- "tela 0" vão para ela (hyprland/monitors.lua)
-		qhd = "DP-1",
+		-- QHD 240 Hz (ASUS), o principal, no meio. Fica no DP-3 porque é a porta
+		-- que o firmware da placa acende no boot (o Limine aparece nela; testado
+		-- nas três DisplayPorts em 2026-12-25). Ela vem depois do vertical na
+		-- ordem do X11, e quem leva os jogos ao QHD é o xrandr --primary
+		-- (hyprland/monitors.lua)
+		qhd = "DP-3",
 		-- Full HD 144 Hz com G-Sync (LG UltraGear), na vertical à esquerda do QHD.
 		-- Se mudar de porta, troque o nome.
 		-- A chave também vai para o arquivo de layouts (utils/layouts.lua,
 		-- "vertical:3"): renomeou, migre as linhas de lá
-		vertical = "DP-3",
+		vertical = "DP-2",
 		tv = "HDMI-A-1", -- LG OLED C4, ligada e desligada pelo SUPER+ALT+O (script tv-toggle)
 		-- ordem dos blocos de 10 workspaces (utils/workspaces.lua): a primeira
 		-- tela configurada fica com o 1–10, a segunda com o 11–20...

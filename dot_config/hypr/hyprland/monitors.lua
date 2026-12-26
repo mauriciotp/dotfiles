@@ -91,11 +91,11 @@ hl.monitor({
 
 -- Tela principal do X11: o QHD. O X11 põe as telas lado a lado na ordem dos
 -- conectores, sem olhar as posições daqui (MonitorPositionController.cpp do
--- Hyprland 0.57): o (0,0) é a primeira tela ligada. O QHD fica no DP-1, antes
--- do vertical (DP-3), para ser ele o (0,0) (variables.lua); com a TV ligada,
--- o HDMI-A-1 vem antes de todos, e o (0,0) passa a ser a TV. A marca de
--- principal não move o (0,0), mas é por ela que jogos e apps X11 em tela
--- cheia escolhem a tela e a resolução. Receita do FAQ do Hyprland
+-- Hyprland 0.57): o (0,0) é a primeira tela ligada, hoje o vertical (DP-2,
+-- antes do QHD no DP-3, que precisa dessa porta para o boot: variables.lua);
+-- com a TV ligada, o HDMI-A-1 vem antes de todos, e o (0,0) passa a ser a
+-- TV. A marca de principal não move o (0,0), mas é por ela que jogos e apps
+-- X11 em tela cheia escolhem a tela e a resolução. Receita do FAQ do Hyprland
 -- ("Fullscreen applications open with secondary monitor's resolution"). O
 -- jogo que se posiciona pelo (0,0), como o do Vodka, segue a primeira tela
 -- (hyprland/games/placement.lua, regra game-workspace).

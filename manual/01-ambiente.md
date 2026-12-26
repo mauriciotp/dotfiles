@@ -20,4 +20,4 @@ Os programas de cada camada da sessão e o hardware desta máquina.
 | Linguagens | **mise** | Go (latest) e Node (LTS) |
 | Jogos | Steam, Heroic, gamescope, gamemode, MangoHud, GE-Proton | jogos no 10 da tela, um workspace só deles, Big Picture onde você pedir, HDR na TV |
 
-O hardware é uma placa NVIDIA (RTX 5080, `nvidia-open`), um monitor QHD 240 Hz (`DP-1`, o principal), um Full HD 144 Hz (`DP-3`) na vertical à esquerda dele e uma TV LG C4 (`HDMI-A-1`) em cima, usada só para jogar.
+O hardware é uma placa NVIDIA (RTX 5080, `nvidia-open`), um monitor QHD 240 Hz (`DP-3`, o principal), um Full HD 144 Hz (`DP-2`) na vertical à esquerda dele e uma TV LG C4 (`HDMI-A-1`) em cima, usada só para jogar.
