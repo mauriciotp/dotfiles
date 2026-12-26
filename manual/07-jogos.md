@@ -140,7 +140,7 @@ O nome do AppImage leva a versão: se ela mudar, troque o `builder` em `[mkw]` n
 | Onde | O quê |
 |---|---|
 | `/mnt/games/recomps/vodka/` | o programa (`vodka-continued-linux-x86_64.tar.gz` da release, extraído); trocado inteiro a cada versão |
-| `/mnt/games/vodka/` | os dados: saves e `settings.ini` (`data/7952987A/`), cache de shaders e pipelines (`cache/`, sem compressão do btrfs), prefixo do Proton (`proton/`) e as DLLs do DLSS (`dlss/`). Nunca muda ao atualizar |
+| `/mnt/games/vodka/` | os dados: saves e `settings.ini` (`data/7952987A/`), cache de shaders e pipelines (`cache/`, sem compressão do btrfs) e prefixo do Proton (`proton/`). As DLLs do DLSS ficam na pasta do programa (`recomps/vodka/dlss/`). Nunca muda ao atualizar |
 | `~/.config/vodka/launcher-config.json` | **fora** do repositório: as escolhas do launcher, com o caminho da sua extração do jogo |
 
 1. Pacotes: `sudo pacman -S umu-launcher cabextract webkit2gtk-4.1`.
